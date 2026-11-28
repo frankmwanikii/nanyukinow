@@ -16,27 +16,27 @@ import SearchSuggestions from './SearchSuggestions';
 const ICON = 'h-[1.4rem] w-[1.4rem]';
 const ICON_WELL = 'flex h-9 w-full items-center justify-center';
 /** Bar height excluding safe-area (keep in sync with SiteLayout / Explore padding). */
-const NAV_H = '4.5rem';
+const NAV_H = '5rem';
 
 /** Olive bar silhouette with a center scoop for the floating Add button. */
 function NavBarShell() {
     return (
         <svg
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[calc(4.5rem+env(safe-area-inset-bottom,0px))] w-full drop-shadow-[0_-8px_24px_rgba(28,23,18,0.16)]"
-            viewBox="0 0 400 96"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[calc(5rem+env(safe-area-inset-bottom,0px))] w-full drop-shadow-[0_-8px_24px_rgba(28,23,18,0.16)]"
+            viewBox="0 0 400 108"
             preserveAspectRatio="none"
             aria-hidden
         >
             <path
                 fill="#4f5a3e"
-                d="M0 26
+                d="M0 28
                    H128
-                   C142 26 150 26 158 40
-                   C170 66 184 76 200 76
-                   C216 76 230 66 242 40
-                   C250 26 258 26 272 26
+                   C142 28 150 28 158 42
+                   C170 70 184 82 200 82
+                   C216 82 230 70 242 42
+                   C250 28 258 28 272 28
                    H400
-                   V96
+                   V108
                    H0
                    Z"
             />
@@ -47,7 +47,7 @@ function NavBarShell() {
 function ActiveIndicator() {
     return (
         <span
-            className="absolute left-1/2 top-2.5 h-0.5 w-5 -translate-x-1/2 rounded-full bg-mustard"
+            className="absolute left-1/2 top-1 h-0.5 w-5 -translate-x-1/2 rounded-full bg-mustard"
             aria-hidden
         />
     );
@@ -226,7 +226,7 @@ export default function MobileBottomNav() {
                     <NavBarShell />
 
                     <ul
-                        className="pointer-events-auto relative z-10 grid grid-cols-5 content-center px-1 pt-4"
+                        className="pointer-events-auto relative z-10 grid grid-cols-5 content-end px-1 pb-2.5 pt-7"
                         style={{ height: NAV_H }}
                     >
                         <li className="min-w-0">
@@ -313,7 +313,7 @@ export default function MobileBottomNav() {
 
                     <Link
                         href={addHref}
-                        className={`pointer-events-auto absolute left-1/2 top-[2.15rem] z-20 flex h-[3.25rem] w-[3.25rem] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-mustard text-olive-950 shadow-[0_8px_18px_rgba(28,23,18,0.28)] ring-[5px] ring-[#f3f1ec] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard focus-visible:ring-offset-2 focus-visible:ring-offset-[#4f5a3e] ${
+                        className={`pointer-events-auto absolute left-1/2 top-[2.35rem] z-20 flex h-[3.25rem] w-[3.25rem] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-mustard text-olive-950 shadow-[0_8px_18px_rgba(28,23,18,0.28)] ring-[5px] ring-[#f3f1ec] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard focus-visible:ring-offset-2 focus-visible:ring-offset-[#4f5a3e] ${
                             addActive ? 'brightness-105' : ''
                         }`}
                         aria-label="Add listing"
