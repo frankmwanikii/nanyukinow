@@ -23,7 +23,7 @@ export default function Logo({
                         ? 'h-28 drop-shadow-lg sm:h-40 md:h-48'
                         : onLight
                           ? 'h-36 w-auto max-w-[14rem] sm:h-44 sm:max-w-[17rem]'
-                          : 'h-10 sm:h-14'
+                          : 'h-12 sm:h-14'
                 }`}
                 width={onLight ? 1024 : 969}
                 height={onLight ? 1024 : 542}

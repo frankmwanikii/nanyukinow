@@ -517,7 +517,7 @@ export default function Navbar({ compact = false }) {
                         ) : (
                             <Link
                                 href={route('register')}
-                                className="inline-flex items-center justify-center rounded-md border border-mustard bg-mustard px-3 py-2 text-sm font-semibold text-earth-dusk transition hover:border-white hover:bg-white"
+                                className="inline-flex items-center justify-center rounded-md border border-mustard bg-mustard px-2.5 py-1.5 text-[13px] font-semibold text-earth-dusk transition hover:border-white hover:bg-white"
                             >
                                 Get started
                             </Link>
