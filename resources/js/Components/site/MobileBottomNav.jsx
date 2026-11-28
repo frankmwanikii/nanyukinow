@@ -47,7 +47,7 @@ function NavBarShell() {
 function ActiveIndicator() {
     return (
         <span
-            className="absolute left-1/2 top-0 h-0.5 w-5 -translate-x-1/2 rounded-full bg-mustard"
+            className="absolute left-1/2 top-2.5 h-0.5 w-5 -translate-x-1/2 rounded-full bg-mustard"
             aria-hidden
         />
     );
@@ -226,7 +226,7 @@ export default function MobileBottomNav() {
                     <NavBarShell />
 
                     <ul
-                        className="pointer-events-auto relative z-10 grid grid-cols-5 content-center px-1 pt-5"
+                        className="pointer-events-auto relative z-10 grid grid-cols-5 content-center px-1 pt-4"
                         style={{ height: NAV_H }}
                     >
                         <li className="min-w-0">
@@ -313,7 +313,7 @@ export default function MobileBottomNav() {
 
                     <Link
                         href={addHref}
-                        className={`pointer-events-auto absolute left-1/2 top-[1.05rem] z-20 flex h-[3.35rem] w-[3.35rem] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-mustard text-olive-950 shadow-[0_10px_22px_rgba(28,23,18,0.32)] ring-[6px] ring-[#f3f1ec] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard focus-visible:ring-offset-2 focus-visible:ring-offset-[#4f5a3e] ${
+                        className={`pointer-events-auto absolute left-1/2 top-[2.15rem] z-20 flex h-[3.25rem] w-[3.25rem] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-mustard text-olive-950 shadow-[0_8px_18px_rgba(28,23,18,0.28)] ring-[5px] ring-[#f3f1ec] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard focus-visible:ring-offset-2 focus-visible:ring-offset-[#4f5a3e] ${
                             addActive ? 'brightness-105' : ''
                         }`}
                         aria-label="Add listing"
