@@ -64,7 +64,6 @@ export const EyeOffMark = mark('eye-slash');
 export const SignOutMark = mark('sign-out-alt');
 export const BellMark = mark('notification-bell');
 export const SearchMark = mark('search');
-export const HomeMark = mark('home');
 export const PinMark = mark('map-marker');
 export const CalendarMark = mark('calendar-alt');
 export const MenuMark = mark('bars');
@@ -118,6 +117,28 @@ export function VerifiedMark({ className = 'h-4 w-4' }) {
                 fill="#fff"
                 d="M10.35 15.55a.95.95 0 0 1-1.34 0l-2.2-2.2a.95.95 0 1 1 1.34-1.34l1.53 1.53 4.7-4.7a.95.95 0 1 1 1.34 1.34l-5.37 5.37Z"
             />
+        </svg>
+    );
+}
+
+/**
+ * Home — rounded outline with a roof break and arched doorway (bottom-nav style).
+ */
+export function HomeMark({ className = 'h-4 w-4', ...props }) {
+    return (
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            className={className}
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            {...props}
+        >
+            <path d="M9.2 6.8 5.45 10.2a1.3 1.3 0 0 0-.5 1V17.8c0 .72.58 1.3 1.3 1.3h1.35c.2 0 .3-.16.3-.3 0-1.55 1.25-2.8 2.8-2.8s2.8 1.25 2.8 2.8c0 .14.1.3.3.3h1.35c.72 0 1.3-.58 1.3-1.3v-6.6a1.3 1.3 0 0 0-.5-1L14.8 6.8a1.85 1.85 0 0 0-2.4 0L11.35 7.5" />
         </svg>
     );
 }
