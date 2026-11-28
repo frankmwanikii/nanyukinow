@@ -64,6 +64,7 @@ export const EyeOffMark = mark('eye-slash');
 export const SignOutMark = mark('sign-out-alt');
 export const BellMark = mark('notification-bell');
 export const SearchMark = mark('search');
+export const HomeMark = mark('home');
 export const PinMark = mark('map-marker');
 export const CalendarMark = mark('calendar-alt');
 export const MenuMark = mark('bars');

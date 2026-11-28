@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import CloseButton from '@/Components/site/CloseButton';
 import {
+    HomeMark,
     MapMark,
     NyukiMark,
     PlusMark,
@@ -96,20 +97,21 @@ export default function MobileBottomNav() {
         router.get('/explore', q ? { q } : {}, { preserveState: false });
     };
 
+    // Order after Search: Add stays center of five (Home · Search · Add · Explore · Nyuki).
     const staticItems = [
-        {
-            key: 'explore',
-            label: 'Explore',
-            href: explorePath(),
-            icon: MapMark,
-            prefetch: true,
-        },
         {
             key: 'add',
             label: 'Add',
             href: user ? route('account.listings.create') : route('register'),
             icon: PlusMark,
             accent: true,
+        },
+        {
+            key: 'explore',
+            label: 'Explore',
+            href: explorePath(),
+            icon: MapMark,
+            prefetch: true,
         },
         {
             key: 'nyuki',
@@ -121,6 +123,8 @@ export default function MobileBottomNav() {
             prefetch: true,
         },
     ];
+
+    const homeActive = (path === '/' || path === '') && !searchActive;
 
     const itemClass = (active) =>
         `relative flex min-h-11 w-full flex-col items-center justify-center gap-0.5 px-1 py-1 text-[11px] font-medium leading-none tracking-[0.02em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#4f5a3e] ${
@@ -206,7 +210,22 @@ export default function MobileBottomNav() {
                 className="fixed inset-x-0 bottom-0 z-[1095] border-t border-white/10 bg-[#4f5a3e] pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_rgba(28,23,18,0.14)] lg:hidden"
                 aria-label="Mobile toolbar"
             >
-                <ul className="mx-auto grid h-[3.75rem] max-w-lg grid-cols-4 px-1 sm:h-16">
+                <ul className="mx-auto grid h-[3.75rem] max-w-lg grid-cols-5 px-0.5 sm:h-16 sm:px-1">
+                    <li className="min-w-0">
+                        <Link
+                            href={route('home')}
+                            prefetch
+                            className={itemClass(homeActive)}
+                            aria-current={homeActive ? 'page' : undefined}
+                        >
+                            {homeActive ? <ActiveIndicator /> : null}
+                            <span className={ICON_WELL}>
+                                <HomeMark className={ICON} />
+                            </span>
+                            <span className="truncate">Home</span>
+                        </Link>
+                    </li>
+
                     <li className="min-w-0">
                         <button
                             type="button"
