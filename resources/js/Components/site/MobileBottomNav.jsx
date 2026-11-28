@@ -13,28 +13,30 @@ import { explorePath } from '@/data/categories';
 import FlippingSearchHint, { FLIP_WORDS } from './FlippingSearchHint';
 import SearchSuggestions from './SearchSuggestions';
 
-const ICON = 'h-6 w-6';
-const ICON_WELL = 'flex h-8 w-full items-center justify-center';
+const ICON = 'h-[1.4rem] w-[1.4rem]';
+const ICON_WELL = 'flex h-9 w-full items-center justify-center';
+/** Bar height excluding safe-area (keep in sync with SiteLayout / Explore padding). */
+const NAV_H = '4.5rem';
 
 /** Olive bar silhouette with a center scoop for the floating Add button. */
 function NavBarShell() {
     return (
         <svg
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[calc(3.75rem+env(safe-area-inset-bottom,0px))] w-full drop-shadow-[0_-8px_24px_rgba(28,23,18,0.16)] sm:h-[calc(4rem+env(safe-area-inset-bottom,0px))]"
-            viewBox="0 0 400 80"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[calc(4.5rem+env(safe-area-inset-bottom,0px))] w-full drop-shadow-[0_-8px_24px_rgba(28,23,18,0.16)]"
+            viewBox="0 0 400 96"
             preserveAspectRatio="none"
             aria-hidden
         >
             <path
                 fill="#4f5a3e"
-                d="M0 18
-                   H148
-                   C158 18 164 18 170 28
-                   C178 48 188 56 200 56
-                   C212 56 222 48 230 28
-                   C236 18 242 18 252 18
+                d="M0 26
+                   H128
+                   C142 26 150 26 158 40
+                   C170 66 184 76 200 76
+                   C216 76 230 66 242 40
+                   C250 26 258 26 272 26
                    H400
-                   V80
+                   V96
                    H0
                    Z"
             />
@@ -132,8 +134,8 @@ export default function MobileBottomNav() {
     const nyukiActive = path.startsWith('/nyuki');
 
     const itemClass = (active) =>
-        `relative flex min-h-11 w-full flex-col items-center justify-center gap-0.5 px-1 py-1 text-[11px] font-medium leading-none tracking-[0.02em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#4f5a3e] ${
-            active ? 'text-mustard' : 'text-white/70 hover:text-white'
+        `relative flex min-h-12 w-full flex-col items-center justify-center gap-1 px-1 py-1.5 text-[12px] font-semibold leading-none tracking-[0.01em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#4f5a3e] ${
+            active ? 'text-mustard' : 'text-white/90 hover:text-white'
         }`;
 
     const searchOverlay =
@@ -215,10 +217,18 @@ export default function MobileBottomNav() {
                 className="pointer-events-none fixed inset-x-0 bottom-0 z-[1095] lg:hidden"
                 aria-label="Mobile toolbar"
             >
-                <div className="relative mx-auto h-[calc(3.75rem+env(safe-area-inset-bottom,0px))] max-w-lg sm:h-[calc(4rem+env(safe-area-inset-bottom,0px))]">
+                <div
+                    className="relative mx-auto max-w-lg"
+                    style={{
+                        height: `calc(${NAV_H} + env(safe-area-inset-bottom, 0px))`,
+                    }}
+                >
                     <NavBarShell />
 
-                    <ul className="pointer-events-auto relative z-10 grid h-[3.75rem] grid-cols-5 px-1 pt-2 sm:h-16 sm:pt-2.5">
+                    <ul
+                        className="pointer-events-auto relative z-10 grid grid-cols-5 content-center px-1 pt-5"
+                        style={{ height: NAV_H }}
+                    >
                         <li className="min-w-0">
                             <Link
                                 href={route('home')}
@@ -294,7 +304,7 @@ export default function MobileBottomNav() {
                             >
                                 {nyukiActive ? <ActiveIndicator /> : null}
                                 <span className={ICON_WELL}>
-                                    <NyukiMark className="h-7 w-7" />
+                                    <NyukiMark className="h-[1.55rem] w-[1.55rem]" />
                                 </span>
                                 <span className="truncate">Nyuki AI</span>
                             </Link>
@@ -303,7 +313,7 @@ export default function MobileBottomNav() {
 
                     <Link
                         href={addHref}
-                        className={`pointer-events-auto absolute left-1/2 top-[0.7rem] z-20 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-mustard text-olive-950 shadow-[0_10px_22px_rgba(28,23,18,0.32)] ring-[5px] ring-[#f3f1ec] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard focus-visible:ring-offset-2 focus-visible:ring-offset-[#4f5a3e] sm:top-[0.85rem] ${
+                        className={`pointer-events-auto absolute left-1/2 top-[1.05rem] z-20 flex h-[3.35rem] w-[3.35rem] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-mustard text-olive-950 shadow-[0_10px_22px_rgba(28,23,18,0.32)] ring-[6px] ring-[#f3f1ec] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard focus-visible:ring-offset-2 focus-visible:ring-offset-[#4f5a3e] ${
                             addActive ? 'brightness-105' : ''
                         }`}
                         aria-label="Add listing"
