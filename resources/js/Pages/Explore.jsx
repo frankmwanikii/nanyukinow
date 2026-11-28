@@ -285,7 +285,7 @@ function ExploreContent({
     };
 
     const filterStrip = (
-        <div className="sticky top-0 z-30 grid shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-olive-200/80 bg-white px-3 py-2 shadow-[0_1px_0_rgba(28,23,18,0.06)] sm:gap-3 sm:px-4 lg:static lg:shadow-none">
+        <div className="sticky top-0 z-30 grid shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-olive-200/80 bg-white px-3 py-3 shadow-[0_1px_0_rgba(28,23,18,0.06)] sm:gap-3 sm:px-4 sm:py-2.5 lg:static lg:py-2 lg:shadow-none">
             <div className="flex shrink-0 items-center">
                 <button
                     type="button"
