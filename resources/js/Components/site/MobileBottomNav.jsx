@@ -14,7 +14,16 @@ import SearchSuggestions from './SearchSuggestions';
 
 const ICON = 'h-6 w-6';
 /** Shared icon slot so labels share one baseline (Add circle is taller than glyphs). */
-const ICON_WELL = 'flex h-8 w-full items-center justify-center';
+const ICON_WELL = 'flex h-9 w-full items-center justify-center';
+
+function ActiveIndicator() {
+    return (
+        <span
+            className="absolute left-1/2 top-0 h-0.5 w-5 -translate-x-1/2 rounded-full bg-mustard"
+            aria-hidden
+        />
+    );
+}
 
 export default function MobileBottomNav() {
     const page = usePage();
@@ -107,15 +116,15 @@ export default function MobileBottomNav() {
             label: 'Nyuki AI',
             href: route('nyuki'),
             icon: NyukiMark,
-            // Bee glyph is narrower than Unicons; scale up to match optical weight.
-            iconClass: 'h-8 w-8',
+            // Bee glyph is optically lighter; scale up slightly vs map/search.
+            iconClass: 'h-7 w-7',
             prefetch: true,
         },
     ];
 
     const itemClass = (active) =>
-        `relative flex min-h-11 w-full flex-col items-center justify-center gap-0.5 px-1 py-1 text-[10px] font-medium leading-none tracking-[0.04em] transition-colors ${
-            active ? 'text-mustard' : 'text-white/80 hover:text-white'
+        `relative flex min-h-11 w-full flex-col items-center justify-center gap-0.5 px-1 py-1 text-[10px] font-medium leading-none tracking-[0.02em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#4f5a3e] ${
+            active ? 'text-mustard' : 'text-white/70 hover:text-white'
         }`;
 
     const searchOverlay =
@@ -131,7 +140,7 @@ export default function MobileBottomNav() {
                 <div
                     key="mobile-search-panel"
                     ref={searchPanelRef}
-                    className="fixed inset-x-0 top-[4.25rem] z-[1098] border-b border-white/10 bg-olive-900/98 px-3 py-2.5 shadow-lg backdrop-blur-md sm:top-[4.75rem] sm:px-5 lg:hidden"
+                    className="fixed inset-x-0 top-[4.25rem] z-[1098] border-b border-white/10 bg-[#4f5a3e]/98 px-3 py-2.5 shadow-lg backdrop-blur-md sm:top-[4.75rem] sm:px-5 lg:hidden"
                     role="search"
                 >
                     <form
@@ -194,7 +203,7 @@ export default function MobileBottomNav() {
                 : null}
 
             <nav
-                className="fixed inset-x-0 bottom-0 z-[1095] border-t border-white/10 bg-olive-900 pb-[env(safe-area-inset-bottom)] lg:hidden"
+                className="fixed inset-x-0 bottom-0 z-[1095] border-t border-white/10 bg-[#4f5a3e] pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_rgba(28,23,18,0.14)] lg:hidden"
                 aria-label="Mobile toolbar"
             >
                 <ul className="mx-auto grid h-[3.75rem] max-w-lg grid-cols-4 px-1 sm:h-16">
@@ -207,12 +216,7 @@ export default function MobileBottomNav() {
                             aria-expanded={searchOpen}
                             aria-controls="mobile-nav-search-suggestions"
                         >
-                            {searchActive ? (
-                                <span
-                                    className="absolute inset-x-5 top-0 h-0.5 rounded-full bg-mustard"
-                                    aria-hidden
-                                />
-                            ) : null}
+                            {searchActive ? <ActiveIndicator /> : null}
                             <span className={ICON_WELL}>
                                 <SearchMark className={ICON} />
                             </span>
@@ -244,15 +248,16 @@ export default function MobileBottomNav() {
 
                         const content = (
                             <>
-                                {active ? (
-                                    <span
-                                        className="absolute inset-x-5 top-0 h-0.5 rounded-full bg-mustard"
-                                        aria-hidden
-                                    />
-                                ) : null}
+                                {active ? <ActiveIndicator /> : null}
                                 <span className={ICON_WELL}>
                                     {item.accent ? (
-                                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-mustard text-olive-950 shadow-sm">
+                                        <span
+                                            className={`flex h-9 w-9 items-center justify-center rounded-full bg-mustard text-olive-950 shadow-soft ring-2 transition ${
+                                                active
+                                                    ? 'ring-white/35'
+                                                    : 'ring-white/15'
+                                            }`}
+                                        >
                                             <Icon className="h-4 w-4" />
                                         </span>
                                     ) : (
@@ -280,6 +285,9 @@ export default function MobileBottomNav() {
                                         href={item.href}
                                         prefetch={item.prefetch || false}
                                         className={itemClass(active)}
+                                        aria-current={
+                                            active ? 'page' : undefined
+                                        }
                                     >
                                         {content}
                                     </Link>
