@@ -350,6 +350,28 @@ function MobileFooter() {
                             Fraittech
                         </a>
                     </p>
+                    <p>
+                        Icons by{' '}
+                        <a
+                            href="https://www.flaticon.com/authors/dave-gandy"
+                            title="Dave Gandy"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-white/70 transition hover:text-white"
+                        >
+                            Dave Gandy
+                        </a>{' '}
+                        from{' '}
+                        <a
+                            href="https://www.flaticon.com/"
+                            title="Flaticon"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-white/70 transition hover:text-white"
+                        >
+                            www.flaticon.com
+                        </a>
+                    </p>
                     <div className="flex items-center justify-center gap-x-1.5">
                         <Link
                             href="/terms"
@@ -522,6 +544,26 @@ function DesktopFooter() {
                                 className="text-olive-700 transition hover:text-olive-950"
                             >
                                 Fraittech
+                            </a>
+                            . Icons by{' '}
+                            <a
+                                href="https://www.flaticon.com/authors/dave-gandy"
+                                title="Dave Gandy"
+                                target="_blank"
+                                rel="noreferrer"
+                                className="text-olive-700 transition hover:text-olive-950"
+                            >
+                                Dave Gandy
+                            </a>{' '}
+                            from{' '}
+                            <a
+                                href="https://www.flaticon.com/"
+                                title="Flaticon"
+                                target="_blank"
+                                rel="noreferrer"
+                                className="text-olive-700 transition hover:text-olive-950"
+                            >
+                                www.flaticon.com
                             </a>
                         </p>
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
