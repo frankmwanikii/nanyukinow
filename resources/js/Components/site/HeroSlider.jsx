@@ -400,9 +400,9 @@ export default function HeroSlider({ photos = null }) {
                         </picture>
                     );
                 })}
-                <div className="absolute inset-0 bg-earth-dusk/10 lg:bg-earth-dusk/20" />
+                <div className="absolute inset-0 bg-earth-dusk/30 lg:bg-earth-dusk/20" />
                 <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-earth-dusk/55 to-transparent lg:h-40 lg:from-earth-dusk/70" />
-                <div className="absolute inset-x-0 bottom-0 h-[36%] bg-gradient-to-t from-earth-dusk/90 via-earth-dusk/40 to-transparent sm:h-[48%] sm:via-earth-dusk/50 lg:h-[55%] lg:from-earth-dusk lg:via-earth-dusk/55" />
+                <div className="absolute inset-x-0 bottom-0 h-[46%] bg-gradient-to-t from-earth-dusk/95 via-earth-dusk/55 to-transparent sm:h-[48%] sm:via-earth-dusk/50 lg:h-[55%] lg:from-earth-dusk lg:via-earth-dusk/55" />
             </div>
 
             <span className="sr-only">{activePhoto.alt}</span>
