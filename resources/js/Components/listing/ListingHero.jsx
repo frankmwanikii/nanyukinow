@@ -135,7 +135,7 @@ export default function ListingHero({
                                     alt=""
                                     className="max-h-full max-w-full object-contain drop-shadow-2xl"
                                 />
-                                <span className="absolute right-4 top-28 z-[2] inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-bold text-olive-900 shadow-soft sm:right-6 sm:top-32">
+                                <span className="absolute right-4 top-28 z-[2] inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-olive-900 shadow-soft sm:right-6 sm:top-32">
                                     <Expand className="h-3.5 w-3.5" />
                                     View full size
                                 </span>
@@ -173,14 +173,14 @@ export default function ListingHero({
                                 listingSubcategories(listing).length) ? (
                                 <p className="mb-1.5 flex flex-wrap items-center gap-1.5 sm:mb-2 sm:gap-2">
                                     {listing.propertyType ? (
-                                        <span className="inline-flex rounded-full bg-mustard px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-olive-950 sm:px-3 sm:py-1 sm:text-[11px]">
+                                        <span className="inline-flex rounded-full bg-mustard px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-olive-950 sm:px-3 sm:py-1 sm:text-xs">
                                             {listing.propertyType}
                                         </span>
                                     ) : null}
                                     {listingSubcategories(listing).map((sub) => (
                                         <span
                                             key={sub}
-                                            className="inline-flex rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white ring-1 ring-white/30 backdrop-blur sm:px-3 sm:py-1 sm:text-[11px]"
+                                            className="inline-flex rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white ring-1 ring-white/30 backdrop-blur sm:px-3 sm:py-1 sm:text-xs"
                                         >
                                             {sub}
                                         </span>

@@ -80,7 +80,7 @@ export default function Newsletter() {
                                 <h2 className="font-display text-3xl font-semibold tracking-tight text-earth-dusk sm:text-4xl">
                                     Nanyuki Insider
                                 </h2>
-                                <p className="mt-3 text-sm leading-relaxed text-olive-700 sm:text-base sm:leading-7">
+                                <p className="mt-3 text-[15px] leading-relaxed text-olive-700 sm:text-base sm:leading-7">
                                     Weekend hotel offers, new menus, and service
                                     updates around town. One email, when it
                                     matters.
@@ -129,7 +129,7 @@ export default function Newsletter() {
                                     <button
                                         type="submit"
                                         disabled={sending}
-                                        className="inline-flex shrink-0 items-center justify-center rounded-md bg-olive-800 px-5 py-3 text-sm font-semibold text-white transition hover:bg-olive-900 disabled:cursor-not-allowed disabled:opacity-50"
+                                        className="inline-flex shrink-0 items-center justify-center rounded-md bg-olive-800 px-5 py-3 text-[15px] font-semibold text-white transition hover:bg-olive-900 disabled:cursor-not-allowed disabled:opacity-50"
                                     >
                                         {sending ? 'Subscribing…' : 'Subscribe'}
                                     </button>

@@ -123,7 +123,7 @@ export default function MobileBottomNav() {
     ];
 
     const itemClass = (active) =>
-        `relative flex min-h-11 w-full flex-col items-center justify-center gap-0.5 px-1 py-1 text-[10px] font-medium leading-none tracking-[0.02em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#4f5a3e] ${
+        `relative flex min-h-11 w-full flex-col items-center justify-center gap-0.5 px-1 py-1 text-[11px] font-medium leading-none tracking-[0.02em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#4f5a3e] ${
             active ? 'text-mustard' : 'text-white/70 hover:text-white'
         }`;
 

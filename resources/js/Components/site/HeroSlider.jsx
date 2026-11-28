@@ -338,7 +338,7 @@ export default function HeroSlider({ photos = null }) {
                 <button
                     type="submit"
                     aria-label="Search"
-                    className="shrink-0 border-l border-olive-900/10 bg-mustard px-4 text-sm font-semibold text-olive-950 transition hover:bg-olive-900 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-olive-900 sm:px-5 sm:text-base lg:px-7 lg:text-[1.05rem]"
+                    className="shrink-0 border-l border-olive-900/10 bg-mustard px-4 text-[15px] font-semibold text-olive-950 transition hover:bg-olive-900 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-olive-900 sm:px-5 sm:text-base lg:px-7 lg:text-[1.05rem]"
                 >
                     <span className="sm:hidden" aria-hidden="true">
                         Go
@@ -460,7 +460,7 @@ export default function HeroSlider({ photos = null }) {
                             </p>
                         ) : null}
                         {activePhoto.credit ? (
-                            <p className="mt-1.5 text-sm leading-snug text-white/70">
+                            <p className="mt-1.5 text-[15px] leading-snug text-white/70">
                                 {activePhoto.credit}
                             </p>
                         ) : null}

@@ -13,10 +13,12 @@
 @layer base {
     html {
         scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
     }
 
     body {
-        @apply bg-earth-sand text-earth-dusk;
+        @apply bg-earth-sand text-base leading-normal text-earth-dusk;
     }
 
     ::selection {

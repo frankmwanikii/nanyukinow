@@ -26,12 +26,12 @@ export default function ExploreCategoryTabs({
 }) {
     return (
         <div className="shrink-0 border-b border-olive-200 bg-white">
-            <p className="px-3 pb-1.5 pt-2 text-sm font-semibold text-olive-700 lg:hidden">
+            <p className="px-3 pb-1.5 pt-2 text-[15px] font-semibold text-olive-700 lg:hidden">
                 What are you looking for?
             </p>
             <div className="flex items-stretch">
                 <div className="hidden w-[300px] shrink-0 items-center px-4 pb-3.5 pt-0 lg:flex xl:w-[320px]">
-                    <p className="text-sm font-semibold text-olive-700 md:text-[15px]">
+                    <p className="text-[15px] font-semibold text-olive-700">
                         What are you looking for?
                     </p>
                 </div>

@@ -116,7 +116,7 @@ export default function ExploreSidebar({
                 {tab === 'filters' ? (
                     <div className="space-y-5">
                         <section>
-                            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-olive-500">
+                            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-olive-500">
                                 Working hours
                             </p>
                             <div className="grid grid-cols-2 gap-2">
@@ -168,7 +168,7 @@ export default function ExploreSidebar({
                         </Field>
 
                         <section>
-                            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-olive-500">
+                            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-olive-500">
                                 Rating
                             </p>
                             <div className="grid grid-cols-2 gap-2">
@@ -385,7 +385,7 @@ export default function ExploreSidebar({
 
                         {categoryKey === 'properties' ? (
                             <div className="mt-5">
-                                <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-olive-500">
+                                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-olive-500">
                                     Property type
                                 </p>
                                 <ul className="space-y-0.5 border-l-2 border-olive-200 pl-2">
@@ -448,7 +448,7 @@ export default function ExploreSidebar({
 function Field({ label, children }) {
     return (
         <label className="block space-y-1.5">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-olive-500">
+            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-olive-500">
                 {label}
             </span>
             {children}

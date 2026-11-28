@@ -105,7 +105,7 @@ function ListingsSoonPlaceholder({
                 Nothing here yet!
             </p>
             <p
-                className={`mt-2 text-sm leading-relaxed sm:text-base ${
+                className={`mt-2 text-[15px] leading-relaxed sm:text-base ${
                     light ? 'text-white/75' : 'text-olive-700'
                 }`}
             >
@@ -116,8 +116,8 @@ function ListingsSoonPlaceholder({
                     href={addHref}
                     className={
                         light
-                            ? 'inline-flex min-h-11 items-center justify-center rounded-md bg-mustard px-7 py-3 text-sm font-semibold text-olive-950 transition hover:bg-white sm:px-8'
-                            : 'inline-flex min-h-11 items-center justify-center rounded-md bg-olive-700 px-7 py-3 text-sm font-semibold text-white transition hover:bg-mustard hover:text-olive-950 sm:px-8'
+                            ? 'inline-flex min-h-11 items-center justify-center rounded-md bg-mustard px-7 py-3 text-[15px] font-semibold text-olive-950 transition hover:bg-white sm:px-8'
+                            : 'inline-flex min-h-11 items-center justify-center rounded-md bg-olive-700 px-7 py-3 text-[15px] font-semibold text-white transition hover:bg-mustard hover:text-olive-950 sm:px-8'
                     }
                 >
                     List yours
@@ -127,8 +127,8 @@ function ListingsSoonPlaceholder({
                     prefetch
                     className={
                         light
-                            ? 'inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-white/25 bg-white/10 px-7 py-3 text-sm font-semibold text-white transition hover:border-mustard hover:bg-mustard hover:text-olive-950 sm:px-8'
-                            : 'inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-olive-900/15 bg-white px-7 py-3 text-sm font-semibold text-olive-900 transition hover:border-mustard hover:bg-mustard hover:text-olive-950 sm:px-8'
+                            ? 'inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-white/25 bg-white/10 px-7 py-3 text-[15px] font-semibold text-white transition hover:border-mustard hover:bg-mustard hover:text-olive-950 sm:px-8'
+                            : 'inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-olive-900/15 bg-white px-7 py-3 text-[15px] font-semibold text-olive-900 transition hover:border-mustard hover:bg-mustard hover:text-olive-950 sm:px-8'
                     }
                 >
                     {exploreLabel}
@@ -168,8 +168,8 @@ function ListingSeeMore({ onClick, light = false }) {
                 onClick={onClick}
                 className={
                     light
-                        ? 'inline-flex min-h-11 items-center rounded-md bg-mustard px-8 py-3 text-sm font-semibold text-olive-950 transition hover:bg-white hover:text-mustard sm:px-10 sm:text-base'
-                        : 'inline-flex min-h-11 items-center rounded-md bg-olive-600 px-8 py-3 text-sm font-semibold text-white transition hover:bg-mustard hover:text-olive-950 sm:px-10 sm:text-base'
+                        ? 'inline-flex min-h-11 items-center rounded-md bg-mustard px-8 py-3 text-[15px] font-semibold text-olive-950 transition hover:bg-white hover:text-mustard sm:px-10 sm:text-base'
+                        : 'inline-flex min-h-11 items-center rounded-md bg-olive-600 px-8 py-3 text-[15px] font-semibold text-white transition hover:bg-mustard hover:text-olive-950 sm:px-10 sm:text-base'
                 }
             >
                 See more
@@ -186,8 +186,8 @@ function ListingSeeAll({ href, light = false }) {
                 prefetch
                 className={
                     light
-                        ? 'inline-flex min-h-11 items-center gap-2 rounded-md border border-white/25 bg-white/10 px-7 py-3 text-sm font-semibold text-white transition hover:border-mustard hover:bg-mustard hover:text-olive-950 sm:px-8'
-                        : 'inline-flex min-h-11 items-center gap-2 rounded-md border border-olive-900/15 bg-olive-600 px-7 py-3 text-sm font-semibold text-white transition hover:border-mustard hover:bg-mustard hover:text-olive-950 sm:px-8'
+                        ? 'inline-flex min-h-11 items-center gap-2 rounded-md border border-white/25 bg-white/10 px-7 py-3 text-[15px] font-semibold text-white transition hover:border-mustard hover:bg-mustard hover:text-olive-950 sm:px-8'
+                        : 'inline-flex min-h-11 items-center gap-2 rounded-md border border-olive-900/15 bg-olive-600 px-7 py-3 text-[15px] font-semibold text-white transition hover:border-mustard hover:bg-mustard hover:text-olive-950 sm:px-8'
                 }
             >
                 See all
@@ -484,7 +484,7 @@ function HomeContent({
                             <Link
                                 href="/explore"
                                 prefetch
-                                className="mt-7 inline-flex min-h-11 items-center rounded-md bg-olive-700 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-mustard hover:text-olive-950 sm:mt-8 sm:px-8 sm:text-base"
+                                className="mt-7 inline-flex min-h-11 items-center rounded-md bg-olive-700 px-6 py-2.5 text-[15px] font-semibold text-white transition hover:bg-mustard hover:text-olive-950 sm:mt-8 sm:px-8 sm:text-base"
                             >
                                 Explore Nanyuki
                             </Link>
@@ -551,7 +551,7 @@ function HomeContent({
                         <h2 className="font-display text-3xl font-semibold text-white sm:text-4xl md:text-5xl">
                             Designed for you
                         </h2>
-                        <p className="mx-auto mt-4 max-w-xl text-sm text-white/80 sm:text-base">
+                        <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-white/80 sm:text-base">
                             Whether you are planning a weekend or growing a
                             local business, Nanyuki Now keeps the city at your
                             fingertips.

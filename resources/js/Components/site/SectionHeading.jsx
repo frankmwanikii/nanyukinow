@@ -24,7 +24,7 @@ export default function SectionHeading({
             </h2>
             {subtitle ? (
                 <p
-                    className={`mt-3 text-sm leading-relaxed sm:text-base ${
+                    className={`mt-3 text-[15px] leading-relaxed sm:text-base ${
                         light ? 'text-white/75' : 'text-olive-700/80'
                     }`}
                 >

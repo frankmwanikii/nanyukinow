@@ -30,7 +30,7 @@ export default function StoryCard({
             />
             <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
                 {article.category ? (
-                    <span className="text-sm text-olive-600">
+                    <span className="text-[15px] text-olive-600">
                         {article.category}
                     </span>
                 ) : null}
@@ -42,7 +42,7 @@ export default function StoryCard({
                     {article.title}
                 </h3>
                 {(article.excerpt || article.subtitle) && (
-                    <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-olive-700">
+                    <p className="mt-2 line-clamp-3 flex-1 text-[15px] leading-relaxed text-olive-700">
                         {article.excerpt || article.subtitle}
                     </p>
                 )}

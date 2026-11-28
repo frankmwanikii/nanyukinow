@@ -371,7 +371,7 @@ export default function ServicesPage({ listing }) {
                                             </div>
                                         )}
                                         {service.category ? (
-                                            <span className="pointer-events-none absolute left-3 top-3 z-[3] inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-olive-800 shadow-soft">
+                                            <span className="pointer-events-none absolute left-3 top-3 z-[3] inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-olive-800 shadow-soft">
                                                 <Tag className="h-3 w-3 text-mustard" />
                                                 {service.category}
                                             </span>

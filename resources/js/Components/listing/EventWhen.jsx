@@ -133,13 +133,13 @@ export default function EventWhen({ listing }) {
                     <div className="flex items-start gap-4 sm:gap-5">
                         {badge ? (
                             <div className="flex h-[4.75rem] w-[4.25rem] shrink-0 flex-col items-center justify-center bg-olive-900 text-center text-white sm:h-20 sm:w-[4.5rem]">
-                                <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-mustard">
+                                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-mustard">
                                     {badge.month}
                                 </span>
                                 <span className="font-display text-[1.85rem] font-semibold leading-none tracking-tight sm:text-[2rem]">
                                     {badge.day}
                                 </span>
-                                <span className="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-white/65">
+                                <span className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-white/65">
                                     {badge.weekday}
                                 </span>
                             </div>

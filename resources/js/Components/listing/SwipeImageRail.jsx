@@ -195,7 +195,7 @@ export default function SwipeImageRail({
                             }}
                         />
                     </div>
-                    <span className="pointer-events-none absolute bottom-3 left-3 z-[2] rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-olive-800 shadow-soft">
+                    <span className="pointer-events-none absolute bottom-3 left-3 z-[2] rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold tabular-nums text-olive-800 shadow-soft">
                         {safeIndex + 1} / {count}
                     </span>
                 </>

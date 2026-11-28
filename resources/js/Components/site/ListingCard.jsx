@@ -222,12 +222,12 @@ export default function ListingCard({
                                 <ListingTierBadge tier={tier} />
                             ) : null}
                             {dateLabel ? (
-                                <span className="bg-white px-2.5 py-1 text-[11px] font-semibold text-earth-dusk">
+                                <span className="bg-white px-2.5 py-1 text-xs font-semibold text-earth-dusk">
                                     {dateLabel}
                                 </span>
                             ) : null}
                             {priceLabel ? (
-                                <span className="bg-mustard px-2.5 py-1 text-[11px] font-semibold text-earth-dusk">
+                                <span className="bg-mustard px-2.5 py-1 text-xs font-semibold text-earth-dusk">
                                     {priceLabel}
                                 </span>
                             ) : null}
@@ -274,7 +274,7 @@ export default function ListingCard({
                             </h3>
                             {regionLabel ? (
                                 <p
-                                    className={`mt-1 flex min-w-0 items-center gap-1 truncate text-sm ${
+                                    className={`mt-1 flex min-w-0 items-center gap-1 truncate text-[15px] ${
                                         oliveFooter
                                             ? 'text-white/75'
                                             : 'text-olive-700'
@@ -297,7 +297,7 @@ export default function ListingCard({
                         {(() => {
                             const CategoryIcon =
                                 CATEGORY_MARKS[listing.categoryKey] || null;
-                            const categoryClass = `inline-flex min-h-11 min-w-0 flex-1 items-center gap-1.5 overflow-hidden text-left text-sm font-medium ${
+                            const categoryClass = `inline-flex min-h-11 min-w-0 flex-1 items-center gap-1.5 overflow-hidden text-left text-[15px] font-medium ${
                                 oliveFooter ? 'text-white/90' : 'text-olive-800'
                             }`;
 
@@ -359,7 +359,7 @@ export default function ListingCard({
                                 type="button"
                                 disabled={likeBusy || inert || !listing.slug}
                                 onClick={toggleLike}
-                                className="inline-flex h-11 items-center gap-1.5 px-1.5 text-sm tabular-nums transition hover:opacity-70 disabled:opacity-60"
+                                className="inline-flex h-11 items-center gap-1.5 px-1.5 text-[15px] tabular-nums transition hover:opacity-70 disabled:opacity-60"
                                 title="Likes"
                                 aria-label={
                                     liked

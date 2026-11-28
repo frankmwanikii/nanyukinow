@@ -90,7 +90,7 @@ export function paginationItems(current, total, siblingCount = 1) {
 }
 
 const btnBase =
-    'inline-flex h-10 min-w-10 shrink-0 items-center justify-center border text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-35';
+    'inline-flex h-10 min-w-10 shrink-0 items-center justify-center border text-[15px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-35';
 const btnIdle =
     'border-transparent text-olive-700 hover:border-olive-900/15 hover:bg-olive-50 hover:text-olive-950';
 const btnActive =

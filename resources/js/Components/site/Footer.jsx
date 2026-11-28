@@ -263,7 +263,7 @@ export default function Footer() {
                         </nav>
                     </div>
 
-                    <div className="relative z-10 flex flex-col gap-3 border-t border-olive-900/8 px-5 py-5 text-sm text-olive-500 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
+                    <div className="relative z-10 flex flex-col gap-3 border-t border-olive-900/8 px-5 py-5 text-[15px] text-olive-500 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
                         <p>
                             © {year} Nanyuki Now. All rights reserved. Designed
                             by{' '}

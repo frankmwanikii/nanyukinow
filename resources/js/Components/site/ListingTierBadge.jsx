@@ -34,7 +34,7 @@ export default function ListingTierBadge({
 
     return (
         <span
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold ${meta.chip} ${className}`}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold ${meta.chip} ${className}`}
             title={meta.title}
             aria-label={meta.title}
         >
