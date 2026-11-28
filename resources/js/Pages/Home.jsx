@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import SiteLayout from '@/Layouts/SiteLayout';
 import Reveal from '@/Components/site/Reveal';
 import ListingCard from '@/Components/site/ListingCard';
@@ -12,6 +12,7 @@ import TrendingCarousel from '@/Components/site/TrendingCarousel';
 import StoriesSection from '@/Components/site/StoriesSection';
 import { EmptyListingsMark, SendArrowMark } from '@/Components/site/Mark';
 import { explorePath } from '@/data/categories';
+import { forceScrollTop } from '@/lib/scrollTop';
 
 const CTA_IMAGE = '/images/designed-for-you.webp';
 /** Mobile / laptop (1–3 cols): 6 cards. XL desktop (4 cols): 2 full rows = 8. */
@@ -648,6 +649,12 @@ export default function Home({
     page = null,
     heroSlides = null,
 }) {
+    useLayoutEffect(() => {
+        forceScrollTop();
+        const frame = window.requestAnimationFrame(() => forceScrollTop());
+        return () => window.cancelAnimationFrame(frame);
+    }, []);
+
     return (
         <SiteLayout
             title={page?.meta_title || 'Your city, right now'}

@@ -2,6 +2,19 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
+        {{-- Must run before paint so mobile refresh does not restore mid-page. --}}
+        <script>
+            (function () {
+                try {
+                    if ('scrollRestoration' in history) {
+                        history.scrollRestoration = 'manual';
+                    }
+                } catch (e) {}
+                if (!location.hash) {
+                    window.scrollTo(0, 0);
+                }
+            })();
+        </script>
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
         <meta name="description" content="Nanyuki Now: discover where to eat, stay, and explore in Nanyuki. Your city, right now.">
 

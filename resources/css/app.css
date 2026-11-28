@@ -12,13 +12,22 @@
 
 @layer base {
     html {
-        scroll-behavior: smooth;
+        /* Avoid smooth scroll on first paint / refresh (lands mid-page on mobile). */
+        scroll-behavior: auto;
         -webkit-text-size-adjust: 100%;
         text-size-adjust: 100%;
+        overflow-anchor: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        html.nn-scroll-ready {
+            scroll-behavior: smooth;
+        }
     }
 
     body {
         @apply bg-earth-sand text-base leading-normal text-earth-dusk;
+        overflow-anchor: none;
     }
 
     ::selection {
