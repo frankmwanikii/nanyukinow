@@ -484,6 +484,31 @@ export default function HeroSlider({ photos = null }) {
                 ) : null}
 
                 <div className="order-2 mx-auto mt-auto w-full max-w-xl text-center lg:max-w-3xl lg:pb-10 xl:max-w-4xl xl:pb-14">
+                    {!desktopLayout &&
+                    (activePhoto.title || activePhoto.credit) ? (
+                        <div
+                            key={activePhoto.id}
+                            className={`mb-5 px-1 ${
+                                reduceMotion ? '' : 'animate-hero-caption-in'
+                            }`}
+                        >
+                            {activePhoto.title ? (
+                                <h1 className="text-balance font-display text-[1.65rem] font-semibold leading-tight tracking-tight text-white sm:text-[1.85rem]">
+                                    {activePhoto.title}
+                                </h1>
+                            ) : null}
+                            {activePhoto.credit ? (
+                                <p
+                                    className={`mx-auto max-w-sm text-[15px] leading-relaxed text-white/75 sm:text-base ${
+                                        activePhoto.title ? 'mt-2' : ''
+                                    }`}
+                                >
+                                    {activePhoto.credit}
+                                </p>
+                            ) : null}
+                        </div>
+                    ) : null}
+
                     {heroPhotos.length > 1 ? (
                         <div
                             className="mb-4 flex items-center justify-center gap-2 lg:hidden"

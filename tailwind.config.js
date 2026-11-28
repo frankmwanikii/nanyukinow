@@ -78,6 +78,8 @@ export default {
                 'hero-search-in': 'heroSearchIn 0.35s ease-out both',
                 'search-cue': 'searchCue 2.4s ease-in-out infinite',
                 'hero-place-in': 'heroPlaceIn 0.55s ease-out both',
+                'hero-caption-in':
+                    'heroCaptionIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both',
                 marquee: 'marquee 28s linear infinite',
             },
             keyframes: {
@@ -116,6 +118,10 @@ export default {
                 },
                 heroPlaceIn: {
                     '0%': { opacity: '0', transform: 'translateY(45%)' },
+                    '100%': { opacity: '1', transform: 'translateY(0)' },
+                },
+                heroCaptionIn: {
+                    '0%': { opacity: '0', transform: 'translateY(0.85rem)' },
                     '100%': { opacity: '1', transform: 'translateY(0)' },
                 },
                 marquee: {
