@@ -18,29 +18,44 @@ const ICON_WELL = 'flex h-9 w-full items-center justify-center';
 /** Bar height excluding safe-area (keep in sync with SiteLayout / Explore padding). */
 const NAV_H = '5rem';
 
-/** Olive bar silhouette with a center scoop for the floating Add button. */
+/**
+ * Olive bar silhouette with a center scoop for the floating Add button.
+ * Scoop SVG is only NAV_H tall so safe-area inset cannot distort the cutout.
+ * Path is sized for the 3.25rem Add control + 5px ring with even clearance.
+ */
 function NavBarShell() {
     return (
-        <svg
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[calc(5rem+env(safe-area-inset-bottom,0px))] w-full drop-shadow-[0_-8px_24px_rgba(28,23,18,0.16)]"
-            viewBox="0 0 400 108"
-            preserveAspectRatio="none"
+        <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 drop-shadow-[0_-8px_24px_rgba(28,23,18,0.16)]"
+            style={{
+                height: `calc(${NAV_H} + env(safe-area-inset-bottom, 0px))`,
+            }}
             aria-hidden
         >
-            <path
-                fill="#4f5a3e"
-                d="M0 28
-                   H128
-                   C142 28 150 28 158 42
-                   C170 70 184 82 200 82
-                   C216 82 230 70 242 42
-                   C250 28 258 28 272 28
-                   H400
-                   V108
-                   H0
-                   Z"
+            <svg
+                className="absolute inset-x-0 top-0 h-[5rem] w-full"
+                viewBox="0 0 400 108"
+                preserveAspectRatio="none"
+            >
+                <path
+                    fill="#4f5a3e"
+                    d="M0 28
+                       H108
+                       C128 28 142 28 154 52
+                       C170 84 184 100 200 100
+                       C216 100 230 84 246 52
+                       C258 28 272 28 292 28
+                       H400
+                       V108
+                       H0
+                       Z"
+                />
+            </svg>
+            <div
+                className="absolute inset-x-0 bottom-0 bg-[#4f5a3e]"
+                style={{ height: 'env(safe-area-inset-bottom, 0px)' }}
             />
-        </svg>
+        </div>
     );
 }
 
@@ -313,7 +328,7 @@ export default function MobileBottomNav() {
 
                     <Link
                         href={addHref}
-                        className={`pointer-events-auto absolute left-1/2 top-[2.35rem] z-20 flex h-[3.25rem] w-[3.25rem] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-mustard text-olive-950 shadow-[0_8px_18px_rgba(28,23,18,0.28)] ring-[5px] ring-[#f3f1ec] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard focus-visible:ring-offset-2 focus-visible:ring-offset-[#4f5a3e] ${
+                        className={`pointer-events-auto absolute inset-x-0 top-[2.25rem] z-20 mx-auto flex h-[3.25rem] w-[3.25rem] -translate-y-1/2 items-center justify-center rounded-full bg-mustard text-olive-950 shadow-[0_8px_18px_rgba(28,23,18,0.28)] ring-[5px] ring-[#f3f1ec] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard focus-visible:ring-offset-2 focus-visible:ring-offset-[#4f5a3e] ${
                             addActive ? 'brightness-105' : ''
                         }`}
                         aria-label="Add listing"
