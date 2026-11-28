@@ -1,4 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
+import { useId, useState } from 'react';
 import { MailMark, PhoneMark, PinMark } from '@/Components/site/Mark';
 import Logo from './Logo';
 
@@ -164,6 +165,65 @@ function SocialRow({ className, iconClassName }) {
     );
 }
 
+function FooterCaret({ open = false }) {
+    return (
+        <svg
+            viewBox="0 0 12 8"
+            className={`h-2.5 w-3 shrink-0 text-white/70 transition-transform duration-300 ease-out motion-reduce:transition-none ${
+                open ? 'rotate-180' : ''
+            }`}
+            aria-hidden
+        >
+            <path
+                d="M1.2 1.4 L6 6.2 L10.8 1.4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
+        </svg>
+    );
+}
+
+function MobileFooterAccordion({ id, title, open, onToggle, children }) {
+    const panelId = `${id}-panel`;
+
+    return (
+        <div className="border-t border-white/10">
+            <button
+                type="button"
+                id={`${id}-trigger`}
+                className="flex min-h-12 w-full items-center justify-between gap-3 py-3 text-left text-[15px] font-semibold text-white transition hover:text-mustard"
+                aria-expanded={open}
+                aria-controls={panelId}
+                onClick={onToggle}
+            >
+                <span>{title}</span>
+                <FooterCaret open={open} />
+            </button>
+            <div
+                id={panelId}
+                role="region"
+                aria-labelledby={`${id}-trigger`}
+                className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${
+                    open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+                }`}
+            >
+                <div className="min-h-0 overflow-hidden">
+                    <div
+                        className={`pb-4 transition-opacity duration-300 ease-out motion-reduce:transition-none ${
+                            open ? 'opacity-100' : 'opacity-0'
+                        }`}
+                    >
+                        {children}
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
+
 function MobileFooter() {
     const {
         year,
@@ -175,109 +235,109 @@ function MobileFooter() {
         telHref,
         telAltHref,
     } = useFooterContact();
+    const accordionBaseId = useId();
+    const [openSection, setOpenSection] = useState(null);
+
+    const toggleSection = (key) => {
+        setOpenSection((current) => (current === key ? null : key));
+    };
 
     return (
         <div className="border-t border-white/10 lg:hidden">
             <div className="mx-auto max-w-site px-4 pb-8 pt-10 sm:px-6 sm:pb-10 sm:pt-12">
-                <div className="grid gap-10">
-                    <div className="max-w-sm">
-                        <Logo />
-                        <p className="mt-4 text-[15px] leading-relaxed text-white/65">
-                            Your living guide to Laikipia’s highland town.
-                            Listings, stories, and what’s happening right now.
-                        </p>
-                        <Link
-                            href="/explore"
-                            prefetch
-                            className="mt-5 inline-flex min-h-11 items-center text-[15px] font-semibold text-mustard transition hover:text-white"
-                        >
-                            Explore Nanyuki
-                        </Link>
-                        <SocialRow
-                            className="mt-6 flex items-center gap-1"
-                            iconClassName="inline-flex h-11 w-11 items-center justify-center text-white/55 transition hover:text-white"
-                        />
-                    </div>
-
-                    <nav
-                        aria-label="Footer"
-                        className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 sm:gap-x-10"
-                    >
-                        <div>
-                            <p className="text-[15px] font-semibold text-white">
-                                Explore
-                            </p>
-                            <ul className="mt-3 flex flex-col gap-2.5">
-                                {categoryLinks.map((link) => (
-                                    <li key={link.href}>
-                                        <MobileFooterLink href={link.href}>
-                                            {link.label}
-                                        </MobileFooterLink>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-
-                        <div>
-                            <p className="text-[15px] font-semibold text-white">
-                                Visit
-                            </p>
-                            <ul className="mt-3 flex flex-col gap-2.5">
-                                {siteLinks.map((link) => (
-                                    <li key={link.href}>
-                                        <MobileFooterLink
-                                            href={link.href}
-                                            prefetch={link.prefetch}
-                                        >
-                                            {link.label}
-                                        </MobileFooterLink>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-
-                        <div className="col-span-2 sm:col-span-1">
-                            <p className="text-[15px] font-semibold text-white">
-                                Contact
-                            </p>
-                            <ul className="mt-3 flex flex-col gap-2.5 text-[15px] text-white/70">
-                                <li>Nanyuki, Laikipia, Kenya</li>
-                                {contactPhone ? (
-                                    <li>
-                                        <a
-                                            href={telHref}
-                                            className="transition hover:text-white"
-                                        >
-                                            {contactPhoneLabel}
-                                        </a>
-                                    </li>
-                                ) : null}
-                                {contactPhoneAlt ? (
-                                    <li>
-                                        <a
-                                            href={telAltHref}
-                                            className="transition hover:text-white"
-                                        >
-                                            {contactPhoneAltLabel}
-                                        </a>
-                                    </li>
-                                ) : null}
-                                {contactEmail ? (
-                                    <li>
-                                        <a
-                                            href={`mailto:${contactEmail}`}
-                                            className="break-all transition hover:text-white"
-                                        >
-                                            {contactEmail}
-                                        </a>
-                                    </li>
-                                ) : null}
-                            </ul>
-                        </div>
-                    </nav>
+                <div className="max-w-sm">
+                    <Logo />
+                    <p className="mt-4 text-[15px] leading-relaxed text-white/65">
+                        Your living guide to Laikipia’s highland town. Listings,
+                        stories, and what’s happening right now.
+                    </p>
+                    <SocialRow
+                        className="mt-5 flex items-center gap-1"
+                        iconClassName="inline-flex h-11 w-11 items-center justify-center text-white/55 transition hover:text-white"
+                    />
                 </div>
 
-                <div className="mt-10 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm text-white/50 sm:mt-12 sm:flex-row sm:items-center sm:justify-between">
+                <nav aria-label="Footer" className="mt-8 border-b border-white/10">
+                    <MobileFooterAccordion
+                        id={`${accordionBaseId}-explore`}
+                        title="Explore"
+                        open={openSection === 'explore'}
+                        onToggle={() => toggleSection('explore')}
+                    >
+                        <ul className="flex flex-col gap-2.5">
+                            {categoryLinks.map((link) => (
+                                <li key={link.href}>
+                                    <MobileFooterLink href={link.href}>
+                                        {link.label}
+                                    </MobileFooterLink>
+                                </li>
+                            ))}
+                        </ul>
+                    </MobileFooterAccordion>
+
+                    <MobileFooterAccordion
+                        id={`${accordionBaseId}-visit`}
+                        title="Visit"
+                        open={openSection === 'visit'}
+                        onToggle={() => toggleSection('visit')}
+                    >
+                        <ul className="flex flex-col gap-2.5">
+                            {siteLinks.map((link) => (
+                                <li key={link.href}>
+                                    <MobileFooterLink
+                                        href={link.href}
+                                        prefetch={link.prefetch}
+                                    >
+                                        {link.label}
+                                    </MobileFooterLink>
+                                </li>
+                            ))}
+                        </ul>
+                    </MobileFooterAccordion>
+
+                    <MobileFooterAccordion
+                        id={`${accordionBaseId}-contact`}
+                        title="Contact"
+                        open={openSection === 'contact'}
+                        onToggle={() => toggleSection('contact')}
+                    >
+                        <ul className="flex flex-col gap-2.5 text-[15px] text-white/70">
+                            <li>Nanyuki, Laikipia, Kenya</li>
+                            {contactPhone ? (
+                                <li>
+                                    <a
+                                        href={telHref}
+                                        className="transition hover:text-white"
+                                    >
+                                        {contactPhoneLabel}
+                                    </a>
+                                </li>
+                            ) : null}
+                            {contactPhoneAlt ? (
+                                <li>
+                                    <a
+                                        href={telAltHref}
+                                        className="transition hover:text-white"
+                                    >
+                                        {contactPhoneAltLabel}
+                                    </a>
+                                </li>
+                            ) : null}
+                            {contactEmail ? (
+                                <li>
+                                    <a
+                                        href={`mailto:${contactEmail}`}
+                                        className="break-all transition hover:text-white"
+                                    >
+                                        {contactEmail}
+                                    </a>
+                                </li>
+                            ) : null}
+                        </ul>
+                    </MobileFooterAccordion>
+                </nav>
+
+                <div className="mt-8 flex flex-col gap-3 text-sm text-white/50">
                     <p>
                         © {year} Nanyuki Now. All rights reserved. Designed by{' '}
                         <a
