@@ -63,8 +63,8 @@ export default function SiteLayout({
                           'h-svh overflow-hidden'
                         : padForBottomNav
                           ? hideFooter
-                            ? 'min-h-svh overflow-x-clip pb-[calc(5rem+env(safe-area-inset-bottom,0px))] lg:pb-0'
-                            : 'min-h-screen overflow-x-clip pb-[calc(5rem+env(safe-area-inset-bottom,0px))] lg:pb-0'
+                            ? 'min-h-svh overflow-x-clip pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0'
+                            : 'min-h-screen overflow-x-clip pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0'
                           : hideFooter
                             ? 'min-h-svh overflow-x-clip'
                             : 'min-h-screen overflow-x-clip'
