@@ -122,23 +122,20 @@ export function VerifiedMark({ className = 'h-4 w-4' }) {
 }
 
 /**
- * Home — rounded outline with a roof break and arched doorway (bottom-nav style).
+ * Home — Font Awesome glyph by Dave Gandy (via Flaticon).
+ * @see https://www.flaticon.com/authors/dave-gandy
  */
 export function HomeMark({ className = 'h-4 w-4', ...props }) {
     return (
         <svg
             xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
+            viewBox="0 0 1792 1792"
             className={className}
             aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            fill="currentColor"
             {...props}
         >
-            <path d="M9.2 6.8 5.45 10.2a1.3 1.3 0 0 0-.5 1V17.8c0 .72.58 1.3 1.3 1.3h1.35c.2 0 .3-.16.3-.3 0-1.55 1.25-2.8 2.8-2.8s2.8 1.25 2.8 2.8c0 .14.1.3.3.3h1.35c.72 0 1.3-.58 1.3-1.3v-6.6a1.3 1.3 0 0 0-.5-1L14.8 6.8a1.85 1.85 0 0 0-2.4 0L11.35 7.5" />
+            <path d="M1472 992v480q0 26-19 45t-45 19h-384v-384H768v384H384q-26 0-45-19t-19-45V992q0-1 .5-3t.5-3l575-474 575 474q1 2 1 6zm223-69-62 74q-8 9-21 11h-3q-13 0-21-7L896 424l-692 577q-12 8-24 7-13-2-21-11l-62-74q-8-10-7-23.5t11-21.5l719-599q32-26 76-26t76 26l244 204V288q0-14 9-23t23-9h192q14 0 23 9t9 23v408l219 182q10 8 11 21.5t-7 23.5z" />
         </svg>
     );
 }

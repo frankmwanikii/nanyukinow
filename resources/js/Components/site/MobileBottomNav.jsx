@@ -14,8 +14,33 @@ import FlippingSearchHint, { FLIP_WORDS } from './FlippingSearchHint';
 import SearchSuggestions from './SearchSuggestions';
 
 const ICON = 'h-6 w-6';
-/** Shared icon slot so labels share one baseline (Add circle is taller than glyphs). */
-const ICON_WELL = 'flex h-9 w-full items-center justify-center';
+const ICON_WELL = 'flex h-8 w-full items-center justify-center';
+
+/** Olive bar silhouette with a center scoop for the floating Add button. */
+function NavBarShell() {
+    return (
+        <svg
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[calc(3.75rem+env(safe-area-inset-bottom,0px))] w-full drop-shadow-[0_-8px_24px_rgba(28,23,18,0.16)] sm:h-[calc(4rem+env(safe-area-inset-bottom,0px))]"
+            viewBox="0 0 400 80"
+            preserveAspectRatio="none"
+            aria-hidden
+        >
+            <path
+                fill="#4f5a3e"
+                d="M0 18
+                   H148
+                   C158 18 164 18 170 28
+                   C178 48 188 56 200 56
+                   C212 56 222 48 230 28
+                   C236 18 242 18 252 18
+                   H400
+                   V80
+                   H0
+                   Z"
+            />
+        </svg>
+    );
+}
 
 function ActiveIndicator() {
     return (
@@ -97,34 +122,14 @@ export default function MobileBottomNav() {
         router.get('/explore', q ? { q } : {}, { preserveState: false });
     };
 
-    // Order after Search: Add stays center of five (Home · Search · Add · Explore · Nyuki).
-    const staticItems = [
-        {
-            key: 'add',
-            label: 'Add',
-            href: user ? route('account.listings.create') : route('register'),
-            icon: PlusMark,
-            accent: true,
-        },
-        {
-            key: 'explore',
-            label: 'Explore',
-            href: explorePath(),
-            icon: MapMark,
-            prefetch: true,
-        },
-        {
-            key: 'nyuki',
-            label: 'Nyuki AI',
-            href: route('nyuki'),
-            icon: NyukiMark,
-            // Bee glyph is optically lighter; scale up slightly vs map/search.
-            iconClass: 'h-7 w-7',
-            prefetch: true,
-        },
-    ];
-
+    const addHref = user
+        ? route('account.listings.create')
+        : route('register');
+    const addActive =
+        path.startsWith('/account/listings') || path.startsWith('/register');
     const homeActive = (path === '/' || path === '') && !searchActive;
+    const exploreActive = path.startsWith('/explore') && !searchActive;
+    const nyukiActive = path.startsWith('/nyuki');
 
     const itemClass = (active) =>
         `relative flex min-h-11 w-full flex-col items-center justify-center gap-0.5 px-1 py-1 text-[11px] font-medium leading-none tracking-[0.02em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#4f5a3e] ${
@@ -144,7 +149,7 @@ export default function MobileBottomNav() {
                 <div
                     key="mobile-search-panel"
                     ref={searchPanelRef}
-                    className="fixed inset-x-0 top-[4.25rem] z-[1098] border-b border-white/10 bg-[#4f5a3e]/98 px-3 py-2.5 shadow-lg backdrop-blur-md sm:top-[4.75rem] sm:px-5 lg:hidden"
+                    className="fixed inset-x-0 top-[4.25rem] z-[1098] border-b border-white/10 bg-[#4f5a3e]/98 px-3 pb-3.5 pt-3 shadow-lg backdrop-blur-md sm:top-[4.75rem] sm:px-5 sm:pb-4 sm:pt-3.5 lg:hidden"
                     role="search"
                 >
                     <form
@@ -182,7 +187,7 @@ export default function MobileBottomNav() {
                             size="sm"
                             tone="onDark"
                             label="Close search"
-                            className="absolute right-2 z-10"
+                            className="absolute right-2 z-10 rounded-full"
                         />
                     </form>
 
@@ -207,114 +212,106 @@ export default function MobileBottomNav() {
                 : null}
 
             <nav
-                className="fixed inset-x-0 bottom-0 z-[1095] border-t border-white/10 bg-[#4f5a3e] pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_rgba(28,23,18,0.14)] lg:hidden"
+                className="pointer-events-none fixed inset-x-0 bottom-0 z-[1095] lg:hidden"
                 aria-label="Mobile toolbar"
             >
-                <ul className="mx-auto grid h-[3.75rem] max-w-lg grid-cols-5 px-0.5 sm:h-16 sm:px-1">
-                    <li className="min-w-0">
-                        <Link
-                            href={route('home')}
-                            prefetch
-                            className={itemClass(homeActive)}
-                            aria-current={homeActive ? 'page' : undefined}
-                        >
-                            {homeActive ? <ActiveIndicator /> : null}
-                            <span className={ICON_WELL}>
-                                <HomeMark className={ICON} />
-                            </span>
-                            <span className="truncate">Home</span>
-                        </Link>
-                    </li>
+                <div className="relative mx-auto h-[calc(3.75rem+env(safe-area-inset-bottom,0px))] max-w-lg sm:h-[calc(4rem+env(safe-area-inset-bottom,0px))]">
+                    <NavBarShell />
 
-                    <li className="min-w-0">
-                        <button
-                            type="button"
-                            onClick={openSearch}
-                            className={itemClass(searchActive)}
-                            aria-label={`Search ${flipWord}`}
-                            aria-expanded={searchOpen}
-                            aria-controls="mobile-nav-search-suggestions"
-                        >
-                            {searchActive ? <ActiveIndicator /> : null}
-                            <span className={ICON_WELL}>
-                                <SearchMark className={ICON} />
-                            </span>
-                            <span className="relative block h-[1em] w-full max-w-[4.5rem] overflow-hidden text-center">
-                                <span
-                                    key={flipWord}
-                                    className="absolute inset-x-0 top-0 animate-[nn-flip-in_320ms_ease-out] truncate"
-                                >
-                                    {flipWord}
-                                </span>
-                                <span className="invisible" aria-hidden>
-                                    Restaurants
-                                </span>
-                            </span>
-                        </button>
-                    </li>
-
-                    {staticItems.map((item) => {
-                        const Icon = item.icon;
-                        const active =
-                            item.key === 'explore'
-                                ? path.startsWith('/explore') && !searchActive
-                                : item.key === 'add'
-                                  ? path.startsWith('/account/listings') ||
-                                    path.startsWith('/register')
-                                  : item.key === 'nyuki'
-                                    ? path.startsWith('/nyuki')
-                                    : false;
-
-                        const content = (
-                            <>
-                                {active ? <ActiveIndicator /> : null}
+                    <ul className="pointer-events-auto relative z-10 grid h-[3.75rem] grid-cols-5 px-1 pt-2 sm:h-16 sm:pt-2.5">
+                        <li className="min-w-0">
+                            <Link
+                                href={route('home')}
+                                prefetch
+                                className={itemClass(homeActive)}
+                                aria-current={
+                                    homeActive ? 'page' : undefined
+                                }
+                            >
+                                {homeActive ? <ActiveIndicator /> : null}
                                 <span className={ICON_WELL}>
-                                    {item.accent ? (
-                                        <span
-                                            className={`flex h-9 w-9 items-center justify-center rounded-full bg-mustard text-olive-950 shadow-soft ring-2 transition ${
-                                                active
-                                                    ? 'ring-white/35'
-                                                    : 'ring-white/15'
-                                            }`}
-                                        >
-                                            <Icon className="h-4 w-4" />
-                                        </span>
-                                    ) : (
-                                        <Icon
-                                            className={item.iconClass || ICON}
-                                        />
-                                    )}
+                                    <HomeMark className={ICON} />
                                 </span>
-                                <span className="truncate">{item.label}</span>
-                            </>
-                        );
+                                <span className="truncate">Home</span>
+                            </Link>
+                        </li>
 
-                        return (
-                            <li key={item.key} className="min-w-0">
-                                {item.onClick ? (
-                                    <button
-                                        type="button"
-                                        onClick={item.onClick}
-                                        className={itemClass(active)}
+                        <li className="min-w-0">
+                            <button
+                                type="button"
+                                onClick={openSearch}
+                                className={itemClass(searchActive)}
+                                aria-label={`Search ${flipWord}`}
+                                aria-expanded={searchOpen}
+                                aria-controls="mobile-nav-search-suggestions"
+                            >
+                                {searchActive ? <ActiveIndicator /> : null}
+                                <span className={ICON_WELL}>
+                                    <SearchMark className={ICON} />
+                                </span>
+                                <span className="relative block h-[1em] w-full max-w-[4.5rem] overflow-hidden text-center">
+                                    <span
+                                        key={flipWord}
+                                        className="absolute inset-x-0 top-0 animate-[nn-flip-in_320ms_ease-out] truncate"
                                     >
-                                        {content}
-                                    </button>
-                                ) : (
-                                    <Link
-                                        href={item.href}
-                                        prefetch={item.prefetch || false}
-                                        className={itemClass(active)}
-                                        aria-current={
-                                            active ? 'page' : undefined
-                                        }
-                                    >
-                                        {content}
-                                    </Link>
-                                )}
-                            </li>
-                        );
-                    })}
-                </ul>
+                                        {flipWord}
+                                    </span>
+                                    <span className="invisible" aria-hidden>
+                                        Restaurants
+                                    </span>
+                                </span>
+                            </button>
+                        </li>
+
+                        {/* Center spacer — Add floats above the scoop */}
+                        <li className="min-w-0" aria-hidden />
+
+                        <li className="min-w-0">
+                            <Link
+                                href={explorePath()}
+                                prefetch
+                                className={itemClass(exploreActive)}
+                                aria-current={
+                                    exploreActive ? 'page' : undefined
+                                }
+                            >
+                                {exploreActive ? <ActiveIndicator /> : null}
+                                <span className={ICON_WELL}>
+                                    <MapMark className={ICON} />
+                                </span>
+                                <span className="truncate">Explore</span>
+                            </Link>
+                        </li>
+
+                        <li className="min-w-0">
+                            <Link
+                                href={route('nyuki')}
+                                prefetch
+                                className={itemClass(nyukiActive)}
+                                aria-current={
+                                    nyukiActive ? 'page' : undefined
+                                }
+                            >
+                                {nyukiActive ? <ActiveIndicator /> : null}
+                                <span className={ICON_WELL}>
+                                    <NyukiMark className="h-7 w-7" />
+                                </span>
+                                <span className="truncate">Nyuki AI</span>
+                            </Link>
+                        </li>
+                    </ul>
+
+                    <Link
+                        href={addHref}
+                        className={`pointer-events-auto absolute left-1/2 top-[0.7rem] z-20 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-mustard text-olive-950 shadow-[0_10px_22px_rgba(28,23,18,0.32)] ring-[5px] ring-[#f3f1ec] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard focus-visible:ring-offset-2 focus-visible:ring-offset-[#4f5a3e] sm:top-[0.85rem] ${
+                            addActive ? 'brightness-105' : ''
+                        }`}
+                        aria-label="Add listing"
+                        aria-current={addActive ? 'page' : undefined}
+                    >
+                        <PlusMark className="h-6 w-6" />
+                    </Link>
+                </div>
             </nav>
         </>
     );
