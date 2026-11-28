@@ -245,14 +245,14 @@ function MobileFooter() {
     return (
         <div className="border-t border-white/10 lg:hidden">
             <div className="mx-auto max-w-site px-4 pb-8 pt-10 sm:px-6 sm:pb-10 sm:pt-12">
-                <div className="max-w-sm">
-                    <Logo />
+                <div className="mx-auto flex max-w-sm flex-col items-center text-center">
+                    <Logo className="justify-center" />
                     <p className="mt-4 text-[15px] leading-relaxed text-white/65">
                         Your living guide to Laikipia’s highland town. Listings,
                         stories, and what’s happening right now.
                     </p>
                     <SocialRow
-                        className="mt-5 flex items-center gap-1"
+                        className="mt-5 flex items-center justify-center gap-1"
                         iconClassName="inline-flex h-11 w-11 items-center justify-center text-white/55 transition hover:text-white"
                     />
                 </div>
@@ -337,9 +337,10 @@ function MobileFooter() {
                     </MobileFooterAccordion>
                 </nav>
 
-                <div className="mt-8 flex flex-col gap-3 text-sm text-white/50">
+                <div className="mt-8 space-y-2 text-center text-[11px] leading-snug text-white/50">
+                    <p>Copyright © {year} Nanyuki Now.</p>
                     <p>
-                        © {year} Nanyuki Now. All rights reserved. Designed by{' '}
+                        Designed by{' '}
                         <a
                             href="https://fraittech.co.ke"
                             target="_blank"
@@ -349,13 +350,17 @@ function MobileFooter() {
                             Fraittech
                         </a>
                     </p>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <div className="flex items-center justify-center gap-x-1.5">
                         <Link
                             href="/terms"
                             className="transition hover:text-white"
                         >
                             Terms
                         </Link>
+                        <span
+                            className="h-3 w-px shrink-0 bg-white/25"
+                            aria-hidden="true"
+                        />
                         <Link
                             href="/privacy"
                             className="transition hover:text-white"

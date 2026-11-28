@@ -8,6 +8,11 @@ import PageLoadingSpinner from '@/Components/site/PageLoadingSpinner';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
+// Mobile hard-refresh often restores mid-page into sticky full-viewport bands.
+if (typeof window !== 'undefined' && 'scrollRestoration' in window.history) {
+    window.history.scrollRestoration = 'manual';
+}
+
 createInertiaApp({
     title: (title) =>
         !title || title === appName ? appName : `${title} - ${appName}`,
@@ -17,6 +22,10 @@ createInertiaApp({
             import.meta.glob('./Pages/**/*.jsx'),
         ),
     setup({ el, App, props }) {
+        if (typeof window !== 'undefined' && !window.location.hash) {
+            window.scrollTo(0, 0);
+        }
+
         createRoot(el).render(
             <>
                 <App {...props} />

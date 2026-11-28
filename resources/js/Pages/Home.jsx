@@ -537,7 +537,7 @@ function HomeContent({
                 </div>
             </section>
 
-            <section className="sticky top-0 z-0 flex h-[100svh] items-center justify-center overflow-hidden">
+            <section className="relative z-0 flex h-[100svh] items-center justify-center overflow-hidden lg:sticky lg:top-0">
                 <img
                     src={CTA_IMAGE}
                     alt="Highland stone home at dusk"
