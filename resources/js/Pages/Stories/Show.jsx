@@ -279,7 +279,7 @@ export default function StoryShow({
             compactNav
         >
             <section className="bg-[#f3f5f7] pb-14 pt-32 sm:pb-16 sm:pt-36">
-                <div className="mx-auto grid max-w-site gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(260px,0.75fr)] lg:gap-10 lg:items-start">
+                <div className="mx-auto grid max-w-site gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(300px,1fr)] lg:gap-8 lg:items-start">
                     <article className="min-w-0">
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-olive-600">
                             <span>
