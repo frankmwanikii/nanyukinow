@@ -617,7 +617,7 @@ export default function Navbar({ compact = false }) {
                     ) : null}
                 </form>
 
-                <nav className="absolute left-1/2 top-1/2 z-20 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-1 font-sans lg:flex xl:gap-2">
+                <nav className="absolute left-1/2 top-1/2 z-20 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-1 font-sans lg:ml-6 lg:flex xl:gap-2">
                     {navLinks.map((link) => {
                         const isMore = link.menu === 'more';
                         const items = link.menu
