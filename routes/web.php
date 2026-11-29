@@ -21,6 +21,7 @@ use App\Http\Controllers\ListingContactController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\ListingReportController;
 use App\Http\Controllers\ListingReviewController;
+use App\Http\Controllers\MerchCartController;
 use App\Http\Controllers\MerchController;
 use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\NyukiChatController;
@@ -68,6 +69,12 @@ Route::get('/stories', [StoryController::class, 'index'])->name('stories.index')
 Route::get('/stories/{slug}', [StoryController::class, 'show'])->name('stories.show');
 
 Route::get('/merch', [MerchController::class, 'index'])->name('merch.index');
+Route::post('/merch/checkout', [MerchCartController::class, 'checkout'])
+    ->middleware('throttle:10,1')
+    ->name('merch.checkout');
+Route::get('/merch/checkout/status', [MerchCartController::class, 'status'])
+    ->middleware('throttle:60,1')
+    ->name('merch.checkout.status');
 Route::get('/merch/{slug}', [MerchController::class, 'show'])->name('merch.show');
 
 Route::get('/listings/{slug}', [ListingController::class, 'show'])->name('listings.show');

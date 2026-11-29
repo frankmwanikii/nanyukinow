@@ -48,21 +48,23 @@ class PalplussFulfillment
         ]);
 
         $upgrade = self::findUpgrade($transactionId);
-        if ($upgrade === null || $upgrade->status === PlanUpgrade::STATUS_APPROVED) {
+        if ($upgrade !== null && $upgrade->status !== PlanUpgrade::STATUS_APPROVED) {
+            if ($eventType !== 'transaction.success') {
+                self::cancelIncomplete($upgrade, $eventType);
+
+                return self::result(200, ['received' => true]);
+            }
+
+            $receipt = $transaction['mpesa_receipt'] ?? null;
+            $outcome = self::confirm($upgrade, is_string($receipt) ? $receipt : null);
+            if ($outcome === 'retry') {
+                return self::result(503, ['error' => 'Unable to confirm payment']);
+            }
+
             return self::result(200, ['received' => true]);
         }
 
-        if ($eventType !== 'transaction.success') {
-            self::cancelIncomplete($upgrade, $eventType);
-
-            return self::result(200, ['received' => true]);
-        }
-
-        $receipt = $transaction['mpesa_receipt'] ?? null;
-        $outcome = self::confirm($upgrade, is_string($receipt) ? $receipt : null);
-        if ($outcome === 'retry') {
-            return self::result(503, ['error' => 'Unable to confirm payment']);
-        }
+        MerchOrderFulfillment::handleEvent($eventType, $transactionId, $transaction);
 
         return self::result(200, ['received' => true]);
     }
@@ -171,6 +173,8 @@ class PalplussFulfillment
                     $confirmed++;
                 }
             });
+
+        $confirmed += MerchOrderFulfillment::confirmOutstanding();
 
         return $confirmed;
     }

@@ -285,11 +285,22 @@ class PaymentGateway
             $callback = url('/webhooks/palpluss');
         }
 
+        $accountReference = trim((string) ($payload['account_reference'] ?? ''));
+        if ($accountReference === '') {
+            $accountReference = self::palplussAccountReference();
+        }
+        $accountReference = substr(preg_replace('/[^A-Za-z0-9]/', '', $accountReference) ?: 'NANYUKINOW', 0, 12);
+
+        $transactionDesc = trim((string) ($payload['transaction_desc'] ?? ''));
+        if ($transactionDesc === '') {
+            $transactionDesc = 'Nanyuki Now';
+        }
+
         $body = [
             'amount' => $amount,
             'phone' => $phone,
-            'accountReference' => self::palplussAccountReference(),
-            'transactionDesc' => 'Nanyuki Now',
+            'accountReference' => $accountReference,
+            'transactionDesc' => substr($transactionDesc, 0, 40),
             'callbackUrl' => $callback,
         ];
 

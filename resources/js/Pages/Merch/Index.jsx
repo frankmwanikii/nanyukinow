@@ -328,9 +328,6 @@ function ProductCard({ product }) {
                 ) : null}
             </div>
             <div className="flex flex-1 flex-col gap-1 pt-3">
-                {product.category ? (
-                    <p className="text-xs text-olive-500">{product.category}</p>
-                ) : null}
                 <h2 className="text-[15px] font-semibold leading-snug text-olive-950 transition group-hover:text-olive-700">
                     {product.name}
                 </h2>

@@ -5,6 +5,8 @@ import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 import PageLoadingSpinner from '@/Components/site/PageLoadingSpinner';
+import MerchCartDrawer from '@/Components/site/MerchCartDrawer';
+import { MerchCartProvider } from '@/hooks/useMerchCart';
 import { pinScrollTopOnLoad } from '@/lib/scrollTop';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
@@ -21,10 +23,11 @@ createInertiaApp({
         ),
     setup({ el, App, props }) {
         createRoot(el).render(
-            <>
+            <MerchCartProvider>
                 <App {...props} />
+                <MerchCartDrawer />
                 <PageLoadingSpinner />
-            </>,
+            </MerchCartProvider>,
         );
     },
     progress: {

@@ -1,7 +1,8 @@
 import { Head, Link } from '@inertiajs/react';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import SiteLayout from '@/Layouts/SiteLayout';
+import { useMerchCart } from '@/hooks/useMerchCart';
 
 function formatKes(amount) {
     const value = Number(amount) || 0;
@@ -70,6 +71,20 @@ function ChevronMark({ className = '', direction = 'left' }) {
     );
 }
 
+function CloseMark({ className = '' }) {
+    return (
+        <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+            <path
+                d="M6 6l12 12M18 6 6 18"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+            />
+        </svg>
+    );
+}
+
 function GalleryLightbox({
     images,
     index,
@@ -80,12 +95,14 @@ function GalleryLightbox({
     const titleId = useId();
     const safeIndex = Math.min(Math.max(0, index), Math.max(0, images.length - 1));
     const current = images[safeIndex] || null;
+    const hasMany = images.length > 1;
 
     useEffect(() => {
         const previous = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
         const onKey = (e) => {
             if (e.key === 'Escape') onClose();
+            if (!hasMany) return;
             if (e.key === 'ArrowLeft') {
                 onSelect(safeIndex <= 0 ? images.length - 1 : safeIndex - 1);
             }
@@ -98,119 +115,123 @@ function GalleryLightbox({
             document.body.style.overflow = previous;
             window.removeEventListener('keydown', onKey);
         };
-    }, [images.length, onClose, onSelect, safeIndex]);
+    }, [hasMany, images.length, onClose, onSelect, safeIndex]);
 
     if (typeof document === 'undefined') return null;
 
     return createPortal(
-        <div className="fixed inset-0 z-[1200] flex flex-col bg-olive-950/92">
-            <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
-                <p
-                    id={titleId}
-                    className="min-w-0 truncate text-sm font-medium text-white/90"
-                >
-                    {productName}
-                    <span className="ml-2 text-white/55">
-                        {safeIndex + 1} / {images.length}
-                    </span>
-                </p>
-                <button
-                    type="button"
-                    onClick={onClose}
-                    className="inline-flex h-11 min-w-11 items-center justify-center px-3 text-sm font-semibold text-white hover:bg-white/10"
-                    aria-label="Close gallery"
-                >
-                    Close
-                </button>
-            </div>
+        <div className="fixed inset-0 z-[1400] flex items-center justify-center p-3 sm:p-6">
+            <button
+                type="button"
+                aria-label="Close gallery"
+                className="absolute inset-0 bg-olive-950/70"
+                onClick={onClose}
+            />
 
             <div
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={titleId}
-                className="relative flex min-h-0 flex-1 items-center justify-center px-4 pb-4 sm:px-10"
+                className="relative z-10 flex max-h-[min(92vh,880px)] w-full max-w-3xl flex-col overflow-hidden border border-olive-200 bg-white shadow-lift"
             >
-                {images.length > 1 ? (
-                    <>
-                        <button
-                            type="button"
-                            onClick={() =>
-                                onSelect(
-                                    safeIndex <= 0
-                                        ? images.length - 1
-                                        : safeIndex - 1,
-                                )
-                            }
-                            className="absolute left-2 z-10 inline-flex h-11 w-11 items-center justify-center bg-white/10 text-white hover:bg-white/20 sm:left-4"
-                            aria-label="Previous image"
-                        >
-                            <ChevronMark className="h-5 w-5" direction="left" />
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() =>
-                                onSelect(
-                                    safeIndex >= images.length - 1
-                                        ? 0
-                                        : safeIndex + 1,
-                                )
-                            }
-                            className="absolute right-2 z-10 inline-flex h-11 w-11 items-center justify-center bg-white/10 text-white hover:bg-white/20 sm:right-4"
-                            aria-label="Next image"
-                        >
-                            <ChevronMark className="h-5 w-5" direction="right" />
-                        </button>
-                    </>
-                ) : null}
+                <div className="flex items-center justify-between gap-3 border-b border-olive-100 px-4 py-3">
+                    <p
+                        id={titleId}
+                        className="min-w-0 truncate text-sm font-semibold text-olive-950"
+                    >
+                        {productName}
+                        <span className="ml-2 font-medium text-olive-500">
+                            {safeIndex + 1}/{images.length}
+                        </span>
+                    </p>
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-olive-700 hover:bg-olive-50"
+                        aria-label="Close"
+                    >
+                        <CloseMark className="h-5 w-5" />
+                    </button>
+                </div>
 
-                {current ? (
-                    <img
-                        src={current}
-                        alt={`${productName}, view ${safeIndex + 1}`}
-                        className="max-h-[min(72vh,720px)] max-w-full object-contain"
-                    />
+                <div className="relative flex min-h-0 flex-1 items-center justify-center bg-earth-sand px-12 py-6 sm:px-16">
+                    <button
+                        type="button"
+                        disabled={!hasMany}
+                        onClick={() =>
+                            onSelect(
+                                safeIndex <= 0
+                                    ? images.length - 1
+                                    : safeIndex - 1,
+                            )
+                        }
+                        className="absolute left-2 inline-flex h-11 w-11 items-center justify-center border border-olive-200 bg-white text-olive-900 disabled:cursor-not-allowed disabled:opacity-30 sm:left-3"
+                        aria-label="Previous image"
+                    >
+                        <ChevronMark className="h-5 w-5" direction="left" />
+                    </button>
+                    <button
+                        type="button"
+                        disabled={!hasMany}
+                        onClick={() =>
+                            onSelect(
+                                safeIndex >= images.length - 1
+                                    ? 0
+                                    : safeIndex + 1,
+                            )
+                        }
+                        className="absolute right-2 inline-flex h-11 w-11 items-center justify-center border border-olive-200 bg-white text-olive-900 disabled:cursor-not-allowed disabled:opacity-30 sm:right-3"
+                        aria-label="Next image"
+                    >
+                        <ChevronMark className="h-5 w-5" direction="right" />
+                    </button>
+
+                    {current ? (
+                        <img
+                            src={current}
+                            alt={`${productName}, view ${safeIndex + 1}`}
+                            className="max-h-[min(58vh,560px)] max-w-full object-contain"
+                        />
+                    ) : null}
+                </div>
+
+                {hasMany ? (
+                    <div className="border-t border-olive-100 px-4 py-3">
+                        <div className="flex gap-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                            {images.map((url, i) => (
+                                <button
+                                    key={`lightbox-thumb-${i}`}
+                                    type="button"
+                                    onClick={() => onSelect(i)}
+                                    className={`h-16 w-14 shrink-0 overflow-hidden border-2 ${
+                                        i === safeIndex
+                                            ? 'border-olive-900'
+                                            : 'border-olive-200'
+                                    }`}
+                                    aria-label={`View image ${i + 1}`}
+                                    aria-current={
+                                        i === safeIndex ? 'true' : undefined
+                                    }
+                                >
+                                    <img
+                                        src={url}
+                                        alt=""
+                                        className="h-full w-full object-cover"
+                                    />
+                                </button>
+                            ))}
+                        </div>
+                    </div>
                 ) : null}
             </div>
-
-            {images.length > 1 ? (
-                <div className="border-t border-white/10 px-4 py-3 sm:px-6">
-                    <div className="mx-auto flex max-w-3xl gap-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                        {images.map((url, i) => (
-                            <button
-                                key={`lightbox-thumb-${i}`}
-                                type="button"
-                                onClick={() => onSelect(i)}
-                                className={`h-16 w-14 shrink-0 overflow-hidden border-2 ${
-                                    i === safeIndex
-                                        ? 'border-mustard'
-                                        : 'border-transparent opacity-70 hover:opacity-100'
-                                }`}
-                                aria-label={`View image ${i + 1}`}
-                                aria-current={i === safeIndex ? 'true' : undefined}
-                            >
-                                <img
-                                    src={url}
-                                    alt=""
-                                    className="h-full w-full object-cover"
-                                />
-                            </button>
-                        ))}
-                    </div>
-                </div>
-            ) : null}
         </div>,
         document.body,
     );
 }
 
 function ProductGallery({ images, productName }) {
-    const stageRef = useRef(null);
     const [activeImage, setActiveImage] = useState(0);
     const [lightboxOpen, setLightboxOpen] = useState(false);
-    const [zoom, setZoom] = useState({ active: false, x: 50, y: 50 });
-    const reduceMotion =
-        typeof window !== 'undefined' &&
-        window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 
     const safeIndex = Math.min(
         activeImage,
@@ -218,29 +239,12 @@ function ProductGallery({ images, productName }) {
     );
     const current = images[safeIndex] || null;
 
-    const onMove = (e) => {
-        if (!stageRef.current || reduceMotion) return;
-        const rect = stageRef.current.getBoundingClientRect();
-        const x = ((e.clientX - rect.left) / rect.width) * 100;
-        const y = ((e.clientY - rect.top) / rect.height) * 100;
-        setZoom({
-            active: true,
-            x: Math.min(100, Math.max(0, x)),
-            y: Math.min(100, Math.max(0, y)),
-        });
-    };
-
     return (
         <div className="min-w-0">
             <div className="mx-auto w-full max-w-[22rem] sm:max-w-[26rem] lg:mx-0 lg:max-w-[28rem]">
                 <button
                     type="button"
-                    ref={stageRef}
                     onClick={() => current && setLightboxOpen(true)}
-                    onMouseMove={onMove}
-                    onMouseLeave={() =>
-                        setZoom((prev) => ({ ...prev, active: false }))
-                    }
                     className="group relative block aspect-square w-full overflow-hidden border border-olive-200 bg-white text-left outline-none focus-visible:ring-2 focus-visible:ring-olive-700 focus-visible:ring-offset-2"
                     aria-label={
                         current
@@ -252,29 +256,13 @@ function ProductGallery({ images, productName }) {
                         <img
                             src={current}
                             alt={productName}
-                            className={`h-full w-full object-cover transition duration-200 ${
-                                zoom.active && !reduceMotion
-                                    ? 'opacity-0'
-                                    : 'opacity-100'
-                            }`}
+                            className="h-full w-full object-cover"
                         />
                     ) : (
                         <div className="flex h-full items-center justify-center text-sm text-olive-500">
                             No image
                         </div>
                     )}
-
-                    {current && zoom.active && !reduceMotion ? (
-                        <div
-                            className="pointer-events-none absolute inset-0 hidden bg-no-repeat md:block"
-                            style={{
-                                backgroundImage: `url(${current})`,
-                                backgroundSize: '220%',
-                                backgroundPosition: `${zoom.x}% ${zoom.y}%`,
-                            }}
-                            aria-hidden="true"
-                        />
-                    ) : null}
 
                     {current ? (
                         <span className="pointer-events-none absolute bottom-3 right-3 inline-flex h-10 w-10 items-center justify-center bg-olive-950/80 text-white shadow-soft">
@@ -343,6 +331,7 @@ export default function MerchShow({
     related = [],
     orderWhatsapp = null,
 }) {
+    const { addItem } = useMerchCart();
     const images = useMemo(() => {
         const list = Array.isArray(product.gallery) ? product.gallery : [];
         if (list.length) return list;
@@ -367,6 +356,14 @@ export default function MerchShow({
                 .filter(Boolean)
                 .join(', '),
         );
+
+    const addToCart = () => {
+        addItem(product, {
+            color: selectedColor || null,
+            size: selectedSize || null,
+            qty: 1,
+        });
+    };
 
     return (
         <SiteLayout
@@ -408,12 +405,7 @@ export default function MerchShow({
                     <ProductGallery images={images} productName={product.name} />
 
                     <div className="min-w-0">
-                        {product.category ? (
-                            <p className="text-sm text-olive-500">
-                                {product.category}
-                            </p>
-                        ) : null}
-                        <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight text-olive-950 sm:text-4xl">
+                        <h1 className="font-display text-3xl font-semibold tracking-tight text-olive-950 sm:text-4xl">
                             {product.name}
                         </h1>
 
@@ -497,23 +489,29 @@ export default function MerchShow({
                             </div>
                         ) : null}
 
-                        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                            {product.available ? (
+                                <button
+                                    type="button"
+                                    onClick={addToCart}
+                                    className="inline-flex min-h-12 items-center justify-center bg-mustard px-5 text-sm font-bold text-olive-950 transition hover:brightness-95"
+                                >
+                                    Add to cart
+                                </button>
+                            ) : (
+                                <span className="inline-flex min-h-12 items-center justify-center border border-olive-300 px-5 text-sm font-semibold text-olive-500">
+                                    Currently unavailable
+                                </span>
+                            )}
                             {orderUrl && product.available ? (
                                 <a
                                     href={orderUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex min-h-12 items-center justify-center bg-mustard px-5 text-sm font-bold text-olive-950 transition hover:brightness-95"
+                                    className="inline-flex min-h-12 items-center justify-center border border-olive-300 bg-white px-5 text-sm font-semibold text-olive-900"
                                 >
-                                    {product.buyUrl
-                                        ? 'Buy now'
-                                        : 'Order on WhatsApp'}
+                                    {product.buyUrl ? 'Buy now' : 'WhatsApp'}
                                 </a>
-                            ) : null}
-                            {!product.available ? (
-                                <span className="inline-flex min-h-12 items-center justify-center border border-olive-300 px-5 text-sm font-semibold text-olive-500">
-                                    Currently unavailable
-                                </span>
                             ) : null}
                             <Link
                                 href={route('merch.index')}

@@ -14,11 +14,27 @@ import {
     MemberUserMenu,
 } from './MemberAccountMenu';
 import SearchSuggestions from './SearchSuggestions';
+import { useMerchCartOptional } from '@/hooks/useMerchCart';
 import {
     explorePath,
     getCategoryByKey,
     resolveDirectoryCategories,
 } from '@/data/categories';
+
+function BagMark({ className = '' }) {
+    return (
+        <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+            <path
+                d="M7 8.5V7a5 5 0 0 1 10 0v1.5M6.5 8.5h11l.8 11.2a1.5 1.5 0 0 1-1.5 1.6H7.2a1.5 1.5 0 0 1-1.5-1.6L6.5 8.5Z"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
+        </svg>
+    );
+}
 
 const PRIMARY_NAV_KEYS = ['eatDrink', 'stay', 'thingsToDo'];
 const FALLBACK_MORE_KEYS = ['services', 'shopping', 'properties', 'events'];
@@ -264,6 +280,7 @@ export default function Navbar({ compact = false }) {
     const page = usePage();
     const { auth, directoryCategories: sharedCategories } = page.props;
     const user = auth?.user;
+    const merchCart = useMerchCartOptional();
     const directoryCategories = useMemo(
         () => resolveDirectoryCategories(sharedCategories),
         [sharedCategories],
@@ -514,7 +531,24 @@ export default function Navbar({ compact = false }) {
                         <Logo className="min-w-0" />
                     </div>
 
-                    <div className="flex shrink-0 items-center">
+                    <div className="flex shrink-0 items-center gap-1.5">
+                        {merchCart ? (
+                            <button
+                                type="button"
+                                onClick={() => merchCart.setOpen(true)}
+                                className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg text-white transition hover:bg-white/10"
+                                aria-label={`Open cart${merchCart.count ? `, ${merchCart.count} items` : ''}`}
+                            >
+                                <BagMark className="h-5 w-5" />
+                                {merchCart.count > 0 ? (
+                                    <span className="absolute right-1 top-1 inline-flex h-4 min-w-4 items-center justify-center bg-mustard px-1 text-[10px] font-bold text-olive-950">
+                                        {merchCart.count > 9
+                                            ? '9+'
+                                            : merchCart.count}
+                                    </span>
+                                ) : null}
+                            </button>
+                        ) : null}
                         {user ? (
                             <div className="flex items-center gap-2.5">
                                 <MemberNotificationsBell />
@@ -750,7 +784,24 @@ export default function Navbar({ compact = false }) {
                     })}
                 </nav>
 
-                <div className="relative z-10 ml-auto hidden shrink-0 items-center font-sans lg:flex">
+                <div className="relative z-10 ml-auto hidden shrink-0 items-center gap-2 font-sans lg:flex">
+                    {merchCart ? (
+                        <button
+                            type="button"
+                            onClick={() => merchCart.setOpen(true)}
+                            className="relative inline-flex h-11 w-11 items-center justify-center rounded-lg text-white transition hover:bg-white/10"
+                            aria-label={`Open cart${merchCart.count ? `, ${merchCart.count} items` : ''}`}
+                        >
+                            <BagMark className="h-5 w-5" />
+                            {merchCart.count > 0 ? (
+                                <span className="absolute right-1.5 top-1.5 inline-flex h-4 min-w-4 items-center justify-center bg-mustard px-1 text-[10px] font-bold text-olive-950">
+                                    {merchCart.count > 9
+                                        ? '9+'
+                                        : merchCart.count}
+                                </span>
+                            ) : null}
+                        </button>
+                    ) : null}
                     {user ? (
                         <div className="flex items-center gap-3">
                             <MemberNotificationsBell />
