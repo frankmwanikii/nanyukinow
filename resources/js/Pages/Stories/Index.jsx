@@ -98,6 +98,7 @@ export default function StoriesIndex({
         <SiteLayout
             title={page?.meta_title || 'Stories'}
             description={page?.meta_description || undefined}
+            solidNav
         >
             <header
                 className="relative flex min-h-[42svh] items-end overflow-hidden bg-olive-900 pt-28 sm:min-h-[48svh] sm:pt-32"
@@ -108,11 +109,11 @@ export default function StoriesIndex({
                 }}
             >
                 <div className="absolute inset-0 bg-gradient-to-t from-earth-dusk via-earth-dusk/55 to-earth-dusk/25" />
-                <div className="relative mx-auto w-full max-w-site px-4 pb-10 sm:px-6 sm:pb-12">
-                    <h1 className="max-w-2xl font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl md:text-[2.75rem] md:leading-tight">
+                <div className="relative mx-auto w-full max-w-site px-4 pb-10 text-center sm:px-6 sm:pb-12">
+                    <h1 className="mx-auto max-w-2xl font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl md:text-[2.75rem] md:leading-tight">
                         {content.headline || 'Nanyuki Stories'}
                     </h1>
-                    <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/80 sm:text-base">
+                    <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-white/80 sm:text-base">
                         {content.subtext ||
                             'Guides, weather wisdom, and local tips from around Nanyuki.'}
                     </p>

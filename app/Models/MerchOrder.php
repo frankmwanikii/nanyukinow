@@ -27,6 +27,7 @@ class MerchOrder extends Model
         'customer_name',
         'customer_phone',
         'customer_email',
+        'shipping_address',
         'items',
         'subtotal',
         'currency',
@@ -42,6 +43,7 @@ class MerchOrder extends Model
     {
         return [
             'items' => 'array',
+            'shipping_address' => 'array',
             'subtotal' => 'integer',
             'paid_at' => 'datetime',
         ];

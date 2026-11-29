@@ -3,6 +3,7 @@ import axios from 'axios';
 import { useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Smartphone, Trash2 } from '@/Components/site/LucideCompat';
+import { COUNTRIES } from '@/data/countries';
 import { useMerchCartOptional } from '@/hooks/useMerchCart';
 
 function formatKes(amount) {
@@ -30,6 +31,12 @@ export default function MerchCartDrawer() {
     const [name, setName] = useState('');
     const [phone, setPhone] = useState('');
     const [email, setEmail] = useState('');
+    const [addressLine1, setAddressLine1] = useState('');
+    const [addressLine2, setAddressLine2] = useState('');
+    const [city, setCity] = useState('');
+    const [region, setRegion] = useState('');
+    const [postalCode, setPostalCode] = useState('');
+    const [countryCode, setCountryCode] = useState('KE');
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState(null);
     const [orderRef, setOrderRef] = useState(null);
@@ -113,6 +120,9 @@ export default function MerchCartDrawer() {
         document
             .querySelector('meta[name="csrf-token"]')
             ?.getAttribute('content') || '';
+    const selectedCountry = COUNTRIES.find(
+        (country) => country.code === countryCode,
+    );
 
     const pay = async (e) => {
         e.preventDefault();
@@ -123,9 +133,18 @@ export default function MerchCartDrawer() {
             const { data } = await axios.post(
                 route('merch.checkout'),
                 {
-                    customer_name: name.trim() || null,
+                    customer_name: name.trim(),
                     customer_phone: phone.trim(),
                     customer_email: email.trim() || null,
+                    shipping_address: {
+                        address_line_1: addressLine1.trim(),
+                        address_line_2: addressLine2.trim() || null,
+                        city: city.trim(),
+                        region: region.trim() || null,
+                        postal_code: postalCode.trim() || null,
+                        country_code: countryCode,
+                        country_name: selectedCountry?.name || '',
+                    },
                     items: items.map((row) => ({
                         product_id: row.productId,
                         qty: row.qty,
@@ -395,12 +414,16 @@ export default function MerchCartDrawer() {
                                 <label className="block">
                                     <span className="mb-1.5 block text-sm font-medium text-olive-800">
                                         Full name{' '}
-                                        <span className="font-normal text-olive-500">
-                                            (optional)
+                                        <span
+                                            className="text-red-700"
+                                            aria-hidden="true"
+                                        >
+                                            *
                                         </span>
                                     </span>
                                     <input
                                         type="text"
+                                        required
                                         value={name}
                                         onChange={(e) =>
                                             setName(e.target.value)
@@ -447,6 +470,146 @@ export default function MerchCartDrawer() {
                                         className="w-full rounded-lg border border-olive-200 bg-white px-3.5 py-3 text-sm text-olive-900 outline-none transition focus:border-olive-500 focus:ring-2 focus:ring-olive-500/20"
                                         autoComplete="email"
                                     />
+                                </label>
+                            </section>
+
+                            <section className="space-y-3">
+                                <div>
+                                    <h3 className="font-display text-base font-semibold text-olive-950">
+                                        Shipping address
+                                    </h3>
+                                    <p className="mt-1 text-xs leading-relaxed text-olive-600">
+                                        Choose from countries and territories
+                                        worldwide.
+                                    </p>
+                                </div>
+                                <label className="block">
+                                    <span className="mb-1.5 block text-sm font-medium text-olive-800">
+                                        Street address{' '}
+                                        <span
+                                            className="text-red-700"
+                                            aria-hidden="true"
+                                        >
+                                            *
+                                        </span>
+                                    </span>
+                                    <input
+                                        type="text"
+                                        required
+                                        value={addressLine1}
+                                        onChange={(e) =>
+                                            setAddressLine1(e.target.value)
+                                        }
+                                        placeholder="Street, building, or P.O. box"
+                                        className="w-full rounded-lg border border-olive-200 bg-white px-3.5 py-3 text-sm text-olive-900 outline-none transition placeholder:text-olive-400 focus:border-olive-500 focus:ring-2 focus:ring-olive-500/20"
+                                        autoComplete="address-line1"
+                                    />
+                                </label>
+                                <label className="block">
+                                    <span className="mb-1.5 block text-sm font-medium text-olive-800">
+                                        Apartment, suite, unit{' '}
+                                        <span className="font-normal text-olive-500">
+                                            (optional)
+                                        </span>
+                                    </span>
+                                    <input
+                                        type="text"
+                                        value={addressLine2}
+                                        onChange={(e) =>
+                                            setAddressLine2(e.target.value)
+                                        }
+                                        className="w-full rounded-lg border border-olive-200 bg-white px-3.5 py-3 text-sm text-olive-900 outline-none transition focus:border-olive-500 focus:ring-2 focus:ring-olive-500/20"
+                                        autoComplete="address-line2"
+                                    />
+                                </label>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <label className="block">
+                                        <span className="mb-1.5 block text-sm font-medium text-olive-800">
+                                            City / town{' '}
+                                            <span
+                                                className="text-red-700"
+                                                aria-hidden="true"
+                                            >
+                                                *
+                                            </span>
+                                        </span>
+                                        <input
+                                            type="text"
+                                            required
+                                            value={city}
+                                            onChange={(e) =>
+                                                setCity(e.target.value)
+                                            }
+                                            className="w-full rounded-lg border border-olive-200 bg-white px-3.5 py-3 text-sm text-olive-900 outline-none transition focus:border-olive-500 focus:ring-2 focus:ring-olive-500/20"
+                                            autoComplete="address-level2"
+                                        />
+                                    </label>
+                                    <label className="block">
+                                        <span className="mb-1.5 block text-sm font-medium text-olive-800">
+                                            State / region{' '}
+                                            <span className="font-normal text-olive-500">
+                                                (optional)
+                                            </span>
+                                        </span>
+                                        <input
+                                            type="text"
+                                            value={region}
+                                            onChange={(e) =>
+                                                setRegion(e.target.value)
+                                            }
+                                            className="w-full rounded-lg border border-olive-200 bg-white px-3.5 py-3 text-sm text-olive-900 outline-none transition focus:border-olive-500 focus:ring-2 focus:ring-olive-500/20"
+                                            autoComplete="address-level1"
+                                        />
+                                    </label>
+                                </div>
+                                <label className="block">
+                                    <span className="mb-1.5 block text-sm font-medium text-olive-800">
+                                        Postal code{' '}
+                                        <span className="font-normal text-olive-500">
+                                            (optional)
+                                        </span>
+                                    </span>
+                                    <input
+                                        type="text"
+                                        value={postalCode}
+                                        onChange={(e) =>
+                                            setPostalCode(e.target.value)
+                                        }
+                                        className="w-full rounded-lg border border-olive-200 bg-white px-3.5 py-3 text-sm text-olive-900 outline-none transition focus:border-olive-500 focus:ring-2 focus:ring-olive-500/20"
+                                        autoComplete="postal-code"
+                                    />
+                                </label>
+                                <label className="block">
+                                    <span className="mb-1.5 block text-sm font-medium text-olive-800">
+                                        Country / region{' '}
+                                        <span
+                                            className="text-red-700"
+                                            aria-hidden="true"
+                                        >
+                                            *
+                                        </span>
+                                    </span>
+                                    <select
+                                        required
+                                        value={countryCode}
+                                        onChange={(e) =>
+                                            setCountryCode(e.target.value)
+                                        }
+                                        className="w-full rounded-lg border border-olive-200 bg-white px-3.5 py-3 text-sm text-olive-900 outline-none transition focus:border-olive-500 focus:ring-2 focus:ring-olive-500/20"
+                                        autoComplete="country"
+                                    >
+                                        <option value="">
+                                            Select a country or region
+                                        </option>
+                                        {COUNTRIES.map((country) => (
+                                            <option
+                                                key={country.code}
+                                                value={country.code}
+                                            >
+                                                {country.name}
+                                            </option>
+                                        ))}
+                                    </select>
                                 </label>
                             </section>
 

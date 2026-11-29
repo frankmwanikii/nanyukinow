@@ -31,6 +31,19 @@ class MerchCartCheckoutTest extends TestCase
         ]);
     }
 
+    private function validShippingAddress(): array
+    {
+        return [
+            'address_line_1' => '10 Main Street',
+            'address_line_2' => 'Apartment 4',
+            'city' => 'Nanyuki',
+            'region' => 'Laikipia',
+            'postal_code' => '10400',
+            'country_code' => 'KE',
+            'country_name' => 'Kenya',
+        ];
+    }
+
     private function enablePalpluss(): void
     {
         SiteSetting::query()->updateOrCreate(
@@ -65,6 +78,7 @@ class MerchCartCheckoutTest extends TestCase
         $this->postJson(route('merch.checkout'), [
             'customer_name' => 'Amina',
             'customer_phone' => '0712345678',
+            'shipping_address' => $this->validShippingAddress(),
             'items' => [
                 [
                     'product_id' => $product->id,
@@ -85,6 +99,28 @@ class MerchCartCheckoutTest extends TestCase
         $this->assertSame('11111111-2222-3333-4444-555555555555', $order->payment_reference);
         $this->assertCount(1, $order->items);
         $this->assertSame(2, $order->items[0]['qty']);
+        $this->assertSame($this->validShippingAddress(), $order->shipping_address);
+    }
+
+    public function test_checkout_requires_customer_name_and_shipping_address(): void
+    {
+        $product = $this->seedPublishedProduct();
+
+        $this->postJson(route('merch.checkout'), [
+            'customer_phone' => '0712345678',
+            'items' => [
+                ['product_id' => $product->id, 'qty' => 1],
+            ],
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors([
+                'customer_name',
+                'shipping_address',
+                'shipping_address.address_line_1',
+                'shipping_address.city',
+                'shipping_address.country_code',
+                'shipping_address.country_name',
+            ]);
     }
 
     public function test_checkout_rejects_unavailable_product(): void
@@ -94,7 +130,9 @@ class MerchCartCheckoutTest extends TestCase
         $product->update(['stock_status' => MerchProduct::STOCK_OUT_OF_STOCK]);
 
         $this->postJson(route('merch.checkout'), [
+            'customer_name' => 'Amina',
             'customer_phone' => '0712345678',
+            'shipping_address' => $this->validShippingAddress(),
             'items' => [
                 ['product_id' => $product->id, 'qty' => 1],
             ],

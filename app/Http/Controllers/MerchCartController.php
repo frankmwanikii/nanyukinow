@@ -78,11 +78,10 @@ class MerchCartController extends Controller
         $order = MerchOrder::query()->create([
             'reference' => MerchOrder::generateReference(),
             'user_id' => $request->user()?->id,
-            'customer_name' => isset($validated['customer_name'])
-                ? (trim((string) $validated['customer_name']) ?: null)
-                : null,
+            'customer_name' => trim($validated['customer_name']),
             'customer_phone' => $validated['customer_phone'],
             'customer_email' => $validated['customer_email'] ?? null,
+            'shipping_address' => $validated['shipping_address'],
             'items' => $lineItems,
             'subtotal' => $subtotal,
             'currency' => 'KES',

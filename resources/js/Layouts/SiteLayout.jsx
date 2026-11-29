@@ -20,6 +20,7 @@ export default function SiteLayout({
     hideBottomNav = false,
     hideNyukiWidget = false,
     compactNav = false,
+    solidNav = false,
     /** Explore-style map shell: fixed viewport, no page scroll */
     lockViewport = false,
     shellClassName = 'bg-earth-sand text-earth-dusk',
@@ -70,7 +71,9 @@ export default function SiteLayout({
                             : 'min-h-screen overflow-x-clip'
                 }`}
             >
-                {hideNav ? null : <Navbar compact={compactNav} />}
+                {hideNav ? null : (
+                    <Navbar compact={compactNav} solid={solidNav} />
+                )}
                 <main>{children}</main>
                 {hideFooter ? null : <Footer />}
             </div>
