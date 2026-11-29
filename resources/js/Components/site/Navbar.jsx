@@ -390,7 +390,7 @@ export default function Navbar({ compact = false }) {
             {
                 key: 'stories',
                 label: 'Stories',
-                href: '/#stories',
+                href: 'https://nanyukinow.co.ke/stories',
                 menu: null,
             },
         ],
