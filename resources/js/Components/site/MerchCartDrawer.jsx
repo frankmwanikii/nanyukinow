@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 import axios from 'axios';
 import { useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Trash2 } from '@/Components/site/LucideCompat';
+import { Smartphone, Trash2 } from '@/Components/site/LucideCompat';
 import { useMerchCartOptional } from '@/hooks/useMerchCart';
 
 function formatKes(amount) {
@@ -319,51 +319,156 @@ export default function MerchCartDrawer() {
                     ) : null}
 
                     {step === 'checkout' ? (
-                        <form id="merch-checkout-form" onSubmit={pay} className="space-y-4">
-                            <p className="text-sm text-olive-700">
-                                Pay with M-Pesa (Palpluss). You will get a prompt
-                                on your phone.
-                            </p>
-                            <label className="block">
-                                <span className="mb-1 block text-sm font-medium text-olive-800">
-                                    Name
+                        <form
+                            id="merch-checkout-form"
+                            onSubmit={pay}
+                            className="space-y-5"
+                        >
+                            <section className="overflow-hidden rounded-xl border border-olive-200 bg-white">
+                                <div className="flex items-center justify-between gap-3 border-b border-olive-100 px-4 py-3">
+                                    <h3 className="font-display text-base font-semibold text-olive-950">
+                                        Your order
+                                    </h3>
+                                    <span className="rounded-full bg-olive-50 px-2.5 py-1 text-xs font-medium text-olive-700">
+                                        {count} {count === 1 ? 'item' : 'items'}
+                                    </span>
+                                </div>
+                                <ul className="divide-y divide-olive-100 px-4">
+                                    {items.map((row) => (
+                                        <li
+                                            key={lineKey(row)}
+                                            className="flex items-center gap-3 py-3"
+                                        >
+                                            <div className="h-14 w-12 shrink-0 overflow-hidden rounded-lg bg-earth-sand">
+                                                {row.image ? (
+                                                    <img
+                                                        src={row.image}
+                                                        alt=""
+                                                        className="h-full w-full object-cover"
+                                                    />
+                                                ) : null}
+                                            </div>
+                                            <div className="min-w-0 flex-1">
+                                                <p className="line-clamp-2 text-sm font-semibold leading-snug text-olive-950">
+                                                    {row.name}
+                                                </p>
+                                                {(row.color || row.size) && (
+                                                    <p className="mt-0.5 truncate text-xs text-olive-500">
+                                                        {[row.color, row.size]
+                                                            .filter(Boolean)
+                                                            .join(' · ')}
+                                                    </p>
+                                                )}
+                                                <p className="mt-1 text-xs text-olive-600">
+                                                    Qty {row.qty} ·{' '}
+                                                    {formatKes(row.price)} each
+                                                </p>
+                                            </div>
+                                            <p className="shrink-0 text-right text-sm font-semibold tabular-nums text-olive-950">
+                                                {formatKes(
+                                                    row.price * row.qty,
+                                                )}
+                                            </p>
+                                        </li>
+                                    ))}
+                                </ul>
+                                <div className="flex items-center justify-between border-t border-olive-100 bg-[#f7f6f2] px-4 py-3">
+                                    <span className="text-sm font-medium text-olive-700">
+                                        Subtotal
+                                    </span>
+                                    <span className="text-sm font-semibold tabular-nums text-olive-950">
+                                        {formatKes(subtotal)}
+                                    </span>
+                                </div>
+                            </section>
+
+                            <section className="space-y-3">
+                                <div>
+                                    <h3 className="font-display text-base font-semibold text-olive-950">
+                                        Billing details
+                                    </h3>
+                                    <p className="mt-1 text-xs leading-relaxed text-olive-600">
+                                        We’ll use these details to process your
+                                        payment and contact you about your order.
+                                    </p>
+                                </div>
+                                <label className="block">
+                                    <span className="mb-1.5 block text-sm font-medium text-olive-800">
+                                        Full name{' '}
+                                        <span className="font-normal text-olive-500">
+                                            (optional)
+                                        </span>
+                                    </span>
+                                    <input
+                                        type="text"
+                                        value={name}
+                                        onChange={(e) =>
+                                            setName(e.target.value)
+                                        }
+                                        className="w-full rounded-lg border border-olive-200 bg-white px-3.5 py-3 text-sm text-olive-900 outline-none transition focus:border-olive-500 focus:ring-2 focus:ring-olive-500/20"
+                                        autoComplete="name"
+                                    />
+                                </label>
+                                <label className="block">
+                                    <span className="mb-1.5 block text-sm font-medium text-olive-800">
+                                        M-Pesa phone{' '}
+                                        <span
+                                            className="text-red-700"
+                                            aria-hidden="true"
+                                        >
+                                            *
+                                        </span>
+                                    </span>
+                                    <input
+                                        type="tel"
+                                        required
+                                        value={phone}
+                                        onChange={(e) =>
+                                            setPhone(e.target.value)
+                                        }
+                                        placeholder="07XX XXX XXX"
+                                        className="w-full rounded-lg border border-olive-200 bg-white px-3.5 py-3 text-sm text-olive-900 outline-none transition placeholder:text-olive-400 focus:border-olive-500 focus:ring-2 focus:ring-olive-500/20"
+                                        autoComplete="tel"
+                                    />
+                                </label>
+                                <label className="block">
+                                    <span className="mb-1.5 block text-sm font-medium text-olive-800">
+                                        Email{' '}
+                                        <span className="font-normal text-olive-500">
+                                            (optional)
+                                        </span>
+                                    </span>
+                                    <input
+                                        type="email"
+                                        value={email}
+                                        onChange={(e) =>
+                                            setEmail(e.target.value)
+                                        }
+                                        className="w-full rounded-lg border border-olive-200 bg-white px-3.5 py-3 text-sm text-olive-900 outline-none transition focus:border-olive-500 focus:ring-2 focus:ring-olive-500/20"
+                                        autoComplete="email"
+                                    />
+                                </label>
+                            </section>
+
+                            <div className="flex items-start gap-3 rounded-xl border border-olive-200 bg-[#f7f6f2] p-3.5">
+                                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-olive-100 text-olive-800">
+                                    <Smartphone className="h-4 w-4" />
                                 </span>
-                                <input
-                                    type="text"
-                                    value={name}
-                                    onChange={(e) => setName(e.target.value)}
-                                    className="w-full border border-olive-200 bg-white px-3 py-2.5 text-sm text-olive-900 outline-none focus:border-olive-500"
-                                    autoComplete="name"
-                                />
-                            </label>
-                            <label className="block">
-                                <span className="mb-1 block text-sm font-medium text-olive-800">
-                                    M-Pesa phone
-                                </span>
-                                <input
-                                    type="tel"
-                                    required
-                                    value={phone}
-                                    onChange={(e) => setPhone(e.target.value)}
-                                    placeholder="07XX XXX XXX"
-                                    className="w-full border border-olive-200 bg-white px-3 py-2.5 text-sm text-olive-900 outline-none focus:border-olive-500"
-                                    autoComplete="tel"
-                                />
-                            </label>
-                            <label className="block">
-                                <span className="mb-1 block text-sm font-medium text-olive-800">
-                                    Email (optional)
-                                </span>
-                                <input
-                                    type="email"
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    className="w-full border border-olive-200 bg-white px-3 py-2.5 text-sm text-olive-900 outline-none focus:border-olive-500"
-                                    autoComplete="email"
-                                />
-                            </label>
+                                <div>
+                                    <p className="text-sm font-semibold text-olive-900">
+                                        M-Pesa payment
+                                    </p>
+                                    <p className="mt-0.5 text-xs leading-relaxed text-olive-600">
+                                        Approve the payment prompt sent to your
+                                        phone.
+                                    </p>
+                                </div>
+                            </div>
+
                             {error ? (
-                                <p className="text-sm text-red-700">{error}</p>
+                                <p role="alert" className="text-sm text-red-700">
+                                    {error}
+                                </p>
                             ) : null}
                         </form>
                     ) : null}
@@ -403,7 +508,7 @@ export default function MerchCartDrawer() {
                     {step === 'cart' || step === 'checkout' ? (
                         <div className="mb-3 flex items-center justify-between text-sm">
                             <span className="font-medium text-olive-600">
-                                Subtotal
+                                {step === 'checkout' ? 'Total to pay' : 'Subtotal'}
                             </span>
                             <span className="font-semibold tabular-nums text-olive-950">
                                 {formatKes(subtotal)}
