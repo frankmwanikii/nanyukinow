@@ -68,6 +68,7 @@ export default function MerchShow({
                 product.description ||
                 `${product.name} from Nanyuki Now Merch.`
             }
+            compactNav
         >
             <Head title={product.name} />
 

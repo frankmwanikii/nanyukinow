@@ -541,6 +541,7 @@ export default function MerchIndex({
         <SiteLayout
             title="Merch"
             description="Nanyuki Now apparel, bags, and highland marks. Browse and order."
+            compactNav
         >
             <Head title="Merch" />
 
