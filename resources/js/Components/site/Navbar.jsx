@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import CloseButton from '@/Components/site/CloseButton';
 import {
+    BagMark,
     MenuMark,
     SearchMark,
 } from '@/Components/site/Mark';
@@ -20,21 +21,6 @@ import {
     getCategoryByKey,
     resolveDirectoryCategories,
 } from '@/data/categories';
-
-function BagMark({ className = '' }) {
-    return (
-        <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
-            <path
-                d="M7 8.5V7a5 5 0 0 1 10 0v1.5M6.5 8.5h11l.8 11.2a1.5 1.5 0 0 1-1.5 1.6H7.2a1.5 1.5 0 0 1-1.5-1.6L6.5 8.5Z"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-            />
-        </svg>
-    );
-}
 
 const PRIMARY_NAV_KEYS = ['eatDrink', 'stay', 'thingsToDo'];
 const FALLBACK_MORE_KEYS = ['services', 'shopping', 'properties', 'events'];

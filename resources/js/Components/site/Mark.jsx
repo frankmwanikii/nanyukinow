@@ -81,6 +81,8 @@ export const EatMark = mark('utensils');
 export const StayMark = mark('bed');
 export const ExploreMark = mark('camera');
 export const ShopMark = mark('bag');
+/** Merch cart — IconScout Unicons shopping-bag. */
+export const BagMark = mark('shopping-bag');
 export const ServicesMark = mark('wrench');
 export const PropertyMark = mark('estate');
 export const EventMark = mark('calendar-alt');
