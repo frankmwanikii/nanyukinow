@@ -387,6 +387,12 @@ export default function Navbar({ compact = false }) {
                 href: '/merch',
                 menu: null,
             },
+            {
+                key: 'stories',
+                label: 'Stories',
+                href: '/#stories',
+                menu: null,
+            },
         ],
         [],
     );
