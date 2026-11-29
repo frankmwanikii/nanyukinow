@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import axios from 'axios';
 import { useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Trash2 } from '@/Components/site/LucideCompat';
 import { useMerchCartOptional } from '@/hooks/useMerchCart';
 
 function formatKes(amount) {
@@ -17,21 +18,6 @@ function CloseMark({ className = '' }) {
                 stroke="currentColor"
                 strokeWidth="1.5"
                 strokeLinecap="round"
-            />
-        </svg>
-    );
-}
-
-function TrashMark({ className = '' }) {
-    return (
-        <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
-            <path
-                d="M8 7h8M10 7V5.5h4V7M9 7l.5 12h5L15 7"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
             />
         </svg>
     );
@@ -318,10 +304,10 @@ export default function MerchCartDrawer() {
                                                         onClick={() =>
                                                             removeItem(key)
                                                         }
-                                                        className="inline-flex h-9 w-9 items-center justify-center text-olive-500 hover:text-olive-900"
+                                                        className="inline-flex h-9 w-9 items-center justify-center rounded-full text-olive-600 transition-colors hover:bg-red-50 hover:text-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
                                                         aria-label={`Remove ${row.name}`}
                                                     >
-                                                        <TrashMark className="h-4 w-4" />
+                                                        <Trash2 className="h-5 w-5" />
                                                     </button>
                                                 </div>
                                             </div>
