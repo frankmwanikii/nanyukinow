@@ -71,7 +71,7 @@ export default function MerchShow({
         >
             <Head title={product.name} />
 
-            <div className="mx-auto max-w-site px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+            <div className="mx-auto max-w-site px-4 pb-6 pt-28 sm:px-6 sm:pb-8 sm:pt-32 lg:px-8">
                 <nav className="mb-6 text-sm text-olive-600">
                     <Link
                         href={route('merch.index')}

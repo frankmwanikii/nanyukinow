@@ -544,8 +544,8 @@ export default function MerchIndex({
         >
             <Head title="Merch" />
 
-            <div className="border-b border-olive-200/80 bg-earth-sand">
-                <div className="mx-auto max-w-site px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+            <div className="border-b border-olive-200/80 bg-earth-sand pt-28 sm:pt-32">
+                <div className="mx-auto max-w-site px-4 pb-8 pt-2 sm:px-6 sm:pb-10 lg:px-8">
                     <h1 className="font-display text-3xl font-semibold tracking-tight text-olive-950 sm:text-4xl">
                         Merch
                     </h1>
