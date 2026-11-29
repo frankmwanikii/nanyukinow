@@ -14,6 +14,8 @@ use App\Http\Controllers\Admin\ListingController;
 use App\Http\Controllers\Admin\ListingEditLockController;
 use App\Http\Controllers\Admin\ListingReviewController;
 use App\Http\Controllers\Admin\LocationController;
+use App\Http\Controllers\Admin\MerchCategoryController;
+use App\Http\Controllers\Admin\MerchProductController;
 use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\PricingController;
@@ -150,6 +152,21 @@ Route::prefix($adminPath)->name('admin.')->group(function () use ($adminPath) {
         Route::put('story-categories/{storyCategory}', [StoryCategoryController::class, 'update'])->name('story-categories.update');
         Route::delete('story-categories/{storyCategory}', [StoryCategoryController::class, 'destroy'])->name('story-categories.destroy');
         Route::post('story-categories/reorder', [StoryCategoryController::class, 'reorder'])->name('story-categories.reorder');
+
+        Route::get('merch', [MerchProductController::class, 'index'])->name('merch.index');
+        Route::get('merch/create', [MerchProductController::class, 'create'])->name('merch.create');
+        Route::post('merch', [MerchProductController::class, 'store'])->name('merch.store');
+        Route::post('merch/upload', [MerchProductController::class, 'upload'])
+            ->middleware('throttle:40,1')
+            ->name('merch.upload');
+        Route::get('merch/{merchProduct}/edit', [MerchProductController::class, 'edit'])->name('merch.edit');
+        Route::put('merch/{merchProduct}', [MerchProductController::class, 'update'])->name('merch.update');
+        Route::delete('merch/{merchProduct}', [MerchProductController::class, 'destroy'])->name('merch.destroy');
+
+        Route::get('merch-categories', [MerchCategoryController::class, 'index'])->name('merch-categories.index');
+        Route::post('merch-categories', [MerchCategoryController::class, 'store'])->name('merch-categories.store');
+        Route::put('merch-categories/{merchCategory}', [MerchCategoryController::class, 'update'])->name('merch-categories.update');
+        Route::delete('merch-categories/{merchCategory}', [MerchCategoryController::class, 'destroy'])->name('merch-categories.destroy');
 
         Route::get('gallery', [GalleryController::class, 'index'])->name('gallery.index');
         Route::get('gallery/browse', [GalleryController::class, 'browse'])->name('gallery.browse');

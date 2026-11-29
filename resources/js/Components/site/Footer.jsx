@@ -86,6 +86,7 @@ const siteLinks = [
     { label: 'Home', href: '/' },
     { label: 'Explore', href: '/explore', prefetch: true },
     { label: 'Stories', href: '/stories' },
+    { label: 'Merch', href: '/merch' },
     { label: 'Pricing', href: '/pricing', prefetch: true },
 ];
 

@@ -28,6 +28,8 @@ class DatabaseSeeder extends Seeder
             AdminUserSeeder::class,
             StoryCategorySeeder::class,
             StorySeeder::class,
+            MerchCategorySeeder::class,
+            MerchProductSeeder::class,
         ]);
     }
 }

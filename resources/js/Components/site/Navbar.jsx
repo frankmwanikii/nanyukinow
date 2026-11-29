@@ -373,6 +373,12 @@ export default function Navbar({ compact = false }) {
                 menu: 'thingsToDo',
             },
             {
+                key: 'merch',
+                label: 'Merch',
+                href: '/merch',
+                menu: null,
+            },
+            {
                 key: 'more',
                 label: 'More',
                 href: explorePath(),
