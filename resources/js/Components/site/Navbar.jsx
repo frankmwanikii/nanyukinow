@@ -522,12 +522,12 @@ export default function Navbar({ compact = false }) {
                             <button
                                 type="button"
                                 onClick={() => merchCart.setOpen(true)}
-                                className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg text-white transition hover:bg-white/10"
+                                className="relative inline-flex h-9 w-9 items-center justify-center text-white transition hover:text-mustard"
                                 aria-label={`Open cart${merchCart.count ? `, ${merchCart.count} items` : ''}`}
                             >
-                                <BagMark className="h-5 w-5" />
+                                <BagMark className="h-8 w-8 translate-y-px" />
                                 {merchCart.count > 0 ? (
-                                    <span className="absolute right-1 top-1 inline-flex h-4 min-w-4 items-center justify-center bg-mustard px-1 text-[10px] font-bold text-olive-950">
+                                    <span className="absolute right-0 top-0 flex h-4 min-w-4 translate-x-1/4 -translate-y-1/4 items-center justify-center rounded-full bg-mustard px-1 text-[10px] font-bold leading-none text-earth-dusk ring-2 ring-earth-dusk">
                                         {merchCart.count > 9
                                             ? '9+'
                                             : merchCart.count}
@@ -775,12 +775,12 @@ export default function Navbar({ compact = false }) {
                         <button
                             type="button"
                             onClick={() => merchCart.setOpen(true)}
-                            className="relative inline-flex h-11 w-11 items-center justify-center rounded-lg text-white transition hover:bg-white/10"
+                            className="relative inline-flex h-9 w-9 items-center justify-center text-white transition hover:text-mustard"
                             aria-label={`Open cart${merchCart.count ? `, ${merchCart.count} items` : ''}`}
                         >
-                            <BagMark className="h-5 w-5" />
+                            <BagMark className="h-8 w-8 translate-y-px" />
                             {merchCart.count > 0 ? (
-                                <span className="absolute right-1.5 top-1.5 inline-flex h-4 min-w-4 items-center justify-center bg-mustard px-1 text-[10px] font-bold text-olive-950">
+                                <span className="absolute right-0 top-0 flex h-4 min-w-4 translate-x-1/4 -translate-y-1/4 items-center justify-center rounded-full bg-mustard px-1 text-[10px] font-bold leading-none text-earth-dusk ring-2 ring-earth-dusk">
                                     {merchCart.count > 9
                                         ? '9+'
                                         : merchCart.count}
