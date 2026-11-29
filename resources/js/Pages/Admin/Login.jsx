@@ -33,21 +33,21 @@ export default function Login({ status }) {
 
                 <section className="relative flex min-h-screen flex-col justify-center bg-olive-50 px-6 py-12 sm:px-10 lg:col-span-5 lg:px-10 xl:px-14">
                     <div className="relative mx-auto w-full max-w-md">
-                        <div className="relative h-12 w-24 sm:h-14 sm:w-28">
+                        <div className="relative mx-auto h-[4.5rem] w-32 sm:h-20 sm:w-36">
                             <img
                                 src="/images/logo-on-light.png"
                                 alt="Nanyuki Now"
                                 width={1024}
                                 height={1024}
                                 decoding="async"
-                                className="absolute left-0 top-1/2 h-24 w-24 max-w-none -translate-y-1/2 object-contain mix-blend-multiply sm:h-28 sm:w-28"
+                                className="absolute left-0 top-1/2 h-32 w-32 max-w-none -translate-y-1/2 object-contain mix-blend-multiply sm:h-36 sm:w-36"
                             />
                         </div>
 
-                        <h1 className="mt-8 font-display text-2xl font-semibold tracking-tight text-olive-950 sm:text-3xl">
+                        <h1 className="mt-8 text-center font-display text-2xl font-semibold tracking-tight text-olive-950 sm:text-3xl">
                             Admin sign in
                         </h1>
-                        <p className="mt-1.5 text-sm text-olive-600">
+                        <p className="mt-1.5 text-center text-sm text-olive-600">
                             Use your staff email or username to continue.
                         </p>
 
