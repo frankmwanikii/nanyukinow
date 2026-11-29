@@ -488,7 +488,7 @@ export default function Navbar({ compact = false, solid = false }) {
                                         className="inline-flex w-full items-center justify-center rounded-md border border-mustard bg-mustard px-4 py-3.5 text-base font-semibold text-earth-dusk transition hover:border-white hover:bg-white"
                                         onClick={() => setOpen(false)}
                                     >
-                                        Get started
+                                        List with us
                                     </Link>
                                 )}
                             </div>
@@ -553,7 +553,7 @@ export default function Navbar({ compact = false, solid = false }) {
                                 href={route('register')}
                                 className="inline-flex items-center justify-center rounded-md border border-mustard bg-mustard px-2.5 py-1.5 text-[13px] font-semibold text-earth-dusk transition hover:border-white hover:bg-white"
                             >
-                                Get started
+                                List with us
                             </Link>
                         )}
                     </div>
@@ -806,7 +806,7 @@ export default function Navbar({ compact = false, solid = false }) {
                             href={route('register')}
                             className="inline-flex items-center justify-center rounded-md border border-mustard bg-mustard px-3.5 py-2.5 text-[15px] font-semibold text-earth-dusk transition hover:border-white hover:bg-white sm:px-4 sm:text-base"
                         >
-                            Get started
+                            List with us
                         </Link>
                     )}
                 </div>

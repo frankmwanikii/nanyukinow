@@ -33,10 +33,10 @@ export default function StoriesSection({ stories = [] }) {
                         </div>
                         <Link
                             href="/stories"
-                            className="mb-0.5 inline-flex shrink-0 items-center gap-1 rounded-md px-2.5 py-1.5 text-sm font-semibold text-white/90 transition hover:bg-white/10 hover:text-white sm:mb-1 sm:gap-1.5 sm:px-3 sm:py-2"
+                            className="mb-0.5 inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-mustard px-5 py-2.5 text-sm font-bold text-olive-950 shadow-sm transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mustard sm:mb-1"
                         >
                             All stories
-                            <ForwardMark className="h-3.5 w-3.5" />
+                            <ForwardMark className="h-4 w-4" />
                         </Link>
                     </header>
                 </Reveal>
