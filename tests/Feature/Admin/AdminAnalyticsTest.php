@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -28,6 +29,8 @@ class AdminAnalyticsTest extends TestCase
 
     public function test_admin_can_view_plausible_summary_and_breakdowns(): void
     {
+        $this->travelTo('2026-11-30 18:00:00');
+
         config([
             'services.plausible.domain' => 'nanyukinow.co.ke',
             'services.plausible.api_key' => 'test-key',
@@ -55,6 +58,11 @@ class AdminAnalyticsTest extends TestCase
                 ->where('analytics.summary.visit_duration', 90)
                 ->where('analytics.countries.0.label', 'Kenya')
                 ->where('analytics.countries.0.visitors', 10));
+
+        Http::assertSent(fn (Request $request): bool => $request->data()['date_range'] === [
+            '2026-11-01',
+            '2026-11-30',
+        ]);
     }
 
     public function test_admin_summary_returns_zero_views_per_visit_without_visits(): void

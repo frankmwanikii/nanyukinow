@@ -10,8 +10,14 @@ class PlausibleAnalytics
     /**
      * @return array<string, mixed>
      */
-    public function dashboard(string $dateRange = '30d'): array
+    public function dashboard(): array
     {
+        $today = now('Africa/Nairobi');
+        $dateRange = [
+            $today->copy()->subDays(29)->toDateString(),
+            $today->toDateString(),
+        ];
+
         $summary = $this->query([
             'metrics' => [
                 'visitors',
@@ -25,15 +31,15 @@ class PlausibleAnalytics
 
         return [
             'summary' => $this->metrics($summary),
-            'countries' => $this->breakdown('visit:country_name'),
-            'devices' => $this->breakdown('visit:device'),
-            'pages' => $this->breakdown('event:page', [
+            'countries' => $this->breakdown('visit:country_name', $dateRange),
+            'devices' => $this->breakdown('visit:device', $dateRange),
+            'pages' => $this->breakdown('event:page', $dateRange, [
                 ['contains', 'event:page', ['/']],
             ]),
-            'listings' => $this->breakdown('event:page', [
+            'listings' => $this->breakdown('event:page', $dateRange, [
                 ['contains', 'event:page', ['/listings/']],
             ]),
-            'sources' => $this->breakdown('visit:source'),
+            'sources' => $this->breakdown('visit:source', $dateRange),
             'configured' => true,
         ];
     }
@@ -59,13 +65,14 @@ class PlausibleAnalytics
     }
 
     /**
+     * @param  array{string, string}  $dateRange
      * @param  list<array<int, mixed>>  $filters
      * @return list<array<string, mixed>>
      */
-    private function breakdown(string $dimension, array $filters = []): array
+    private function breakdown(string $dimension, array $dateRange, array $filters = []): array
     {
         $payload = $this->query([
-            'date_range' => '30d',
+            'date_range' => $dateRange,
             'dimensions' => [$dimension],
             'metrics' => ['visitors', 'pageviews'],
             'pagination' => ['limit' => 10],
