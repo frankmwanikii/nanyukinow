@@ -5,6 +5,9 @@ import {
     BarChart,
     CartesianGrid,
     Cell,
+    Legend,
+    Line,
+    LineChart,
     ResponsiveContainer,
     Tooltip,
     XAxis,
@@ -31,6 +34,76 @@ function ChartTooltip({ active, payload, label }) {
                     <span className="tabular-nums">{entry.value}</span>
                 </p>
             ))}
+        </div>
+    );
+}
+
+function formatDateTick(value) {
+    return new Date(`${value}T00:00:00Z`).toLocaleDateString('en', {
+        month: 'short',
+        day: 'numeric',
+        timeZone: 'UTC',
+    });
+}
+
+export function AnalyticsTrafficChart({ data, isDark }) {
+    const axis = isDark ? '#a8b393' : '#6b7758';
+    const grid = isDark ? '#3d4430' : '#e4e7dc';
+    const visitors = isDark ? '#a8b393' : '#4b533a';
+
+    return (
+        <div
+            className="h-72 w-full px-2 pb-2 pt-4"
+            aria-label="Daily visitors and pageviews"
+        >
+            <ResponsiveContainer width="100%" height="100%">
+                <LineChart
+                    data={data}
+                    margin={{ top: 4, right: 12, left: -18, bottom: 0 }}
+                >
+                    <CartesianGrid
+                        stroke={grid}
+                        strokeDasharray="3 3"
+                        vertical={false}
+                    />
+                    <XAxis
+                        dataKey="label"
+                        tickFormatter={formatDateTick}
+                        tick={{ fill: axis, fontSize: 12 }}
+                        tickLine={false}
+                        axisLine={false}
+                        interval="preserveStartEnd"
+                        minTickGap={24}
+                    />
+                    <YAxis
+                        allowDecimals={false}
+                        tick={{ fill: axis, fontSize: 12 }}
+                        tickLine={false}
+                        axisLine={false}
+                        width={36}
+                    />
+                    <Tooltip content={<ChartTooltip />} />
+                    <Legend wrapperStyle={{ color: axis, fontSize: 12 }} />
+                    <Line
+                        type="monotone"
+                        dataKey="visitors"
+                        name="Visitors"
+                        stroke={visitors}
+                        strokeWidth={2}
+                        dot={false}
+                        activeDot={{ r: 3, strokeWidth: 0 }}
+                    />
+                    <Line
+                        type="monotone"
+                        dataKey="pageviews"
+                        name="Page views"
+                        stroke="#f2b82e"
+                        strokeWidth={2}
+                        dot={false}
+                        activeDot={{ r: 3, strokeWidth: 0 }}
+                    />
+                </LineChart>
+            </ResponsiveContainer>
         </div>
     );
 }

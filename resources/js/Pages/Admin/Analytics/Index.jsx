@@ -1,9 +1,11 @@
 import AdminLayout from '@/Layouts/AdminLayout';
+import { AnalyticsTrafficChart } from '@/Components/Admin/charts';
 import {
     DataCard,
     PageHeader,
     StatCard,
 } from '@/Components/Admin/ui';
+import { useAdminTheme } from '@/hooks/useAdminTheme';
 import { Head } from '@inertiajs/react';
 
 function formatDuration(seconds) {
@@ -45,6 +47,8 @@ function Breakdown({ rows, emptyLabel = 'No data yet.' }) {
 export default function Analytics({ analytics }) {
     const configured = analytics?.configured === true;
     const summary = analytics?.summary || {};
+    const traffic = Array.isArray(analytics?.traffic) ? analytics.traffic : [];
+    const { isDark } = useAdminTheme();
 
     return (
         <AdminLayout>
@@ -107,6 +111,21 @@ export default function Analytics({ analytics }) {
                             value={formatDuration(summary.visit_duration)}
                             hint="Average · Last 30 days"
                         />
+                    </div>
+
+                    <div className="mt-4">
+                        <DataCard title="Traffic over the last 30 days">
+                            {traffic.length > 0 ? (
+                                <AnalyticsTrafficChart
+                                    data={traffic}
+                                    isDark={isDark}
+                                />
+                            ) : (
+                                <p className="px-4 py-10 text-center text-sm text-olive-400">
+                                    No traffic data yet.
+                                </p>
+                            )}
+                        </DataCard>
                     </div>
 
                     <div className="mt-4 grid gap-4 xl:grid-cols-2">

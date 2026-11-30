@@ -37,14 +37,26 @@ class AdminAnalyticsTest extends TestCase
         ]);
 
         Http::preventStrayRequests();
-        Http::fake([
-            'https://plausible.io/api/v2/query*' => Http::response([
+        Http::fake(function (Request $request) {
+            if (($request->data()['dimensions'] ?? []) === ['time:day']) {
+                return Http::response([
+                    'results' => [[
+                        'metrics' => [3, 10],
+                        'dimensions' => ['2026-11-30'],
+                    ]],
+                    'meta' => [
+                        'time_labels' => ['2026-11-29', '2026-11-30'],
+                    ],
+                ]);
+            }
+
+            return Http::response([
                 'results' => [[
                     'metrics' => [10, 12, 100, 25.5, 90],
                     'dimensions' => ['Kenya'],
                 ]],
-            ]),
-        ]);
+            ]);
+        });
 
         $this->actingAs(User::factory()->create(['is_admin' => true]))
             ->get(route('admin.analytics'))
@@ -56,13 +68,15 @@ class AdminAnalyticsTest extends TestCase
                 ->where('analytics.summary.pageviews', 100)
                 ->where('analytics.summary.views_per_visit', 8.333333333333334)
                 ->where('analytics.summary.visit_duration', 90)
+                ->where('analytics.traffic.0.label', '2026-11-29')
+                ->where('analytics.traffic.0.visitors', 0)
+                ->where('analytics.traffic.1.visitors', 3)
+                ->where('analytics.traffic.1.pageviews', 10)
                 ->where('analytics.countries.0.label', 'Kenya')
                 ->where('analytics.countries.0.visitors', 10));
 
-        Http::assertSent(fn (Request $request): bool => $request->data()['date_range'] === [
-            '2026-11-01',
-            '2026-11-30',
-        ]);
+        Http::assertSent(fn (Request $request): bool => ($request->data()['dimensions'] ?? []) === ['time:day']
+            && $request->data()['date_range'] === ['2026-11-01', '2026-11-30']);
     }
 
     public function test_admin_summary_returns_zero_views_per_visit_without_visits(): void
@@ -73,14 +87,21 @@ class AdminAnalyticsTest extends TestCase
         ]);
 
         Http::preventStrayRequests();
-        Http::fake([
-            'https://plausible.io/api/v2/query*' => Http::response([
+        Http::fake(function (Request $request) {
+            if (($request->data()['dimensions'] ?? []) === ['time:day']) {
+                return Http::response([
+                    'results' => [],
+                    'meta' => ['time_labels' => []],
+                ]);
+            }
+
+            return Http::response([
                 'results' => [[
                     'metrics' => [0, 0, 0, 0, 0],
                     'dimensions' => ['Kenya'],
                 ]],
-            ]),
-        ]);
+            ]);
+        });
 
         $this->actingAs(User::factory()->create(['is_admin' => true]))
             ->get(route('admin.analytics'))
