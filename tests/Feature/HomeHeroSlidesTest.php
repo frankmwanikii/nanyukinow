@@ -23,6 +23,7 @@ class HomeHeroSlidesTest extends TestCase
     {
         $this->get(route('home'))
             ->assertOk()
+            ->assertHeader('Cache-Control', 'no-store, private')
             ->assertInertia(fn ($page) => $page
                 ->component('Home')
                 ->has('heroSlides', count(HeroSlides::defaults()))

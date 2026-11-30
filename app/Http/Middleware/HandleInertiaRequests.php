@@ -44,7 +44,7 @@ class HandleInertiaRequests extends Middleware
         // Inertia payload is replayed when the browser refreshes the listing.
         $response->headers->set('X-LiteSpeed-Cache-Control', 'no-cache');
 
-        if ($request->header(Header::INERTIA)) {
+        if ($request->header(Header::INERTIA) || $request->routeIs('home')) {
             $response->headers->set('Cache-Control', 'no-store, private');
         }
 

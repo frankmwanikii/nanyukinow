@@ -7,6 +7,7 @@ use App\Models\GoldListEntry;
 use App\Models\Listing;
 use App\Support\GoldList;
 use App\Support\ListingSearch;
+use App\Support\PublishedListingsCatalogue;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -96,6 +97,7 @@ class GoldListController extends Controller
             'listing_id' => $listing->id,
             'position' => $nextPosition,
         ]);
+        PublishedListingsCatalogue::forget();
 
         return back()->with('success', 'Listing pinned to the Gold List.');
     }
@@ -115,6 +117,7 @@ class GoldListController extends Controller
                     ->update(['position' => $row['position']]);
             }
         });
+        PublishedListingsCatalogue::forget();
 
         return back()->with('success', 'Gold List order saved.');
     }
@@ -122,6 +125,7 @@ class GoldListController extends Controller
     public function destroy(GoldListEntry $goldListEntry): RedirectResponse
     {
         $goldListEntry->delete();
+        PublishedListingsCatalogue::forget();
 
         return back()->with('success', 'Pin removed from the Gold List.');
     }
