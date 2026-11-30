@@ -10,6 +10,10 @@
         CacheDisable private /
     </IfModule>
 
+    # Keep both aliases on the canonical production host and data source.
+    RewriteCond %{HTTP_HOST} ^www\.nanyukinow\.co\.ke$ [NC]
+    RewriteRule ^ https://nanyukinow.co.ke%{REQUEST_URI} [R=301,L,NE]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

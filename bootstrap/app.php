@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureSitePreviewAccess;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RedirectWwwToCanonicalHost;
 use App\Support\AdminArea;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -18,10 +19,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [
-            EnsureSitePreviewAccess::class,
-            HandleInertiaRequests::class,
-        ]);
+        $middleware->web(
+            append: [
+                EnsureSitePreviewAccess::class,
+                HandleInertiaRequests::class,
+            ],
+            prepend: [
+                RedirectWwwToCanonicalHost::class,
+            ],
+        );
 
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
