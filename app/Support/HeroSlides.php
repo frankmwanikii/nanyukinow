@@ -18,7 +18,7 @@ class HeroSlides
             [
                 'id' => 'brand',
                 'image' => '/images/hero/slide_1.webp',
-                'imageMobile' => '/images/hero/slide_1_mobile.webp',
+                'imageMobile' => null,
                 'alt' => 'Mount Kenya, wildlife, and town life around Nanyuki',
                 'title' => 'Nanyuki Now',
                 'credit' => 'Mount Kenya, wildlife, and town life',

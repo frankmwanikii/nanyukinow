@@ -7,7 +7,7 @@ const DEFAULT_HERO_PHOTOS = [
     {
         id: 'brand',
         image: '/images/hero/slide_1.webp',
-        imageMobile: '/images/hero/slide_1_mobile.webp',
+        imageMobile: null,
         alt: 'Mount Kenya, wildlife, and town life around Nanyuki',
         title: 'Nanyuki Now',
         credit: 'Mount Kenya, wildlife, and town life',
@@ -20,7 +20,7 @@ const DEFAULT_HERO_PHOTOS = [
         imageMobile: '/images/hero/slide_2_mobile.webp',
         alt: 'Black rhinos on the Laikipia plains near Nanyuki',
         title: "Discover Nanyuki's wild side",
-        credit: 'Track the Big Five at Ol Pejeta Conservancy',
+        credit: 'Black rhinos on the Laikipia plains',
         showOnDesktop: true,
         showOnMobile: true,
     },
@@ -38,7 +38,7 @@ const DEFAULT_HERO_PHOTOS = [
         image: '/images/hero/bnb3.webp',
         alt: 'Warm stone-walled stay interior in Nanyuki',
         title: 'Your home away from home',
-        credit: 'Unwind at boutique lodges & eco-stays in Nanyuki',
+        credit: 'Stone-walled guest stays in town',
         showOnDesktop: true,
         showOnMobile: true,
     },
@@ -47,7 +47,7 @@ const DEFAULT_HERO_PHOTOS = [
         image: '/images/hero/slide_4.webp',
         alt: 'Dining with a view of Mount Kenya at dusk',
         title: "Nanyuki's finest flavors",
-        credit: "Savor Nanyuki's top restaurants, cafés & bush breakfasts",
+        credit: 'Dining with a Mount Kenya view',
         showOnDesktop: true,
         showOnMobile: true,
     },
@@ -484,31 +484,6 @@ export default function HeroSlider({ photos = null }) {
                 ) : null}
 
                 <div className="order-2 mx-auto mt-auto w-full max-w-xl text-center lg:max-w-3xl lg:pb-10 xl:max-w-4xl xl:pb-14">
-                    {!desktopLayout &&
-                    (activePhoto.title || activePhoto.credit) ? (
-                        <div
-                            key={activePhoto.id}
-                            className={`mb-5 px-1 ${
-                                reduceMotion ? '' : 'animate-hero-caption-in'
-                            }`}
-                        >
-                            {activePhoto.title ? (
-                                <h1 className="text-balance font-display text-[1.65rem] font-semibold leading-tight tracking-tight text-white sm:text-[1.85rem]">
-                                    {activePhoto.title}
-                                </h1>
-                            ) : null}
-                            {activePhoto.credit ? (
-                                <p
-                                    className={`mx-auto max-w-sm text-[15px] leading-relaxed text-white/75 sm:text-base ${
-                                        activePhoto.title ? 'mt-2' : ''
-                                    }`}
-                                >
-                                    {activePhoto.credit}
-                                </p>
-                            ) : null}
-                        </div>
-                    ) : null}
-
                     {heroPhotos.length > 1 ? (
                         <div
                             className="mb-4 flex items-center justify-center gap-2 lg:hidden"
@@ -537,25 +512,13 @@ export default function HeroSlider({ photos = null }) {
                     ) : null}
 
                     {!desktopLayout ? (
-                        <button
-                            type="button"
-                            onClick={openMobileSearch}
-                            aria-label={`Search ${HERO_PLACES[placeIndex]}`}
-                            className={`nn-hero-search-glow mx-auto w-full max-w-md text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mustard ${
-                                reduceMotion ? 'nn-hero-search-glow--static' : ''
-                            }`}
-                        >
-                            <span
-                                className="nn-hero-search-glow__spin"
-                                aria-hidden="true"
-                            />
-                            <span className="relative flex min-h-[3.25rem] items-center gap-3 rounded-full bg-earth-dusk/85 px-4 backdrop-blur-md sm:min-h-14 sm:gap-3.5 sm:px-5">
-                                <SearchMark className="h-5 w-5 shrink-0 text-mustard sm:h-[1.35rem] sm:w-[1.35rem]" />
-                                <span className="min-w-0 truncate text-[15px] leading-none text-white/90 sm:text-base">
-                                    Search{' '}
+                        <>
+                            <h1 className="mb-4 text-balance font-display text-[1.85rem] font-semibold leading-tight tracking-tight text-white sm:mb-5 sm:text-[2.15rem]">
+                                <span className="inline-flex flex-wrap items-baseline justify-center gap-x-[0.28em]">
+                                    <span>Find</span>
                                     <span
                                         key={HERO_PLACES[placeIndex]}
-                                        className={`inline-block font-semibold text-mustard ${
+                                        className={`inline-block text-mustard ${
                                             reduceMotion
                                                 ? ''
                                                 : 'animate-hero-place-in'
@@ -564,10 +527,42 @@ export default function HeroSlider({ photos = null }) {
                                     >
                                         {HERO_PLACES[placeIndex]}
                                     </span>
-                                    …
                                 </span>
-                            </span>
-                        </button>
+                            </h1>
+                            <button
+                                type="button"
+                                onClick={openMobileSearch}
+                                aria-label={`Search ${HERO_PLACES[placeIndex]}`}
+                                className={`nn-hero-search-glow mx-auto w-full max-w-md text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mustard ${
+                                    reduceMotion
+                                        ? 'nn-hero-search-glow--static'
+                                        : ''
+                                }`}
+                            >
+                                <span
+                                    className="nn-hero-search-glow__spin"
+                                    aria-hidden="true"
+                                />
+                                <span className="relative flex min-h-[3.25rem] items-center gap-3 rounded-full bg-earth-dusk/85 px-4 backdrop-blur-md sm:min-h-14 sm:gap-3.5 sm:px-5">
+                                    <SearchMark className="h-5 w-5 shrink-0 text-mustard sm:h-[1.35rem] sm:w-[1.35rem]" />
+                                    <span className="min-w-0 truncate text-[15px] leading-none text-white/90 sm:text-base">
+                                        Search{' '}
+                                        <span
+                                            key={`search-${HERO_PLACES[placeIndex]}`}
+                                            className={`inline-block font-semibold text-mustard ${
+                                                reduceMotion
+                                                    ? ''
+                                                    : 'animate-hero-place-in'
+                                            }`}
+                                            aria-live="polite"
+                                        >
+                                            {HERO_PLACES[placeIndex]}
+                                        </span>
+                                        …
+                                    </span>
+                                </span>
+                            </button>
+                        </>
                     ) : (
                         <>
                             <div className="flex flex-nowrap items-center justify-center gap-4 lg:gap-5">
