@@ -488,9 +488,7 @@ export default function HeroSlider({ photos = null }) {
                     (activePhoto.title || activePhoto.credit) ? (
                         <div
                             key={activePhoto.id}
-                            className={`mb-5 px-1 ${
-                                reduceMotion ? '' : 'animate-hero-caption-in'
-                            }`}
+                            className="mb-5 px-1 opacity-100"
                         >
                             {activePhoto.title ? (
                                 <h1 className="text-balance font-display text-[1.65rem] font-semibold leading-tight tracking-tight text-white sm:text-[1.85rem]">
