@@ -1,4 +1,4 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import SiteLayout from '@/Layouts/SiteLayout';
 import Reveal from '@/Components/site/Reveal';
@@ -653,6 +653,16 @@ export default function Home({
         forceScrollTop();
         const frame = window.requestAnimationFrame(() => forceScrollTop());
         return () => window.cancelAnimationFrame(frame);
+    }, []);
+
+    useEffect(() => {
+        router.reload({
+            only: ['heroSlides', 'goldList'],
+            data: { _fresh: Date.now() },
+            headers: { 'Cache-Control': 'no-cache' },
+            preserveScroll: true,
+            preserveState: true,
+        });
     }, []);
 
     return (
