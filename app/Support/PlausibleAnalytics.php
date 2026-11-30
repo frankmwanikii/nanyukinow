@@ -95,11 +95,14 @@ class PlausibleAnalytics
     private function metrics(array $payload): array
     {
         $metrics = $payload['results'][0]['metrics'] ?? [];
+        $visits = (int) ($metrics[1] ?? 0);
+        $pageviews = (int) ($metrics[2] ?? 0);
 
         return [
             'visitors' => (int) ($metrics[0] ?? 0),
-            'visits' => (int) ($metrics[1] ?? 0),
-            'pageviews' => (int) ($metrics[2] ?? 0),
+            'visits' => $visits,
+            'pageviews' => $pageviews,
+            'views_per_visit' => $visits > 0 ? $pageviews / $visits : 0.0,
             'bounce_rate' => (float) ($metrics[3] ?? 0),
             'visit_duration' => (int) ($metrics[4] ?? 0),
         ];

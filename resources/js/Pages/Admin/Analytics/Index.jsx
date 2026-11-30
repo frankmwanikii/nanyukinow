@@ -76,20 +76,25 @@ export default function Analytics({ analytics }) {
                 </DataCard>
             ) : (
                 <>
-                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
                         <StatCard
-                            label="Visitors"
+                            label="Unique visitors"
                             value={Number(summary.visitors || 0).toLocaleString()}
                             hint="Last 30 days"
                         />
                         <StatCard
-                            label="Visits"
+                            label="Total visits"
                             value={Number(summary.visits || 0).toLocaleString()}
                             hint="Last 30 days"
                         />
                         <StatCard
-                            label="Page views"
+                            label="Total pageviews"
                             value={Number(summary.pageviews || 0).toLocaleString()}
+                            hint="Last 30 days"
+                        />
+                        <StatCard
+                            label="Views per visit"
+                            value={Number(summary.views_per_visit || 0).toFixed(2)}
                             hint="Last 30 days"
                         />
                         <StatCard
@@ -98,9 +103,9 @@ export default function Analytics({ analytics }) {
                             hint="Last 30 days"
                         />
                         <StatCard
-                            label="Avg. visit"
+                            label="Visit duration"
                             value={formatDuration(summary.visit_duration)}
-                            hint="Last 30 days"
+                            hint="Average · Last 30 days"
                         />
                     </div>
 
