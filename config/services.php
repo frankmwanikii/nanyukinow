@@ -66,7 +66,7 @@ return [
 
     'plausible' => [
         'domain' => env('PLAUSIBLE_DOMAIN'),
-        'script_url' => env('PLAUSIBLE_SCRIPT_URL', 'https://plausible.io/js/script.js'),
+        'script_url' => env('PLAUSIBLE_SCRIPT_URL', 'https://plausible.io/js/pa-JxtWubCFoLHrWOaNf4W1T.js'),
         'api_url' => env('PLAUSIBLE_API_URL', 'https://plausible.io/api/v2/query'),
         'api_key' => env('PLAUSIBLE_API_KEY'),
     ],

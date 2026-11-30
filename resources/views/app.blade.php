@@ -37,12 +37,12 @@
                 window.plausible = window.plausible || function () {
                     (window.plausible.q = window.plausible.q || []).push(arguments);
                 };
+                window.plausible.init = window.plausible.init || function (options) {
+                    window.plausible.o = options || {};
+                };
+                window.plausible.init();
             </script>
-            <script
-                defer
-                data-domain="{{ config('services.plausible.domain') }}"
-                src="{{ config('services.plausible.script_url') }}"
-            ></script>
+            <script async src="{{ config('services.plausible.script_url') }}"></script>
         @endif
         {{-- Public pages omit admin.* so ADMIN_PATH is not leaked in HTML. --}}
         @routes($onAdmin ? null : 'guest')
