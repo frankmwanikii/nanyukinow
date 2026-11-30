@@ -44,14 +44,22 @@ function Breakdown({ rows, emptyLabel = 'No data yet.' }) {
     );
 }
 
-export default function Analytics({ analytics }) {
+export default function Analytics(props) {
+    return (
+        <AdminLayout>
+            <AnalyticsContent {...props} />
+        </AdminLayout>
+    );
+}
+
+function AnalyticsContent({ analytics }) {
     const configured = analytics?.configured === true;
     const summary = analytics?.summary || {};
     const traffic = Array.isArray(analytics?.traffic) ? analytics.traffic : [];
     const { isDark } = useAdminTheme();
 
     return (
-        <AdminLayout>
+        <>
             <Head title="Analytics" />
             <PageHeader
                 title="Analytics"
@@ -150,6 +158,6 @@ export default function Analytics({ analytics }) {
                     </div>
                 </>
             )}
-        </AdminLayout>
+        </>
     );
 }
