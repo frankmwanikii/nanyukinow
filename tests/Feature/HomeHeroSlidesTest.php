@@ -35,6 +35,18 @@ class HomeHeroSlidesTest extends TestCase
                 ));
     }
 
+    public function test_home_loads_plausible_script_without_domain_configured(): void
+    {
+        config([
+            'services.plausible.domain' => null,
+            'services.plausible.script_url' => 'https://plausible.io/js/pa-test.js',
+        ]);
+
+        $this->get(route('home'))
+            ->assertSee('https://plausible.io/js/pa-test.js', false)
+            ->assertSee('window.plausible.init()', false);
+    }
+
     public function test_home_uses_saved_hero_slides(): void
     {
         HeroSlides::save([

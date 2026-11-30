@@ -32,7 +32,8 @@
         @php
             $onAdmin = \App\Support\AdminArea::requestIsAdmin(request());
         @endphp
-        @if (! $onAdmin && filled(config('services.plausible.domain')))
+        @if (! $onAdmin && filled(config('services.plausible.script_url')))
+            <script async src="{{ config('services.plausible.script_url') }}"></script>
             <script>
                 window.plausible = window.plausible || function () {
                     (window.plausible.q = window.plausible.q || []).push(arguments);
@@ -42,7 +43,6 @@
                 };
                 window.plausible.init();
             </script>
-            <script async src="{{ config('services.plausible.script_url') }}"></script>
         @endif
         {{-- Public pages omit admin.* so ADMIN_PATH is not leaked in HTML. --}}
         @routes($onAdmin ? null : 'guest')
