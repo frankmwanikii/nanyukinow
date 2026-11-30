@@ -11,6 +11,7 @@ export default function ProductCategoryField({
     options = [],
     onCreated,
     id = 'product-category',
+    maxLength = 80,
 }) {
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState(value || '');
@@ -110,6 +111,7 @@ export default function ProductCategoryField({
                     aria-controls={listId}
                     aria-autocomplete="list"
                     value={query}
+                    maxLength={maxLength}
                     placeholder="Search or add a category…"
                     onChange={(e) => {
                         setQuery(e.target.value);

@@ -2471,20 +2471,18 @@ export default function CategoryExtrasEditor({
                                             placeholder="Project or client name"
                                         />
                                     </div>
-                                    <div>
-                                        <label className={label}>Category</label>
-                                        <input
-                                            className={field}
-                                            value={item.category || ''}
-                                            maxLength={80}
-                                            onChange={(e) =>
-                                                updateItem('portfolio', index, {
-                                                    category: e.target.value,
-                                                })
-                                            }
-                                            placeholder="e.g. Websites, Branding, Photography"
-                                        />
-                                    </div>
+                                    <ProductCategoryField
+                                        id={`portfolio-category-${index}`}
+                                        value={item.category || ''}
+                                        options={productCategories}
+                                        maxLength={80}
+                                        onChange={(category) =>
+                                            updateItem('portfolio', index, {
+                                                category,
+                                            })
+                                        }
+                                        onCreated={onProductCategoryCreated}
+                                    />
                                     <div>
                                         <label className={label}>
                                             Link to work
