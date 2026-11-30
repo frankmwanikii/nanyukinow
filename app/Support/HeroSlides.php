@@ -179,9 +179,20 @@ class HeroSlides
                 $id = 'slide-'.($index + 1).'-'.Str::lower(Str::random(6));
             }
 
-            $title = trim((string) ($slide['title'] ?? ''));
-            $credit = trim((string) ($slide['credit'] ?? ''));
-            $alt = trim((string) ($slide['alt'] ?? ''));
+            $rawTitle = trim((string) ($slide['title'] ?? ''));
+            $rawCredit = trim((string) ($slide['credit'] ?? ''));
+            $rawAlt = trim((string) ($slide['alt'] ?? ''));
+
+            $title = self::scrubLegacyCopy($rawTitle);
+            $credit = self::scrubLegacyCopy($rawCredit);
+            $alt = self::scrubLegacyCopy($rawAlt);
+
+            if ($rawCredit !== '' && $credit === '') {
+                $credit = 'Track the Big Five at Ol Pejeta Conservancy';
+            }
+            if ($rawTitle !== '' && $title === '') {
+                $title = "Discover Nanyuki's wild side";
+            }
             if ($alt === '') {
                 $alt = $title !== '' ? $title : 'Homepage hero photo';
             }
@@ -206,6 +217,26 @@ class HeroSlides
         }
 
         return $out;
+    }
+
+    /**
+     * Drop retired hero caption copy so it cannot resurface from old saves or caches.
+     */
+    private static function scrubLegacyCopy(string $value): string
+    {
+        if ($value === '') {
+            return '';
+        }
+
+        $normalized = Str::lower($value);
+        if (
+            str_contains($normalized, 'laikipia plains')
+            || (str_contains($normalized, 'rhino') && str_contains($normalized, 'plains'))
+        ) {
+            return '';
+        }
+
+        return $value;
     }
 
     private static function boolFlag(mixed $value): bool

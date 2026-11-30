@@ -55,6 +55,32 @@ const DEFAULT_HERO_PHOTOS = [
 
 const PHOTO_INTERVAL_MS = 9000;
 
+function scrubLegacyHeroCopy(value) {
+    const text = String(value || '').trim();
+    if (!text) {
+        return '';
+    }
+
+    const normalized = text.toLowerCase();
+    if (
+        normalized.includes('laikipia plains') ||
+        (normalized.includes('rhino') && normalized.includes('plains'))
+    ) {
+        return '';
+    }
+
+    return text;
+}
+
+function scrubLegacyHeroCredit(value) {
+    const cleaned = scrubLegacyHeroCopy(value);
+    if (String(value || '').trim() !== '' && cleaned === '') {
+        return 'Track the Big Five at Ol Pejeta Conservancy';
+    }
+
+    return cleaned;
+}
+
 function normalizeHeroPhotos(photos) {
     if (!Array.isArray(photos) || photos.length === 0) {
         return DEFAULT_HERO_PHOTOS;
@@ -76,9 +102,9 @@ function normalizeHeroPhotos(photos) {
                     photo.imageMobile.trim() !== ''
                         ? photo.imageMobile.trim()
                         : null,
-                alt: photo.alt || photo.title || 'Homepage hero photo',
-                title: photo.title || '',
-                credit: photo.credit || '',
+                alt: scrubLegacyHeroCopy(photo.alt || photo.title || 'Homepage hero photo'),
+                title: scrubLegacyHeroCopy(photo.title || ''),
+                credit: scrubLegacyHeroCredit(photo.credit || ''),
                 showOnDesktop: photo.showOnDesktop !== false,
                 showOnMobile: photo.showOnMobile !== false,
             };
