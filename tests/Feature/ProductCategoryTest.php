@@ -55,6 +55,78 @@ class ProductCategoryTest extends TestCase
         $this->assertDatabaseCount('product_categories', 1);
     }
 
+    public function test_category_libraries_do_not_include_other_sections(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->postJson(route('account.product-categories.store'), [
+                'name' => 'Hoodies',
+            ])
+            ->assertCreated();
+
+        $this->actingAs($user)
+            ->postJson(route('account.product-categories.store'), [
+                'name' => 'Branding',
+                'category_type' => 'services_portfolio',
+            ])
+            ->assertCreated();
+
+        $this->actingAs($user)
+            ->get(route('account.listings.create'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->has('productCategories', 1)
+                ->where('productCategories.0.name', 'Hoodies')
+                ->has('portfolioCategories', 1)
+                ->where('portfolioCategories.0.name', 'Branding'));
+    }
+
+    public function test_same_named_categories_can_exist_in_separate_sections(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->postJson(route('account.product-categories.store'), [
+                'name' => 'Websites',
+            ])
+            ->assertCreated()
+            ->assertJsonPath('category.slug', 'websites');
+
+        $this->actingAs($user)
+            ->postJson(route('account.product-categories.store'), [
+                'name' => 'Websites',
+                'category_type' => 'services_portfolio',
+            ])
+            ->assertCreated()
+            ->assertJsonPath('category.name', 'Websites');
+
+        $this->assertDatabaseCount('product_categories', 2);
+        $this->assertDatabaseHas('product_categories', [
+            'name' => 'Websites',
+            'category_type' => 'shopping',
+        ]);
+        $this->assertDatabaseHas('product_categories', [
+            'name' => 'Websites',
+            'category_type' => 'services_portfolio',
+        ]);
+    }
+
+    public function test_category_type_rejects_unknown_sections(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->postJson(route('account.product-categories.store'), [
+                'name' => 'Not a valid section',
+                'category_type' => 'events',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['category_type']);
+
+        $this->assertDatabaseCount('product_categories', 0);
+    }
+
     public function test_name_is_required(): void
     {
         $user = User::factory()->create();

@@ -982,6 +982,8 @@ export default function CategoryExtrasEditor({
     onAmenityCreated,
     productCategories = [],
     onProductCategoryCreated,
+    portfolioCategories = [],
+    onPortfolioCategoryCreated,
 }) {
     const [imageTarget, setImageTarget] = useState(null); // { list, index, key } — sponsors only
     const [singleUploadProgress, setSingleUploadProgress] = useState(null);
@@ -2474,14 +2476,15 @@ export default function CategoryExtrasEditor({
                                     <ProductCategoryField
                                         id={`portfolio-category-${index}`}
                                         value={item.category || ''}
-                                        options={productCategories}
+                                        options={portfolioCategories}
                                         maxLength={80}
+                                        categoryType="services_portfolio"
                                         onChange={(category) =>
                                             updateItem('portfolio', index, {
                                                 category,
                                             })
                                         }
-                                        onCreated={onProductCategoryCreated}
+                                        onCreated={onPortfolioCategoryCreated}
                                     />
                                     <div>
                                         <label className={label}>

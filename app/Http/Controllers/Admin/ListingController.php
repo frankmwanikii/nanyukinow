@@ -151,6 +151,9 @@ class ListingController extends Controller
             'categories' => $this->categories(),
             'amenities' => $this->amenitiesPayload(),
             'productCategories' => $this->productCategoriesPayload(),
+            'portfolioCategories' => $this->productCategoriesPayload(
+                ProductCategory::TYPE_SERVICES_PORTFOLIO,
+            ),
             'stayGallerySpaces' => $this->stayGallerySpacesPayload(),
             'plan' => null,
             'allowedTiers' => ['free', 'featured', 'premium'],
@@ -293,6 +296,9 @@ class ListingController extends Controller
             'categories' => $this->categories(),
             'amenities' => $this->amenitiesPayload(),
             'productCategories' => $this->productCategoriesPayload(),
+            'portfolioCategories' => $this->productCategoriesPayload(
+                ProductCategory::TYPE_SERVICES_PORTFOLIO,
+            ),
             'stayGallerySpaces' => $this->stayGallerySpacesPayload(),
             'plan' => null,
             'allowedTiers' => ['free', 'featured', 'premium'],
@@ -727,9 +733,11 @@ class ListingController extends Controller
     /**
      * @return list<array{id:int,name:string,slug:string}>
      */
-    private function productCategoriesPayload(): array
-    {
+    private function productCategoriesPayload(
+        string $categoryType = ProductCategory::TYPE_SHOPPING,
+    ): array {
         return ProductCategory::query()
+            ->where('category_type', $categoryType)
             ->where('is_active', true)
             ->orderByDesc('usage_count')
             ->orderBy('name')

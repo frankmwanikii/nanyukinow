@@ -437,6 +437,7 @@ export default function Form({
     categories = [],
     amenities: initialAmenities = [],
     productCategories: initialProductCategories = [],
+    portfolioCategories: initialPortfolioCategories = [],
     stayGallerySpaces: initialStayGallerySpaces = [],
     mapsApiKey = '',
     plan,
@@ -468,6 +469,9 @@ export default function Form({
     const [amenityOptions, setAmenityOptions] = useState(initialAmenities);
     const [productCategoryOptions, setProductCategoryOptions] = useState(
         initialProductCategories,
+    );
+    const [portfolioCategoryOptions, setPortfolioCategoryOptions] = useState(
+        initialPortfolioCategories,
     );
     const [stayGallerySpaceLibrary, setStayGallerySpaceLibrary] = useState(
         initialStayGallerySpaces,
@@ -1885,6 +1889,9 @@ export default function Form({
                                             productCategories={
                                                 productCategoryOptions
                                             }
+                                            portfolioCategories={
+                                                portfolioCategoryOptions
+                                            }
                                             onProductCategoryCreated={(
                                                 category,
                                             ) => {
@@ -1896,6 +1903,29 @@ export default function Form({
                                                                     c.slug ===
                                                                         category.slug ||
                                                                     c.name.toLowerCase() ===
+                                                                        category.name.toLowerCase(),
+                                                            )
+                                                        ) {
+                                                            return prev;
+                                                        }
+                                                        return [
+                                                            category,
+                                                            ...prev,
+                                                        ];
+                                                    },
+                                                );
+                                            }}
+                                            onPortfolioCategoryCreated={(
+                                                category,
+                                            ) => {
+                                                setPortfolioCategoryOptions(
+                                                    (prev) => {
+                                                        if (
+                                                            prev.some(
+                                                                (current) =>
+                                                                    current.slug ===
+                                                                        category.slug ||
+                                                                    current.name.toLowerCase() ===
                                                                         category.name.toLowerCase(),
                                                             )
                                                         ) {

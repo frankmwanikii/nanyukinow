@@ -13,9 +13,17 @@ class ProductCategoryController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80'],
+            'category_type' => [
+                'sometimes',
+                'string',
+                'in:shopping,services_portfolio',
+            ],
         ]);
 
-        $category = ProductCategory::findOrCreateNamed($data['name']);
+        $category = ProductCategory::findOrCreateNamed(
+            $data['name'],
+            $data['category_type'] ?? ProductCategory::TYPE_SHOPPING,
+        );
 
         return response()->json([
             'category' => [

@@ -12,6 +12,7 @@ export default function ProductCategoryField({
     onCreated,
     id = 'product-category',
     maxLength = 80,
+    categoryType = 'shopping',
 }) {
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState(value || '');
@@ -80,7 +81,7 @@ export default function ProductCategoryField({
         try {
             const res = await window.axios.post(
                 route('account.product-categories.store'),
-                { name },
+                { name, category_type: categoryType },
             );
             const category = res.data?.category;
             if (category?.name) {
