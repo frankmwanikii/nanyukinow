@@ -71,6 +71,7 @@ class ServicesListingTabsTest extends TestCase
                 'portfolio' => [
                     [
                         'title' => 'Lodge rewiring',
+                        'category' => 'Electrical',
                         'url' => 'https://example.com/lodge',
                         'description' => 'Full lodge electrical upgrade',
                         'images' => ['/storage/lodge.jpg'],
@@ -89,6 +90,7 @@ class ServicesListingTabsTest extends TestCase
         $this->assertSame(3500, $listing->details['services'][0]['price']);
         $this->assertSame('KES', $listing->details['services'][0]['currency']);
         $this->assertSame('Lodge rewiring', $listing->details['portfolio'][0]['title']);
+        $this->assertSame('Electrical', $listing->details['portfolio'][0]['category']);
         $this->assertSame('/storage/lodge.jpg', $listing->details['portfolio'][0]['image']);
     }
 
@@ -110,6 +112,7 @@ class ServicesListingTabsTest extends TestCase
             'portfolio' => [
                 [
                     'title' => 'Safari fleet prep',
+                    'category' => 'Vehicle maintenance',
                     'url' => 'https://example.com/fleet',
                     'description' => 'Pre-safari servicing',
                     'images' => ['/storage/fleet.jpg'],
@@ -125,6 +128,7 @@ class ServicesListingTabsTest extends TestCase
                 ->where('listing.details.services.0.name', 'Full service')
                 ->where('listing.details.services.0.price', 8500)
                 ->where('listing.details.portfolio.0.title', 'Safari fleet prep')
+                ->where('listing.details.portfolio.0.category', 'Vehicle maintenance')
                 ->where('listing.details.portfolio.0.image', '/storage/fleet.jpg'));
     }
 

@@ -3,6 +3,7 @@ import {
     ChevronRight,
     ExternalLink,
     Images,
+    Tag,
 } from '@/Components/site/LucideCompat';
 import { portfolioItemImages } from '@/data/servicesTierFeatures';
 import { useEffect, useMemo, useState } from 'react';
@@ -26,6 +27,10 @@ function normalizePortfolio(items = []) {
             return {
                 id: item.id || `portfolio-${index}`,
                 title: title || 'Untitled work',
+                category:
+                    typeof item.category === 'string'
+                        ? item.category.trim()
+                        : '',
                 images,
                 image: images[0] || null,
                 description: description || null,
@@ -40,12 +45,28 @@ export default function PortfolioPage({ listing }) {
         () => normalizePortfolio(listing?.portfolio),
         [listing?.portfolio],
     );
+    const categories = useMemo(
+        () => [
+            'All',
+            ...new Set(items.map((piece) => piece.category).filter(Boolean)),
+        ],
+        [items],
+    );
+    const [filter, setFilter] = useState('All');
     const [page, setPage] = useState(1);
     const [lightbox, setLightbox] = useState(null);
 
+    const visible = useMemo(
+        () =>
+            filter === 'All'
+                ? items
+                : items.filter((piece) => piece.category === filter),
+        [items, filter],
+    );
+
     const lightboxItems = useMemo(
         () =>
-            items.flatMap((piece) =>
+            visible.flatMap((piece) =>
                 piece.images.map((src, imageIndex) => ({
                     ...piece,
                     image: src,
@@ -53,12 +74,12 @@ export default function PortfolioPage({ listing }) {
                     imageIndex,
                 })),
             ),
-        [items],
+        [visible],
     );
 
-    const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+    const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
     const safePage = Math.min(page, totalPages);
-    const pageItems = items.slice(
+    const pageItems = visible.slice(
         (safePage - 1) * PAGE_SIZE,
         safePage * PAGE_SIZE,
     );
@@ -66,7 +87,7 @@ export default function PortfolioPage({ listing }) {
     useEffect(() => {
         setPage(1);
         setLightbox(null);
-    }, [listing?.id]);
+    }, [filter, listing?.id]);
 
     const goTo = (next) => {
         const clamped = Math.min(totalPages, Math.max(1, next));
@@ -114,7 +135,7 @@ export default function PortfolioPage({ listing }) {
                 </div>
                 {items.length ? (
                     <p className="text-sm font-semibold text-olive-700">
-                        {items.length} piece{items.length === 1 ? '' : 's'}
+                        {visible.length} piece{visible.length === 1 ? '' : 's'}
                     </p>
                 ) : null}
             </div>
@@ -134,6 +155,33 @@ export default function PortfolioPage({ listing }) {
                 </div>
             ) : (
                 <>
+                    {categories.length > 2 ? (
+                        <div
+                            className="mb-5 flex gap-2 overflow-x-auto pb-1"
+                            aria-label="Filter portfolio by category"
+                        >
+                            {categories.map((category) => {
+                                const activeFilter = filter === category;
+
+                                return (
+                                    <button
+                                        key={category}
+                                        type="button"
+                                        onClick={() => setFilter(category)}
+                                        aria-pressed={activeFilter}
+                                        className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
+                                            activeFilter
+                                                ? 'bg-olive-700 text-white'
+                                                : 'bg-white text-olive-800 ring-1 ring-olive-200 hover:bg-olive-50'
+                                        }`}
+                                    >
+                                        {category}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    ) : null}
+
                     <ul
                         id="portfolio-list"
                         className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3"
@@ -160,6 +208,12 @@ export default function PortfolioPage({ listing }) {
                                             />
                                         </div>
                                     )}
+                                    {piece.category ? (
+                                        <span className="pointer-events-none absolute left-3 top-3 z-[3] inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-olive-800 shadow-soft">
+                                            <Tag className="h-3 w-3 text-mustard" />
+                                            {piece.category}
+                                        </span>
+                                    ) : null}
                                 </div>
                                 <div className="flex flex-1 flex-col gap-1.5 px-3.5 py-3.5">
                                     <h3 className="line-clamp-2 font-display text-sm font-semibold leading-snug text-earth-dusk sm:text-base">
@@ -185,6 +239,12 @@ export default function PortfolioPage({ listing }) {
                             </li>
                         ))}
                     </ul>
+
+                    {visible.length === 0 ? (
+                        <p className="rounded-xl border border-dashed border-olive-300 px-4 py-10 text-center text-sm text-olive-600">
+                            No portfolio pieces in this category yet.
+                        </p>
+                    ) : null}
 
                     {totalPages > 1 ? (
                         <div className="mt-8 flex flex-col items-center gap-3">
@@ -241,7 +301,7 @@ export default function PortfolioPage({ listing }) {
                             </nav>
                             <p className="text-xs font-medium text-olive-500">
                                 Page {safePage} of {totalPages} · showing{' '}
-                                {pageItems.length} of {items.length}
+                                {pageItems.length} of {visible.length}
                             </p>
                         </div>
                     ) : null}

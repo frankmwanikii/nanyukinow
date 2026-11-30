@@ -242,6 +242,16 @@ class ServicesTierFeatures
                 continue;
             }
 
+            $category = is_string($item['category'] ?? null)
+                ? trim($item['category'])
+                : '';
+
+            if ($category === '') {
+                unset($item['category']);
+            } else {
+                $item['category'] = mb_substr($category, 0, 80);
+            }
+
             $item = self::normalizeItemImages($item, self::portfolioImagesPerItem($tier));
             $normalized[] = $item;
             if (count($normalized) >= $limit) {

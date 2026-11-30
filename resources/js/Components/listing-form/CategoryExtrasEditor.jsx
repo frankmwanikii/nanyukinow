@@ -2439,7 +2439,7 @@ export default function CategoryExtrasEditor({
             {showServicesPortfolio ? (
                 <Section
                     title="Portfolio / past work"
-                    blurb={servicesPortfolioHelp(tier)}
+                    blurb={`${servicesPortfolioHelp(tier)} Add a category to group similar work on your public portfolio.`}
                 >
                     <ul className="space-y-4">
                         {portfolio.map((item, index) => (
@@ -2469,6 +2469,20 @@ export default function CategoryExtrasEditor({
                                                 })
                                             }
                                             placeholder="Project or client name"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className={label}>Category</label>
+                                        <input
+                                            className={field}
+                                            value={item.category || ''}
+                                            maxLength={80}
+                                            onChange={(e) =>
+                                                updateItem('portfolio', index, {
+                                                    category: e.target.value,
+                                                })
+                                            }
+                                            placeholder="e.g. Websites, Branding, Photography"
                                         />
                                     </div>
                                     <div>
@@ -2527,6 +2541,7 @@ export default function CategoryExtrasEditor({
                         onClick={() =>
                             addItem('portfolio', {
                                 title: '',
+                                category: '',
                                 url: '',
                                 description: '',
                                 image: '',
