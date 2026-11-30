@@ -45,7 +45,29 @@ class HandleInertiaRequests extends Middleware
         $response->headers->set('X-LiteSpeed-Cache-Control', 'no-cache');
 
         if ($request->header(Header::INERTIA) || $request->routeIs('home')) {
-            $response->headers->set('Cache-Control', 'no-store, private');
+            $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+            $response->headers->set('Pragma', 'no-cache');
+            $response->headers->set('Expires', '0');
+        }
+
+        // One-time bust for phones stuck on a cached homepage with old hero captions.
+        if (
+            $request->routeIs('home')
+            && ! $request->header(Header::INERTIA)
+            && ! $request->cookies->has('nn_hero_fix')
+        ) {
+            $response->headers->set('Clear-Site-Data', '"cache"');
+            $response->headers->setCookie(cookie(
+                'nn_hero_fix',
+                '1',
+                60 * 24 * 30,
+                '/',
+                null,
+                $request->isSecure(),
+                true,
+                false,
+                'Lax',
+            ));
         }
 
         return $response;

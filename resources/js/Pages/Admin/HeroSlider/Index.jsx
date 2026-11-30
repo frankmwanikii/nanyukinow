@@ -290,14 +290,14 @@ function SlideCard({
                             label="Title"
                             value={slide.title || ''}
                             onChange={(e) => patch({ title: e.target.value })}
-                            placeholder="Laikipia plains"
+                            placeholder="Discover Nanyuki's wild side"
                             disabled={disabled}
                         />
                         <AdminInput
                             label="Credit / caption"
                             value={slide.credit || ''}
                             onChange={(e) => patch({ credit: e.target.value })}
-                            placeholder="Black rhinos near Nanyuki"
+                            placeholder="Track the Big Five at Ol Pejeta Conservancy"
                             disabled={disabled}
                         />
                     </div>

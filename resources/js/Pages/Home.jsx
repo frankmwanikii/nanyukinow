@@ -656,6 +656,21 @@ export default function Home({
     }, []);
 
     useEffect(() => {
+        const staleCredit = /black rhinos on the laikipia plains/i;
+        const hasStaleHero = (heroSlides || []).some((slide) =>
+            staleCredit.test(String(slide?.credit || '')),
+        );
+
+        // Phones sometimes keep a cached homepage document with old captions.
+        if (hasStaleHero) {
+            const url = new URL(window.location.href);
+            if (url.searchParams.get('fresh') !== '1') {
+                url.searchParams.set('fresh', '1');
+                window.location.replace(url.toString());
+                return undefined;
+            }
+        }
+
         router.reload({
             only: ['heroSlides', 'goldList'],
             data: { _fresh: Date.now() },
@@ -663,7 +678,9 @@ export default function Home({
             preserveScroll: true,
             preserveState: true,
         });
-    }, []);
+
+        return undefined;
+    }, [heroSlides]);
 
     return (
         <SiteLayout
