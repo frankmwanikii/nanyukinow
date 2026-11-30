@@ -1,0 +1,51 @@
+<?php
+
+namespace Tests\Feature\Admin;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+class AdminAnalyticsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_admin_sees_setup_instructions_when_plausible_is_not_configured(): void
+    {
+        $this->actingAs(User::factory()->create(['is_admin' => true]))
+            ->get(route('admin.analytics'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Admin/Analytics/Index')
+                ->where('analytics.configured', false));
+    }
+
+    public function test_admin_can_view_plausible_summary_and_breakdowns(): void
+    {
+        config([
+            'services.plausible.domain' => 'nanyukinow.co.ke',
+            'services.plausible.api_key' => 'test-key',
+        ]);
+
+        Http::fake([
+            'https://plausible.io/api/v2/query*' => Http::response([
+                'results' => [[
+                    'metrics' => [10, 12, 100, 25.5, 90],
+                    'dimensions' => ['Kenya'],
+                ]],
+            ]),
+        ]);
+
+        $this->actingAs(User::factory()->create(['is_admin' => true]))
+            ->get(route('admin.analytics'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Admin/Analytics/Index')
+                ->where('analytics.configured', true)
+                ->where('analytics.summary.visitors', 10)
+                ->where('analytics.summary.pageviews', 100)
+                ->where('analytics.countries.0.label', 'Kenya')
+                ->where('analytics.countries.0.visitors', 10));
+    }
+}

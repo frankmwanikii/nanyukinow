@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Account\EditorMediaController;
+use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CategorySubcategoryController;
@@ -47,6 +48,7 @@ Route::prefix($adminPath)->name('admin.')->group(function () use ($adminPath) {
     Route::middleware(['auth', 'admin'])->group(function () use ($adminPath) {
         Route::post('logout', [AuthController::class, 'destroy'])->name('logout');
         Route::get('/', DashboardController::class)->name('dashboard');
+        Route::get('analytics', AnalyticsController::class)->name('analytics');
 
         Route::get('search', [SearchController::class, 'index'])->name('search');
         Route::get('search/suggest', [SearchController::class, 'suggest'])

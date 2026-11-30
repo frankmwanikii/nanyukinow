@@ -1,0 +1,116 @@
+<?php
+
+namespace App\Support;
+
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Support\Facades\Http;
+
+class PlausibleAnalytics
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function dashboard(string $dateRange = '30d'): array
+    {
+        $summary = $this->query([
+            'metrics' => [
+                'visitors',
+                'visits',
+                'pageviews',
+                'bounce_rate',
+                'visit_duration',
+            ],
+            'date_range' => $dateRange,
+        ]);
+
+        return [
+            'summary' => $this->metrics($summary),
+            'countries' => $this->breakdown('visit:country_name'),
+            'devices' => $this->breakdown('visit:device'),
+            'pages' => $this->breakdown('event:page', [
+                ['contains', 'event:page', ['/']],
+            ]),
+            'listings' => $this->breakdown('event:page', [
+                ['contains', 'event:page', ['/listings/']],
+            ]),
+            'sources' => $this->breakdown('visit:source'),
+            'configured' => true,
+        ];
+    }
+
+    public function isConfigured(): bool
+    {
+        return filled(config('services.plausible.domain'))
+            && filled(config('services.plausible.api_key'));
+    }
+
+    /**
+     * @param  array<string, mixed>  $query
+     * @return array<string, mixed>
+     */
+    private function query(array $query): array
+    {
+        $response = $this->client()->post('', [
+            'site_id' => config('services.plausible.domain'),
+            ...$query,
+        ]);
+
+        return $response->json();
+    }
+
+    /**
+     * @param  list<array<int, mixed>>  $filters
+     * @return list<array<string, mixed>>
+     */
+    private function breakdown(string $dimension, array $filters = []): array
+    {
+        $payload = $this->query([
+            'date_range' => '30d',
+            'dimensions' => [$dimension],
+            'metrics' => ['visitors', 'pageviews'],
+            'pagination' => ['limit' => 10],
+            'filters' => $filters,
+        ]);
+
+        return collect($payload['results'] ?? [])
+            ->filter(fn (mixed $row): bool => is_array($row))
+            ->map(function (array $row): array {
+                $dimensions = $row['dimensions'] ?? [];
+                $metrics = $row['metrics'] ?? [];
+
+                return [
+                    'label' => (string) ($dimensions[0] ?? 'Unknown'),
+                    'visitors' => (int) ($metrics[0] ?? 0),
+                    'pageviews' => (int) ($metrics[1] ?? 0),
+                ];
+            })
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array<string, int|float>
+     */
+    private function metrics(array $payload): array
+    {
+        $metrics = $payload['results'][0]['metrics'] ?? [];
+
+        return [
+            'visitors' => (int) ($metrics[0] ?? 0),
+            'visits' => (int) ($metrics[1] ?? 0),
+            'pageviews' => (int) ($metrics[2] ?? 0),
+            'bounce_rate' => (float) ($metrics[3] ?? 0),
+            'visit_duration' => (int) ($metrics[4] ?? 0),
+        ];
+    }
+
+    private function client(): PendingRequest
+    {
+        return Http::acceptJson()
+            ->withToken((string) config('services.plausible.api_key'))
+            ->timeout(10)
+            ->throw()
+            ->baseUrl((string) config('services.plausible.api_url'));
+    }
+}

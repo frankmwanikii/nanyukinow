@@ -15,6 +15,7 @@ import { renderListingSection } from '@/Components/listing/renderListingSection'
 import { DetailSectionToneContext } from '@/Components/listing/DetailSection';
 import { getListingDetail } from '@/data/listingDetails';
 import { getLayoutForCategory } from '@/data/listingLayouts';
+import { trackAnalyticsEvent } from '@/lib/analytics';
 
 function readTabFromHash(allowed) {
     if (typeof window === 'undefined') return 'overview';
@@ -106,6 +107,15 @@ export default function ListingShow({
         window.addEventListener('hashchange', onHash);
         return () => window.removeEventListener('hashchange', onHash);
     }, [allowedTabs, slug]);
+
+    useEffect(() => {
+        if (!listing) return;
+
+        trackAnalyticsEvent('Listing View', {
+            listing_id: String(listing.id || ''),
+            listing_slug: listing.slug || slug || '',
+        });
+    }, [listing, slug]);
 
     const changeTab = (next) => {
         if (!allowedTabs.has(next)) return;

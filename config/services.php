@@ -64,6 +64,13 @@ return [
         'secret' => env('RECAPTCHA_SECRET_KEY'),
     ],
 
+    'plausible' => [
+        'domain' => env('PLAUSIBLE_DOMAIN'),
+        'script_url' => env('PLAUSIBLE_SCRIPT_URL', 'https://plausible.io/js/script.js'),
+        'api_url' => env('PLAUSIBLE_API_URL', 'https://plausible.io/api/v2/query'),
+        'api_key' => env('PLAUSIBLE_API_KEY'),
+    ],
+
     /*
     | Mobitech Bulk SMS — https://bulk.mobitechtechnologies.com/dev/sms
     | API: POST https://api.mobitechtechnologies.com/sms/sendsms

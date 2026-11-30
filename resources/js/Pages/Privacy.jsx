@@ -267,6 +267,12 @@ export default function Privacy({ page = null }) {
                                 some cookies may limit certain features.
                             </p>
                             <p>
+                                When enabled, we use Plausible Analytics to
+                                measure traffic, device types, approximate
+                                locations, and popular pages without
+                                advertising cookies or cross-site tracking.
+                            </p>
+                            <p>
                                 Map features may load third-party map services
                                 (such as Google Maps). Those providers process
                                 data under their own privacy policies.

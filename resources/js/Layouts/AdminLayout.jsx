@@ -21,6 +21,7 @@ import {
     LogOut,
     MessagesSquare,
     Ticket,
+    Globe,
 } from '@/Components/site/LucideCompat';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AdminThemeProvider, useAdminTheme } from '@/hooks/useAdminTheme';
@@ -33,6 +34,7 @@ const navSections = [
         label: 'Directory',
         items: [
             { label: 'Overview', href: 'admin.dashboard', icon: LayoutDashboard },
+            { label: 'Analytics', href: 'admin.analytics', icon: Globe },
             { label: 'Listings', href: 'admin.listings.index', icon: LayoutList },
             { label: 'Pages', href: 'admin.pages.index', icon: FileText },
             { label: 'Categories', href: 'admin.categories.index', icon: FolderTree },
