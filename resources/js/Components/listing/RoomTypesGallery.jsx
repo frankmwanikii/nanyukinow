@@ -139,7 +139,7 @@ function RoomTypePanel({ room, onOpenImage, compact = false }) {
     return (
         <article
             className={`flex h-full min-w-0 flex-col overflow-hidden border border-olive-900/10 bg-white ${
-                compact ? '' : 'max-w-xl'
+                compact ? '' : 'w-full'
             }`}
         >
             {hasImages ? (
