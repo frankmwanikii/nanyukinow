@@ -3,6 +3,10 @@ import { lazy, Suspense } from 'react';
 import Navbar from '@/Components/site/Navbar';
 import Footer from '@/Components/site/Footer';
 import SuccessToastHost from '@/Components/site/SuccessToast';
+import {
+    absoluteUrl,
+    SITE_SHARE_LOGO,
+} from '@/utils/shareMeta';
 
 const MobileBottomNav = lazy(
     () => import('@/Components/site/MobileBottomNav'),
@@ -14,6 +18,8 @@ const NyukiDesktopWidget = lazy(
 export default function SiteLayout({
     title,
     description,
+    image,
+    url,
     children,
     hideFooter = false,
     hideNav = false,
@@ -30,6 +36,11 @@ export default function SiteLayout({
         typeof description === 'string' && description.trim() !== ''
             ? description.trim()
             : null;
+    const shareImage =
+        absoluteUrl(image) || absoluteUrl(SITE_SHARE_LOGO);
+    const shareUrl =
+        absoluteUrl(url) ||
+        (typeof window !== 'undefined' ? window.location.href : null);
 
     return (
         <>
@@ -56,6 +67,51 @@ export default function SiteLayout({
                     />
                 ) : null}
                 <meta head-key="og:type" property="og:type" content="website" />
+                <meta
+                    head-key="og:site_name"
+                    property="og:site_name"
+                    content="Nanyuki Now"
+                />
+                {shareUrl ? (
+                    <meta
+                        head-key="og:url"
+                        property="og:url"
+                        content={shareUrl}
+                    />
+                ) : null}
+                {shareImage ? (
+                    <meta
+                        head-key="og:image"
+                        property="og:image"
+                        content={shareImage}
+                    />
+                ) : null}
+                <meta
+                    head-key="twitter:card"
+                    name="twitter:card"
+                    content="summary_large_image"
+                />
+                {title ? (
+                    <meta
+                        head-key="twitter:title"
+                        name="twitter:title"
+                        content={title}
+                    />
+                ) : null}
+                {metaDescription ? (
+                    <meta
+                        head-key="twitter:description"
+                        name="twitter:description"
+                        content={metaDescription}
+                    />
+                ) : null}
+                {shareImage ? (
+                    <meta
+                        head-key="twitter:image"
+                        name="twitter:image"
+                        content={shareImage}
+                    />
+                ) : null}
             </Head>
             <div
                 className={`font-sans antialiased ${shellClassName} ${

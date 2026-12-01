@@ -16,6 +16,7 @@ import { DetailSectionToneContext } from '@/Components/listing/DetailSection';
 import { getListingDetail } from '@/data/listingDetails';
 import { getLayoutForCategory } from '@/data/listingLayouts';
 import { trackAnalyticsEvent } from '@/lib/analytics';
+import { shareSnippet } from '@/utils/shareMeta';
 
 function readTabFromHash(allowed) {
     if (typeof window === 'undefined') return 'overview';
@@ -157,15 +158,19 @@ export default function ListingShow({
     const related = (serverRelated || []).slice(0, 3).map((item) =>
         getListingDetail(item),
     );
+    const aboutSnippet =
+        shareSnippet(
+            listing.about || listing.description || listing.tagline,
+        ) || undefined;
+    const shareImage = listing.image || listing.eventPoster || undefined;
+    const shareUrl = listing.slug ? `/listings/${listing.slug}` : undefined;
 
     return (
         <SiteLayout
             title={listing.title}
-            description={
-                listing.tagline ||
-                listing.description ||
-                undefined
-            }
+            description={aboutSnippet}
+            image={shareImage}
+            url={shareUrl}
             compactNav
         >
             {preview ? (

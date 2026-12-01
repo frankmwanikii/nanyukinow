@@ -3,7 +3,12 @@ import {
     Mail,
     Share,
 } from '@/Components/site/LucideCompat';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+    absoluteUrl,
+    shareSnippet,
+    SITE_SHARE_LOGO,
+} from '@/utils/shareMeta';
 import ListingModal from './ListingModal';
 
 function FacebookIcon({ className = '' }) {
@@ -95,6 +100,37 @@ function openShareWindow(url) {
     window.open(url, '_blank', 'noopener,noreferrer,width=640,height=640');
 }
 
+function buildShareText(title, about) {
+    const lead = `Check out ${title} on Nanyuki Now`;
+    if (!about) {
+        return lead;
+    }
+    return `${lead}\n\n${about}`;
+}
+
+async function coverShareFile(coverUrl) {
+    if (!coverUrl || typeof fetch !== 'function') {
+        return null;
+    }
+
+    try {
+        const response = await fetch(coverUrl, { mode: 'cors' });
+        if (!response.ok) {
+            return null;
+        }
+        const blob = await response.blob();
+        if (!blob || !blob.type.startsWith('image/')) {
+            return null;
+        }
+        const extension = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+        return new File([blob], `nanyuki-now-listing.${extension}`, {
+            type: blob.type,
+        });
+    } catch {
+        return null;
+    }
+}
+
 export default function ShareListingModal({ open, onClose, listing }) {
     const [copied, setCopied] = useState(false);
 
@@ -104,16 +140,40 @@ export default function ShareListingModal({ open, onClose, listing }) {
         return () => window.clearTimeout(t);
     }, [copied]);
 
-    const url =
-        typeof window !== 'undefined' ? window.location.href : '';
-    const title = listing?.title || 'Nanyuki Now listing';
-    const text = `Check out ${title} on Nanyuki Now`;
-    const encodedUrl = encodeURIComponent(url);
-    const encodedText = encodeURIComponent(text);
+    const share = useMemo(() => {
+        const url =
+            typeof window !== 'undefined' ? window.location.href : '';
+        const title = listing?.title || 'Nanyuki Now listing';
+        const about = shareSnippet(
+            listing?.about || listing?.description || listing?.tagline,
+            160,
+        );
+        const cover =
+            listing?.image ||
+            listing?.eventPoster ||
+            listing?.cover ||
+            null;
+        const coverUrl = absoluteUrl(cover);
+        const text = buildShareText(title, about);
+        const body = url ? `${text}\n\n${url}` : text;
+
+        return {
+            url,
+            title,
+            about,
+            cover,
+            coverUrl,
+            text,
+            body,
+            encodedUrl: encodeURIComponent(url),
+            encodedText: encodeURIComponent(text),
+            encodedBody: encodeURIComponent(body),
+        };
+    }, [listing]);
 
     const copyLink = async () => {
         try {
-            await navigator.clipboard.writeText(url);
+            await navigator.clipboard.writeText(share.url);
             setCopied(true);
         } catch {
             // ignore
@@ -122,11 +182,29 @@ export default function ShareListingModal({ open, onClose, listing }) {
 
     const shareNative = async () => {
         try {
-            if (navigator.share) {
-                await navigator.share({ title, text, url });
+            if (!navigator.share) {
+                await copyLink();
                 return;
             }
-            await copyLink();
+
+            const payload = {
+                title: share.title,
+                text: share.text,
+                url: share.url,
+            };
+
+            if (share.coverUrl && navigator.canShare) {
+                const file = await coverShareFile(share.coverUrl);
+                if (file) {
+                    const withFile = { ...payload, files: [file] };
+                    if (navigator.canShare(withFile)) {
+                        await navigator.share(withFile);
+                        return;
+                    }
+                }
+            }
+
+            await navigator.share(payload);
         } catch {
             // ignore cancel
         }
@@ -140,7 +218,7 @@ export default function ShareListingModal({ open, onClose, listing }) {
             icon: FacebookIcon,
             onClick: () =>
                 openShareWindow(
-                    `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
+                    `https://www.facebook.com/sharer/sharer.php?u=${share.encodedUrl}`,
                 ),
         },
         {
@@ -150,7 +228,7 @@ export default function ShareListingModal({ open, onClose, listing }) {
             icon: XIcon,
             onClick: () =>
                 openShareWindow(
-                    `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedText}`,
+                    `https://twitter.com/intent/tweet?url=${share.encodedUrl}&text=${share.encodedText}`,
                 ),
         },
         {
@@ -160,7 +238,7 @@ export default function ShareListingModal({ open, onClose, listing }) {
             icon: WhatsAppIcon,
             onClick: () =>
                 openShareWindow(
-                    `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`,
+                    `https://wa.me/?text=${share.encodedBody}`,
                 ),
         },
         {
@@ -170,7 +248,7 @@ export default function ShareListingModal({ open, onClose, listing }) {
             icon: TelegramIcon,
             onClick: () =>
                 openShareWindow(
-                    `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`,
+                    `https://t.me/share/url?url=${share.encodedUrl}&text=${share.encodedText}`,
                 ),
         },
         {
@@ -178,10 +256,14 @@ export default function ShareListingModal({ open, onClose, listing }) {
             label: 'Pinterest',
             bg: 'bg-[#E60023]',
             icon: PinterestIcon,
-            onClick: () =>
+            onClick: () => {
+                const media = share.coverUrl
+                    ? `&media=${encodeURIComponent(share.coverUrl)}`
+                    : '';
                 openShareWindow(
-                    `https://pinterest.com/pin/create/button/?url=${encodedUrl}&description=${encodedText}`,
-                ),
+                    `https://pinterest.com/pin/create/button/?url=${share.encodedUrl}&description=${share.encodedText}${media}`,
+                );
+            },
         },
         {
             id: 'linkedin',
@@ -190,7 +272,7 @@ export default function ShareListingModal({ open, onClose, listing }) {
             icon: LinkedInIcon,
             onClick: () =>
                 openShareWindow(
-                    `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
+                    `https://www.linkedin.com/sharing/share-offsite/?url=${share.encodedUrl}`,
                 ),
         },
         {
@@ -199,7 +281,7 @@ export default function ShareListingModal({ open, onClose, listing }) {
             bg: 'bg-[#EA4335]',
             icon: Mail,
             onClick: () => {
-                window.location.href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${text}\n\n${url}`)}`;
+                window.location.href = `mailto:?subject=${encodeURIComponent(share.title)}&body=${share.encodedBody}`;
             },
         },
         {
@@ -223,7 +305,7 @@ export default function ShareListingModal({ open, onClose, listing }) {
             icon: ThreadsIcon,
             onClick: () =>
                 openShareWindow(
-                    `https://www.threads.net/intent/post?text=${encodeURIComponent(`${text} ${url}`)}`,
+                    `https://www.threads.net/intent/post?text=${share.encodedBody}`,
                 ),
         },
         {
@@ -248,8 +330,52 @@ export default function ShareListingModal({ open, onClose, listing }) {
         },
     ];
 
+    const showPreview = Boolean(share.title || share.cover || share.about);
+
     return (
         <ListingModal open={open} onClose={onClose} title="Share">
+            {showPreview ? (
+                <div className="mb-5 overflow-hidden rounded-xl border border-olive-200/80 bg-[#f7f6f2]">
+                    <div className="relative">
+                        {share.cover ? (
+                            <img
+                                src={share.cover}
+                                alt=""
+                                className="aspect-[16/9] w-full object-cover"
+                            />
+                        ) : (
+                            <div className="flex aspect-[16/9] w-full items-center justify-center bg-olive-100/70">
+                                <img
+                                    src={SITE_SHARE_LOGO}
+                                    alt="Nanyuki Now"
+                                    className="h-16 w-16 object-contain sm:h-20 sm:w-20"
+                                />
+                            </div>
+                        )}
+                        <div className="absolute left-3 top-3 flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-white/70 bg-white shadow-sm sm:h-11 sm:w-11">
+                            <img
+                                src={SITE_SHARE_LOGO}
+                                alt="Nanyuki Now"
+                                className="h-8 w-8 object-contain sm:h-9 sm:w-9"
+                            />
+                        </div>
+                    </div>
+                    <div className="min-w-0 px-3.5 py-3 sm:px-4 sm:py-3.5">
+                        <p className="truncate text-sm font-semibold text-earth-dusk sm:text-base">
+                            {share.title}
+                        </p>
+                        {share.about ? (
+                            <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-olive-700 sm:text-sm">
+                                {share.about}
+                            </p>
+                        ) : null}
+                        <p className="mt-2 text-xs font-medium text-olive-500">
+                            Nanyuki Now
+                        </p>
+                    </div>
+                </div>
+            ) : null}
+
             <div className="grid grid-cols-3 gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-6">
                 {items.map((item) => {
                     const Icon = item.icon;
