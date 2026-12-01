@@ -451,6 +451,9 @@ export default function Form({
 }) {
     const isDraftListing = isDraft || listing?.status === 'draft';
     const isEdit = Boolean(listing?.id) && !isDraftListing;
+    // First-time create stays stepped. Editing an existing listing can jump freely.
+    const canFreeNavigateSteps =
+        isEdit || Boolean(listing?.id && listing?.published_at);
     const isAdmin = context === 'admin';
     const [lockState, setLockState] = useState(() => editLock);
     const lockTokenRef = useRef(editLock?.token || null);
@@ -1760,7 +1763,8 @@ export default function Form({
                             }`}
                         >
                             {STEPS.map((s, i) => {
-                                const canJump = isAdmin || i <= stepIndex;
+                                const canJump =
+                                    isAdmin || canFreeNavigateSteps || i <= stepIndex;
                                 return (
                                     <button
                                         key={s.id}
