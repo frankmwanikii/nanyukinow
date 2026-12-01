@@ -132,7 +132,7 @@ class ClaimController extends Controller
 
             $listing->user_id = $owner->id;
             $listing->claim_status = 'claimed';
-            $listing->is_verified = true;
+            // Ownership claim is separate from the blue-tick verification badge.
             ClaimPlanGrace::startIfNeeded($listing);
             $listing->save();
 

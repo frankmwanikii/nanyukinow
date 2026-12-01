@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\HeroSliderController;
 use App\Http\Controllers\Admin\ListingController;
 use App\Http\Controllers\Admin\ListingEditLockController;
 use App\Http\Controllers\Admin\ListingReviewController;
+use App\Http\Controllers\Admin\ListingVerificationController;
 use App\Http\Controllers\Admin\LocationController;
 use App\Http\Controllers\Admin\MerchCategoryController;
 use App\Http\Controllers\Admin\MerchProductController;
@@ -90,6 +91,11 @@ Route::prefix($adminPath)->name('admin.')->group(function () use ($adminPath) {
         Route::post('claims/{claim}/reject', [ClaimController::class, 'reject'])->name('claims.reject');
         Route::post('claims/{claim}/reopen', [ClaimController::class, 'reopen'])->name('claims.reopen');
         Route::delete('claims/{claim}', [ClaimController::class, 'destroy'])->name('claims.destroy');
+
+        Route::get('verifications', [ListingVerificationController::class, 'index'])->name('verifications.index');
+        Route::get('verifications/{verification}', [ListingVerificationController::class, 'show'])->name('verifications.show');
+        Route::post('verifications/{verification}/approve', [ListingVerificationController::class, 'approve'])->name('verifications.approve');
+        Route::post('verifications/{verification}/reject', [ListingVerificationController::class, 'reject'])->name('verifications.reject');
 
         Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
         Route::get('reports/{report}', [ReportController::class, 'show'])->name('reports.show');

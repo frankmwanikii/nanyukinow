@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Listing extends Model
 {
@@ -114,6 +115,16 @@ class Listing extends Model
     public function claims(): HasMany
     {
         return $this->hasMany(ListingClaim::class);
+    }
+
+    public function verifications(): HasMany
+    {
+        return $this->hasMany(ListingVerification::class);
+    }
+
+    public function latestVerification(): HasOne
+    {
+        return $this->hasOne(ListingVerification::class)->latestOfMany();
     }
 
     public function reviews(): HasMany

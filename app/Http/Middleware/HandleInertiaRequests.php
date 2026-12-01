@@ -6,6 +6,7 @@ use App\Models\Conversation;
 use App\Models\ListingClaim;
 use App\Models\ListingReport;
 use App\Models\ListingReview;
+use App\Models\ListingVerification;
 use App\Models\SiteSetting;
 use App\Models\SupportTicket;
 use App\Support\AdminArea;
@@ -216,6 +217,19 @@ class HandleInertiaRequests extends Middleware
                 try {
                     return Cache::remember('admin.badge.pending_claims', 30, fn () => ListingClaim::query()
                         ->where('status', ListingClaim::STATUS_PENDING)
+                        ->count());
+                } catch (Throwable) {
+                    return 0;
+                }
+            },
+            'pendingVerifications' => function () use ($request) {
+                if (! $request->user()?->is_admin) {
+                    return 0;
+                }
+
+                try {
+                    return Cache::remember('admin.badge.pending_verifications', 30, fn () => ListingVerification::query()
+                        ->where('status', ListingVerification::STATUS_PENDING)
                         ->count());
                 } catch (Throwable) {
                     return 0;

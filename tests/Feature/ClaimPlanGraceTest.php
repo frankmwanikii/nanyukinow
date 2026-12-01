@@ -65,7 +65,7 @@ class ClaimPlanGraceTest extends TestCase
 
         $listing->refresh();
 
-        $this->assertTrue($listing->is_verified);
+        $this->assertFalse($listing->is_verified);
         $this->assertSame(Membership::PREMIUM, $listing->tier);
         $this->assertNotNull($listing->claim_grace_ends_at);
         $this->assertTrue(
@@ -101,7 +101,7 @@ class ClaimPlanGraceTest extends TestCase
 
         $listing->refresh();
 
-        $this->assertTrue($listing->is_verified);
+        $this->assertFalse($listing->is_verified);
         $this->assertNull($listing->claim_grace_ends_at);
     }
 

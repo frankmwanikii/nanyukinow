@@ -181,8 +181,17 @@ export default function Index({ plan, listings = [] }) {
                                                         <p className="truncate text-sm font-semibold text-olive-950 underline-offset-2 hover:underline dark:text-olive-50">
                                                             {listing.title || 'Untitled'}
                                                         </p>
-                                                        {listing.claim_grace_active &&
-                                                        listing.claim_grace_ends_at ? (
+                                                        {listing.is_verified ? (
+                                                            <p className="mt-0.5 truncate text-xs font-medium text-sky-700 dark:text-sky-300">
+                                                                Verified
+                                                            </p>
+                                                        ) : listing.verification_status ===
+                                                          'pending' ? (
+                                                            <p className="mt-0.5 truncate text-xs text-amber-700 dark:text-amber-300">
+                                                                Verification pending
+                                                            </p>
+                                                        ) : listing.claim_grace_active &&
+                                                          listing.claim_grace_ends_at ? (
                                                             <p className="mt-0.5 truncate text-xs text-earth-dusk dark:text-mustard">
                                                                 Plan grace until{' '}
                                                                 {formatGraceDate(
@@ -240,6 +249,18 @@ export default function Index({ plan, listings = [] }) {
                                                                 listing.slug || listing.id,
                                                             ),
                                                         },
+                                                        ...(listing.can_request_verification
+                                                            ? [
+                                                                  {
+                                                                      label: 'Request verification',
+                                                                      href: route(
+                                                                          'account.listings.verification.create',
+                                                                          listing.slug ||
+                                                                              listing.id,
+                                                                      ),
+                                                                  },
+                                                              ]
+                                                            : []),
                                                         {
                                                             label: 'Delete',
                                                             danger: true,

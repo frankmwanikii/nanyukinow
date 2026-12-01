@@ -6,6 +6,7 @@ use App\Http\Controllers\Account\BookmarkController as AccountBookmarkController
 use App\Http\Controllers\Account\DashboardController as AccountDashboardController;
 use App\Http\Controllers\Account\EditorMediaController;
 use App\Http\Controllers\Account\ListingController as AccountListingController;
+use App\Http\Controllers\Account\ListingVerificationController as AccountListingVerificationController;
 use App\Http\Controllers\Account\MessageController;
 use App\Http\Controllers\Account\NotificationController;
 use App\Http\Controllers\Account\PaypalReturnController;
@@ -141,6 +142,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/account/listings/{listing:slug}/edit', [AccountListingController::class, 'edit'])->name('account.listings.edit');
         Route::put('/account/listings/{listing:slug}', [AccountListingController::class, 'update'])->name('account.listings.update');
         Route::delete('/account/listings/{listing:slug}', [AccountListingController::class, 'destroy'])->name('account.listings.destroy');
+        Route::get('/account/listings/{listing:slug}/verification', [AccountListingVerificationController::class, 'create'])
+            ->name('account.listings.verification.create');
+        Route::post('/account/listings/{listing:slug}/verification', [AccountListingVerificationController::class, 'store'])
+            ->middleware('throttle:10,1')
+            ->name('account.listings.verification.store');
         Route::post('/account/amenities', [AmenityController::class, 'store'])
             ->middleware('throttle:30,1')
             ->name('account.amenities.store');

@@ -14,6 +14,7 @@ import {
     Images,
     Star,
     BadgeCheck,
+    ShieldCheck,
     Flag,
     Menu,
     X,
@@ -78,6 +79,12 @@ const navSections = [
                 badgeKey: 'pendingClaims',
             },
             {
+                label: 'Verifications',
+                href: 'admin.verifications.index',
+                icon: ShieldCheck,
+                badgeKey: 'pendingVerifications',
+            },
+            {
                 label: 'Reports',
                 href: 'admin.reports.index',
                 icon: Flag,
@@ -102,6 +109,7 @@ function isAdminNavActive(href) {
     const nested = {
         'admin.listings.index': ['admin.listings.*'],
         'admin.claims.index': ['admin.claims.*'],
+        'admin.verifications.index': ['admin.verifications.*'],
         'admin.reports.index': ['admin.reports.*'],
         'admin.reviews.index': ['admin.reviews.*'],
         'admin.stories.index': ['admin.stories.*'],
@@ -126,6 +134,9 @@ function isAdminNavActive(href) {
 function adminNavBadge(item, counts) {
     if (item.badgeKey === 'pendingClaims') {
         return Number(counts.pendingClaims) || 0;
+    }
+    if (item.badgeKey === 'pendingVerifications') {
+        return Number(counts.pendingVerifications) || 0;
     }
     if (item.badgeKey === 'pendingReports') {
         return Number(counts.pendingReports) || 0;
@@ -472,6 +483,7 @@ function AdminShell({ children }) {
     const {
         auth,
         pendingClaims = 0,
+        pendingVerifications = 0,
         pendingReports = 0,
         pendingReviews = 0,
         inboxMessages = 0,
@@ -559,6 +571,7 @@ function AdminShell({ children }) {
                                             const Icon = item.icon;
                                             const badge = adminNavBadge(item, {
                                                 pendingClaims,
+                                                pendingVerifications,
                                                 pendingReports,
                                                 pendingReviews,
                                                 inboxMessages,

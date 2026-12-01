@@ -143,7 +143,7 @@ class AdminClaimsTest extends TestCase
 
         $this->assertSame(ListingClaim::STATUS_APPROVED, $claim->status);
         $this->assertSame('claimed', $listing->claim_status);
-        $this->assertTrue($listing->is_verified);
+        $this->assertFalse($listing->is_verified);
         $this->assertNotNull($listing->user_id);
         $this->assertNotSame($previousOwner->id, $listing->user_id);
         $this->assertSame($listing->user_id, $claim->user_id);

@@ -9,6 +9,7 @@ use App\Http\Requests\Account\UpdateListingRequest;
 use App\Models\Amenity;
 use App\Models\Category;
 use App\Models\Listing;
+use App\Models\ListingVerification;
 use App\Models\ProductCategory;
 use App\Models\StayGallerySpace;
 use App\Support\CategoryKey;
@@ -40,7 +41,7 @@ class ListingController extends Controller
         $user = $request->user();
 
         $listings = $user->listings()
-            ->with('category:id,name,slug')
+            ->with(['category:id,name,slug', 'latestVerification'])
             ->latest()
             ->get()
             ->map(fn (Listing $listing) => $this->listingTablePayload($listing));
@@ -281,6 +282,12 @@ class ListingController extends Controller
     {
         $graceActive = ClaimPlanGrace::isActive($listing);
 
+        $verificationStatus = $listing->latestVerification?->status;
+        $canRequestVerification = (bool) $listing->is_published
+            && $listing->status === 'published'
+            && ! $listing->is_verified
+            && $verificationStatus !== ListingVerification::STATUS_PENDING;
+
         return [
             'id' => $listing->id,
             'title' => $listing->title,
@@ -289,6 +296,9 @@ class ListingController extends Controller
             'tier' => $listing->tier,
             'tier_label' => Membership::badgeLabel($listing->tier),
             'is_published' => $listing->is_published,
+            'is_verified' => (bool) $listing->is_verified,
+            'verification_status' => $verificationStatus,
+            'can_request_verification' => $canRequestVerification,
             'category' => $listing->category?->name,
             'image_url' => $listing->image_url,
             'updated_at' => $listing->updated_at?->toIso8601String(),
