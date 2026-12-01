@@ -94,12 +94,23 @@ class ListingGallery
                     ? trim($meta['label'])
                     : StayTierFeatures::spaceLabel($kind);
 
+                // Content-hash storage can reuse one URL for identical bytes. Skip
+                // re-appending the same src+kind when a buggy client re-sends a
+                // pending File that was already persisted in gallery_urls.
+                if (self::containsSrcKind($gallery, $url, $kind)) {
+                    continue;
+                }
+
                 $gallery[] = [
                     'src' => $url,
                     'label' => $label,
                     'kind' => $kind,
                 ];
             } else {
+                if (self::containsSrc($gallery, $url)) {
+                    continue;
+                }
+
                 $gallery[] = $url;
             }
         }
@@ -129,5 +140,48 @@ class ListingGallery
         }
 
         return null;
+    }
+
+    /**
+     * @param  list<string|array{src?: string, url?: string, kind?: string, label?: string}>  $gallery
+     */
+    public static function containsSrc(array $gallery, string $url): bool
+    {
+        foreach ($gallery as $entry) {
+            if (self::entryUrl($entry) === $url) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param  list<string|array{src?: string, url?: string, kind?: string, label?: string}>  $gallery
+     */
+    public static function containsSrcKind(array $gallery, string $url, string $kind): bool
+    {
+        foreach ($gallery as $entry) {
+            if (self::entryUrl($entry) !== $url) {
+                continue;
+            }
+
+            if (is_array($entry)) {
+                $entryKind = isset($entry['kind']) && is_string($entry['kind']) && trim($entry['kind']) !== ''
+                    ? trim($entry['kind'])
+                    : 'exterior';
+
+                if ($entryKind === $kind) {
+                    return true;
+                }
+
+                continue;
+            }
+
+            // Plain URL entries are treated as an untyped match for any kind.
+            return true;
+        }
+
+        return false;
     }
 }

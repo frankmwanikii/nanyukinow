@@ -599,6 +599,8 @@ export default function Form({
     const [galleryItems, setGalleryItems] = useState(() =>
         galleryFromListing(listing),
     );
+    const galleryItemsRef = useRef(galleryItems);
+    galleryItemsRef.current = galleryItems;
 
     const hasServerErrors = Boolean(
         pageErrors && Object.keys(pageErrors).length > 0,
@@ -684,7 +686,8 @@ export default function Form({
     } = tierState;
 
     const buildDraftBody = (data = formDataRef.current || form.data) => {
-        const galleryUrls = serializeGalleryItems(galleryItems, {
+        const currentGalleryItems = galleryItemsRef.current;
+        const galleryUrls = serializeGalleryItems(currentGalleryItems, {
             categorized: categorizedGallery,
         });
         const body = new FormData();
@@ -735,7 +738,7 @@ export default function Form({
         append('social_links', JSON.stringify(data.social_links || {}));
         append('gallery_urls', JSON.stringify(galleryUrls));
         if (isStay) {
-            const galleryFileMeta = galleryItems
+            const galleryFileMeta = currentGalleryItems
                 .filter((g) => g.file)
                 .map((g) => ({
                     kind: normalizeStayGalleryKind(g.kind),
@@ -765,7 +768,7 @@ export default function Form({
         }
         if (data.logo) append('logo', data.logo);
         if (data.event_poster) append('event_poster', data.event_poster);
-        galleryItems
+        currentGalleryItems
             .filter((g) => g.file)
             .forEach((g) => body.append('gallery_files[]', g.file));
 
@@ -779,11 +782,11 @@ export default function Form({
         if (data?.logo || data?.event_poster) {
             return true;
         }
-        return galleryItems.some((g) => g.file);
+        return galleryItemsRef.current.some((g) => g.file);
     };
 
     const draftFingerprint = (data = formDataRef.current || form.data) => {
-        const galleryUrls = serializeGalleryItems(galleryItems, {
+        const galleryUrls = serializeGalleryItems(galleryItemsRef.current, {
             categorized: categorizedGallery,
         });
         return JSON.stringify({
@@ -856,6 +859,14 @@ export default function Form({
         draftSaving.current = true;
         draftPending.current = false;
         const uploadingMedia = draftHasMediaUploads(latest);
+        // Snapshot pending gallery ids included in this request so a successful
+        // save can drop them. Keeping them caused autosave to re-upload the same
+        // File until the room hit its photo cap.
+        const uploadedGalleryIds = new Set(
+            galleryItemsRef.current
+                .filter((item) => item.file)
+                .map((item) => item.id),
+        );
         // Keep "Draft saved" stable during quiet field autosaves. Only show
         // progress for explicit saves or real media uploads.
         if (!silent) {
@@ -1043,11 +1054,18 @@ export default function Form({
                         })
                         .filter(Boolean);
 
-                    // Keep local unsaved files if the server returned nothing new yet.
-                    // Reuse the current array when URLs match so autosave does not loop.
+                    // Keep only files that were not part of this save (added while
+                    // the request was in flight). Cover/logo already clear their
+                    // pending File after save; gallery must do the same.
                     setGalleryItems((current) => {
-                        const pending = current.filter((g) => g.file);
-                        if (!savedGallery.length && pending.length) {
+                        const pending = current.filter(
+                            (item) =>
+                                item.file && !uploadedGalleryIds.has(item.id),
+                        );
+                        if (
+                            !savedGallery.length &&
+                            (pending.length || uploadedGalleryIds.size)
+                        ) {
                             return current;
                         }
                         if (!pending.length) {
