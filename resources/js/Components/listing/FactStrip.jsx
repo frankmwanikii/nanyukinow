@@ -93,6 +93,90 @@ function FactValueList({ values }) {
     );
 }
 
+function isWhatsAppHref(href) {
+    return /wa\.me\//i.test(String(href || ''));
+}
+
+function isBookingFact(fact) {
+    const label = String(fact?.label || '')
+        .trim()
+        .toLowerCase();
+    return (label === 'booking' || label === 'book') && Boolean(fact?.href);
+}
+
+function ChatMark({ className = 'h-4 w-4' }) {
+    return (
+        <svg
+            viewBox="0 0 24 24"
+            className={className}
+            aria-hidden="true"
+            fill="none"
+        >
+            <path
+                d="M5.5 6.75h13a1.75 1.75 0 0 1 1.75 1.75v6a1.75 1.75 0 0 1-1.75 1.75H11l-3.75 3v-3H5.5A1.75 1.75 0 0 1 3.75 14.5v-6A1.75 1.75 0 0 1 5.5 6.75Z"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+            />
+        </svg>
+    );
+}
+
+function ExternalMark({ className = 'h-4 w-4' }) {
+    return (
+        <svg
+            viewBox="0 0 24 24"
+            className={className}
+            aria-hidden="true"
+            fill="none"
+        >
+            <path
+                d="M7 17 17 7M9 7h8v8"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
+        </svg>
+    );
+}
+
+function bookingCtaLabel(fact) {
+    const whatsapp = isWhatsAppHref(fact.href);
+    const raw = String(displayValue(fact, false) || '').trim();
+    if (whatsapp) {
+        if (!raw || /^whatsapp$/i.test(raw) || /^book online$/i.test(raw)) {
+            return 'Book on WhatsApp';
+        }
+        return raw;
+    }
+    if (!raw || /^whatsapp$/i.test(raw)) {
+        return 'Book online';
+    }
+    return raw;
+}
+
+function BookingCta({ fact }) {
+    const whatsapp = isWhatsAppHref(fact.href);
+    const label = bookingCtaLabel(fact);
+
+    return (
+        <a
+            href={fact.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 w-full max-w-sm items-center justify-center gap-2 rounded-sm bg-mustard px-5 py-2.5 text-sm font-bold text-olive-950 shadow-soft transition hover:bg-olive-900 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-mustard focus-visible:ring-offset-2 sm:w-auto"
+        >
+            {whatsapp ? (
+                <ChatMark className="h-4 w-4 shrink-0" />
+            ) : (
+                <ExternalMark className="h-4 w-4 shrink-0" />
+            )}
+            <span>{label}</span>
+        </a>
+    );
+}
+
 function FactValue({ fact, lodging = false }) {
     const value = displayValue(fact, lodging);
     const values = factValues(value);
@@ -101,15 +185,25 @@ function FactValue({ fact, lodging = false }) {
         return <FactValueList values={values} />;
     }
 
+    if (isBookingFact(fact)) {
+        return <BookingCta fact={fact} />;
+    }
+
     if (fact.href) {
+        const whatsapp = isWhatsAppHref(fact.href);
         return (
             <a
                 href={fact.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline decoration-olive-300 underline-offset-4 transition hover:text-olive-700 hover:decoration-mustard"
+                className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-olive-900/20 bg-olive-50 px-3.5 py-2 text-sm font-semibold text-olive-900 transition hover:border-olive-900/40 hover:bg-olive-100 dark:border-olive-700 dark:bg-olive-950 dark:text-olive-50 dark:hover:bg-olive-900"
             >
-                {value}
+                {whatsapp ? (
+                    <ChatMark className="h-4 w-4 shrink-0" />
+                ) : (
+                    <ExternalMark className="h-4 w-4 shrink-0" />
+                )}
+                <span>{value}</span>
             </a>
         );
     }
@@ -155,6 +249,20 @@ function SnapshotStrip({ items, lodging }) {
 function FactTile({ fact, lodging = false }) {
     const label = displayLabel(fact.label, lodging);
     const isList = factValues(displayValue(fact, lodging)).length > 0;
+    const booking = isBookingFact(fact);
+
+    if (booking) {
+        return (
+            <div className="min-w-0 sm:col-span-2">
+                <dt className="text-sm text-olive-600 dark:text-olive-300">
+                    {label}
+                </dt>
+                <dd className="mt-2.5">
+                    <BookingCta fact={fact} />
+                </dd>
+            </div>
+        );
+    }
 
     return (
         <div

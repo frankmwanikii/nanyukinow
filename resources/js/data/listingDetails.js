@@ -2079,7 +2079,9 @@ function buildFactsFromDetails(listing) {
         if (stayBookingHref) {
             pairs.push({
                 label: 'Booking',
-                value: /wa\.me\//i.test(stayBookingHref) ? 'WhatsApp' : 'Book online',
+                value: /wa\.me\//i.test(stayBookingHref)
+                    ? 'Book on WhatsApp'
+                    : 'Book online',
                 href: stayBookingHref,
             });
         }
@@ -2109,7 +2111,9 @@ function buildFactsFromDetails(listing) {
         if (eatBookingHref) {
             pairs.push({
                 label: 'Booking',
-                value: /wa\.me\//i.test(eatBookingHref) ? 'WhatsApp' : 'Book online',
+                value: /wa\.me\//i.test(eatBookingHref)
+                    ? 'Book on WhatsApp'
+                    : 'Book online',
                 href: eatBookingHref,
             });
         }
@@ -2179,7 +2183,9 @@ function buildFactsFromDetails(listing) {
         if (thingsBookingHref) {
             pairs.push({
                 label: 'Booking',
-                value: /wa\.me\//i.test(thingsBookingHref) ? 'WhatsApp' : 'Book online',
+                value: /wa\.me\//i.test(thingsBookingHref)
+                    ? 'Book on WhatsApp'
+                    : 'Book online',
                 href: thingsBookingHref,
             });
         }
@@ -2191,7 +2197,9 @@ function buildFactsFromDetails(listing) {
         if (servicesBookingHref) {
             pairs.push({
                 label: 'Book',
-                value: /wa\.me\//i.test(servicesBookingHref) ? 'WhatsApp' : 'Book online',
+                value: /wa\.me\//i.test(servicesBookingHref)
+                    ? 'Book on WhatsApp'
+                    : 'Book online',
                 href: servicesBookingHref,
             });
         }
