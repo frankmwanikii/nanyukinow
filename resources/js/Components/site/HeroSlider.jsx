@@ -455,9 +455,9 @@ export default function HeroSlider({ photos = null }) {
                         </picture>
                     );
                 })}
-                <div className="absolute inset-0 bg-earth-dusk/30 lg:bg-earth-dusk/20" />
+                <div className="absolute inset-0 bg-earth-dusk/35 lg:bg-earth-dusk/20" />
                 <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-earth-dusk/55 to-transparent lg:h-40 lg:from-earth-dusk/70" />
-                <div className="absolute inset-x-0 bottom-0 h-[46%] bg-gradient-to-t from-earth-dusk/95 via-earth-dusk/55 to-transparent sm:h-[48%] sm:via-earth-dusk/50 lg:h-[55%] lg:from-earth-dusk lg:via-earth-dusk/55" />
+                <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-earth-dusk/95 via-earth-dusk/60 to-transparent sm:h-[52%] sm:via-earth-dusk/50 lg:h-[55%] lg:from-earth-dusk lg:via-earth-dusk/55" />
             </div>
 
             <span className="sr-only">{activePhoto.alt}</span>
@@ -543,16 +543,16 @@ export default function HeroSlider({ photos = null }) {
                     (activePhoto.title || activePhoto.credit) ? (
                         <div
                             key={activePhoto.id}
-                            className="mb-5 px-1 opacity-100"
+                            className="relative z-20 mb-5 px-1 opacity-100"
                         >
                             {activePhoto.title ? (
-                                <h1 className="text-balance font-display text-[1.65rem] font-semibold leading-tight tracking-tight text-white sm:text-[1.85rem]">
+                                <h1 className="text-balance font-display text-[1.65rem] font-semibold leading-tight tracking-tight text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.85),0_6px_24px_rgba(0,0,0,0.55)] sm:text-[1.85rem]">
                                     {activePhoto.title}
                                 </h1>
                             ) : null}
                             {activePhoto.credit ? (
                                 <p
-                                    className={`mx-auto max-w-sm text-[15px] leading-relaxed text-white/75 sm:text-base ${
+                                    className={`mx-auto max-w-sm text-[15px] leading-relaxed text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.8),0_4px_18px_rgba(0,0,0,0.5)] sm:text-base ${
                                         activePhoto.title ? 'mt-2' : ''
                                     }`}
                                 >
