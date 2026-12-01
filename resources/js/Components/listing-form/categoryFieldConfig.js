@@ -214,9 +214,8 @@ export const CATEGORY_DETAIL_FIELDS = {
         {
             key: 'booking_url',
             label: 'Reservation / booking link',
-            type: 'text',
-            placeholder: 'WhatsApp link or booking page URL',
-            help: 'Direct WhatsApp chat or booking widget for table requests.',
+            type: 'booking_link',
+            help: 'Shown as Book now. Use a https website or a Kenya WhatsApp number (2547…).',
             minTier: 'premium',
         },
         {
@@ -343,9 +342,8 @@ export const CATEGORY_DETAIL_FIELDS = {
         {
             key: 'booking_url',
             label: 'Direct booking link',
-            type: 'text',
-            placeholder: 'Airbnb, Booking.com, or your booking engine URL',
-            help: 'Shown as a book-now button on your listing.',
+            type: 'booking_link',
+            help: 'Shown as Book now. Use a https website or a Kenya WhatsApp number (2547…).',
             minTier: 'premium',
         },
         {
@@ -445,9 +443,8 @@ export const CATEGORY_DETAIL_FIELDS = {
         {
             key: 'booking_url',
             label: 'Booking / enquire link',
-            type: 'text',
-            placeholder: 'https://… or WhatsApp booking link',
-            help: 'Direct guests to book or enquire about this experience.',
+            type: 'booking_link',
+            help: 'Shown as Book now. Use a https website or a Kenya WhatsApp number (2547…).',
             minTier: 'premium',
         },
     ],
@@ -492,9 +489,8 @@ export const CATEGORY_DETAIL_FIELDS = {
         {
             key: 'booking_url',
             label: 'Booking / request link',
-            type: 'text',
-            placeholder: 'https://… or WhatsApp booking link',
-            help: 'Where clients can request your service.',
+            type: 'booking_link',
+            help: 'Shown as Book now. Use a https website or a Kenya WhatsApp number (2547…).',
             minTier: 'premium',
         },
     ],

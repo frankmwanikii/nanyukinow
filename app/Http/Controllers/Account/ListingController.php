@@ -12,6 +12,7 @@ use App\Models\Listing;
 use App\Models\ListingVerification;
 use App\Models\ProductCategory;
 use App\Models\StayGallerySpace;
+use App\Support\BookingLink;
 use App\Support\CategoryKey;
 use App\Support\CategoryTaxonomy;
 use App\Support\ClaimPlanGrace;
@@ -439,8 +440,9 @@ class ListingController extends Controller
         $payload = PropertiesTierFeatures::applyToPayload($payload, $tier, $categoryKey);
         $payload = ThingsToDoTierFeatures::applyToPayload($payload, $tier, $categoryKey);
         $payload = ServicesTierFeatures::applyToPayload($payload, $tier, $categoryKey);
+        $payload = EventsTierFeatures::applyToPayload($payload, $tier, $categoryKey);
 
-        return EventsTierFeatures::applyToPayload($payload, $tier, $categoryKey);
+        return BookingLink::normalizePayload($payload);
     }
 
     /**

@@ -13,6 +13,7 @@ import {
     formatCapacityLabel,
     formatGigWhenLabel,
 } from '@/utils/eatDrinkDetails';
+import { resolveBookingUrl } from '@/utils/bookingLink';
 import {
     listingSubcategories,
     subcategoryLabel,
@@ -2074,8 +2075,13 @@ function buildFactsFromDetails(listing) {
         if (d.cancellation_policy) {
             pairs.push({ label: 'Cancellation', value: String(d.cancellation_policy) });
         }
-        if (d.booking_url) {
-            pairs.push({ label: 'Booking', value: 'Book online', href: d.booking_url });
+        const stayBookingHref = resolveBookingUrl(d.booking_url);
+        if (stayBookingHref) {
+            pairs.push({
+                label: 'Booking',
+                value: /wa\.me\//i.test(stayBookingHref) ? 'WhatsApp' : 'Book online',
+                href: stayBookingHref,
+            });
         }
     } else if (key === 'eatDrink') {
         const cuisine = Array.isArray(d.cuisine)
@@ -2099,8 +2105,13 @@ function buildFactsFromDetails(listing) {
             ? d.dress_code.filter(Boolean).join(', ')
             : d.dress_code;
         if (dressCode) pairs.push({ label: 'Dress code', value: String(dressCode) });
-        if (d.booking_url) {
-            pairs.push({ label: 'Booking', value: 'Book online', href: d.booking_url });
+        const eatBookingHref = resolveBookingUrl(d.booking_url);
+        if (eatBookingHref) {
+            pairs.push({
+                label: 'Booking',
+                value: /wa\.me\//i.test(eatBookingHref) ? 'WhatsApp' : 'Book online',
+                href: eatBookingHref,
+            });
         }
     } else if (key === 'shopping') {
         if (d.specialty) pairs.push({ label: 'Specialty', value: String(d.specialty) });
@@ -2164,15 +2175,25 @@ function buildFactsFromDetails(listing) {
         }
         if (d.min_age) pairs.push({ label: 'Min age', value: String(d.min_age) });
         if (d.group_size) pairs.push({ label: 'Group size', value: String(d.group_size) });
-        if (d.booking_url) {
-            pairs.push({ label: 'Booking', value: 'Book online', href: d.booking_url });
+        const thingsBookingHref = resolveBookingUrl(d.booking_url);
+        if (thingsBookingHref) {
+            pairs.push({
+                label: 'Booking',
+                value: /wa\.me\//i.test(thingsBookingHref) ? 'WhatsApp' : 'Book online',
+                href: thingsBookingHref,
+            });
         }
     } else if (key === 'services') {
         if (d.service_area) pairs.push({ label: 'Service area', value: String(d.service_area) });
         if (d.pricing_from) pairs.push({ label: 'From', value: String(d.pricing_from) });
         if (d.response_time) pairs.push({ label: 'Response', value: String(d.response_time) });
-        if (d.booking_url) {
-            pairs.push({ label: 'Book', value: 'Book online', href: d.booking_url });
+        const servicesBookingHref = resolveBookingUrl(d.booking_url);
+        if (servicesBookingHref) {
+            pairs.push({
+                label: 'Book',
+                value: /wa\.me\//i.test(servicesBookingHref) ? 'WhatsApp' : 'Book online',
+                href: servicesBookingHref,
+            });
         }
     } else if (key === 'properties') {
         if (d.bedrooms) pairs.push({ label: 'Bedrooms', value: String(d.bedrooms) });
@@ -2536,7 +2557,7 @@ export function getListingDetail(listing) {
         earlyBirdPrice: listing.earlyBirdPrice || null,
         gatePrice: listing.gatePrice || null,
         ticketUrl: listing.ticketUrl || null,
-        bookingUrl: listing.details?.booking_url || null,
+        bookingUrl: resolveBookingUrl(listing.details?.booking_url) || null,
         enquiryUrl: listing.details?.enquiry_url || null,
         onlineStoreUrl: listing.details?.online_store_url || null,
         whatsappCatalogUrl: listing.details?.whatsapp_catalog_url || null,

@@ -14,6 +14,7 @@ use App\Models\StayGallerySpace;
 use App\Models\User;
 use App\Notifications\ListingChangesRequestedNotification;
 use App\Notifications\ListingReviewedNotification;
+use App\Support\BookingLink;
 use App\Support\CategoryKey;
 use App\Support\CategoryTaxonomy;
 use App\Support\EatDrinkTierFeatures;
@@ -707,7 +708,7 @@ class ListingController extends Controller
             $data['details'] = $details === [] ? null : $details;
         }
 
-        return $data;
+        return BookingLink::normalizePayload($data);
     }
 
     /**

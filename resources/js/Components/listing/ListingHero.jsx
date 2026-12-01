@@ -228,7 +228,11 @@ export default function ListingHero({
                                 rel="noopener noreferrer"
                                 className={`min-w-0 flex-1 sm:flex-none ${primaryBtn}`}
                             >
-                                <ExternalLink className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                                {/wa\.me\//i.test(String(bookUrl)) ? (
+                                    <MessageCircle className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                                ) : (
+                                    <ExternalLink className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                                )}
                                 <span className="truncate">
                                     {secondaryCta || 'Book now'}
                                 </span>

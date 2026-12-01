@@ -17,6 +17,7 @@ import CuisinePicker from './CuisinePicker';
 import PricingOptionsInput from './PricingOptionsInput';
 import TicketOptionsInput from './TicketOptionsInput';
 import SuggestTagsPicker from './SuggestTagsPicker';
+import BookingLinkField from './BookingLinkField';
 import FieldLabel from './FieldLabel';
 import FieldError from './FieldError';
 import { field, fieldClass, help, label } from './fieldStyles';
@@ -844,6 +845,15 @@ export default function CategoryFields({
                                     value={details[f.key]}
                                     onChange={(v) => setDetail(f.key, v)}
                                     fieldHelp={f.help}
+                                    required={f.required}
+                                />
+                            ) : f.type === 'booking_link' ? (
+                                <BookingLinkField
+                                    id={`detail_${f.key}`}
+                                    label={f.label}
+                                    value={details[f.key] || ''}
+                                    onChange={(v) => setDetail(f.key, v)}
+                                    help={f.help}
                                     required={f.required}
                                 />
                             ) : (
