@@ -119,7 +119,17 @@ export default function ListingShow({
         setTab(next);
         if (typeof window !== 'undefined') {
             window.history.replaceState(null, '', `#${next}`);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            // Land on the tab content, not the hero cover.
+            window.requestAnimationFrame(() => {
+                window.requestAnimationFrame(() => {
+                    document
+                        .getElementById('listing-tab-panel')
+                        ?.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start',
+                        });
+                });
+            });
         }
     };
 
@@ -184,7 +194,10 @@ export default function ListingShow({
                 listing={listing}
             />
 
-            <div className="bg-white pb-8 pt-4 sm:pt-6 lg:pb-14">
+            <div
+                id="listing-tab-panel"
+                className="scroll-mt-[7.25rem] bg-white pb-8 pt-4 sm:scroll-mt-[8rem] sm:pt-6 lg:pb-14"
+            >
                 {tab === 'overview' ? (
                     <ListingOverview listing={listing} layout={layout} />
                 ) : null}

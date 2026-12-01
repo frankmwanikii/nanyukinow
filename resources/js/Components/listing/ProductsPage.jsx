@@ -247,12 +247,23 @@ export default function ProductsPage({ listing }) {
         setLightbox(null);
     }, [filter, listing?.id]);
 
+    const scrollToProducts = () => {
+        window.requestAnimationFrame(() => {
+            document
+                .getElementById('products-list')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    };
+
+    const applyFilter = (cat) => {
+        setFilter(cat);
+        scrollToProducts();
+    };
+
     const goTo = (next) => {
         const clamped = Math.min(totalPages, Math.max(1, next));
         setPage(clamped);
-        document
-            .getElementById('products-list')
-            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        scrollToProducts();
     };
 
     const openLightbox = (product, imageIndex = 0) => {
@@ -282,7 +293,7 @@ export default function ProductsPage({ listing }) {
     );
 
     return (
-        <div className="mx-auto max-w-site px-4 sm:px-6">
+        <div className="mx-auto max-w-site px-4 pt-2 sm:px-6 sm:pt-3">
             <div className="mb-6 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                     <h2 className="font-display text-2xl font-semibold text-earth-dusk sm:text-3xl">
@@ -317,14 +328,14 @@ export default function ProductsPage({ listing }) {
             ) : (
                 <>
                     {categories.length > 2 ? (
-                        <div className="mb-5 flex gap-2 overflow-x-auto pb-1">
+                        <div className="mb-5 flex gap-2 overflow-x-auto pb-1 pt-3 sm:pt-4">
                             {categories.map((cat) => {
                                 const activeFilter = filter === cat;
                                 return (
                                     <button
                                         key={cat}
                                         type="button"
-                                        onClick={() => setFilter(cat)}
+                                        onClick={() => applyFilter(cat)}
                                         className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
                                             activeFilter
                                                 ? 'bg-olive-700 text-white'
@@ -340,7 +351,7 @@ export default function ProductsPage({ listing }) {
 
                     <ul
                         id="products-list"
-                        className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                        className="grid scroll-mt-[7.25rem] items-start gap-4 sm:grid-cols-2 sm:scroll-mt-[8rem] lg:grid-cols-3 xl:grid-cols-4"
                     >
                         {pageItems.map((product) => {
                             const priceLabel = formatProductPrice(
@@ -373,10 +384,19 @@ export default function ProductsPage({ listing }) {
                                             </div>
                                         )}
                                         {product.category ? (
-                                            <span className="pointer-events-none absolute left-3 top-3 z-[3] inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-olive-800 shadow-soft">
+                                            <button
+                                                type="button"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    applyFilter(
+                                                        product.category,
+                                                    );
+                                                }}
+                                                className="absolute left-3 top-3 z-[3] inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-olive-800 shadow-soft transition hover:bg-white"
+                                            >
                                                 <Tag className="h-3 w-3 text-mustard" />
                                                 {product.category}
-                                            </span>
+                                            </button>
                                         ) : null}
                                     </div>
                                     <div className="flex flex-1 flex-col gap-1.5 px-3.5 py-3.5">

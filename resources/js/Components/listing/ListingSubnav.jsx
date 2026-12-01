@@ -113,11 +113,14 @@ export default function ListingSubnav({
         const el = scrollerRef.current;
         if (!el) return;
         const activeTab = el.querySelector('[data-subnav-tab="active"]');
-        if (activeTab && typeof activeTab.scrollIntoView === 'function') {
-            activeTab.scrollIntoView({
+        if (activeTab) {
+            // Horizontal only. scrollIntoView can yank the page up to the cover.
+            const target =
+                activeTab.offsetLeft -
+                (el.clientWidth - activeTab.offsetWidth) / 2;
+            el.scrollTo({
+                left: Math.max(0, target),
                 behavior: 'smooth',
-                inline: 'nearest',
-                block: 'nearest',
             });
         }
         revealHints();
