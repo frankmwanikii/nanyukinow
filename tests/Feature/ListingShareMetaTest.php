@@ -47,6 +47,26 @@ class ListingShareMetaTest extends TestCase
             );
     }
 
+    public function test_listing_show_html_includes_absolute_cover_open_graph_tags(): void
+    {
+        config(['app.url' => 'https://nanyukinow.co.ke']);
+
+        $listing = $this->makeListing([
+            'slug' => 'share-cafe-og',
+        ]);
+
+        $image = 'https://nanyukinow.co.ke/storage/listings/covers/share-cafe.jpg';
+
+        $this->get(route('listings.show', $listing->slug))
+            ->assertOk()
+            ->assertSee('property="og:image"', false)
+            ->assertSee('content="'.$image.'"', false)
+            ->assertSee('property="og:site_name"', false)
+            ->assertSee('content="Nanyuki Now"', false)
+            ->assertSee('content="Share Cafe on Nanyuki Now"', false)
+            ->assertSee('content="Warm meals and mountain views in town."', false);
+    }
+
     public function test_listing_show_falls_back_to_event_poster_as_image(): void
     {
         $listing = $this->makeListing([

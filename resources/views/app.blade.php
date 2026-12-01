@@ -16,7 +16,22 @@
             })();
         </script>
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-        <meta name="description" content="Nanyuki Now: discover where to eat, stay, and explore in Nanyuki. Your city, right now.">
+        @isset($socialMeta)
+            <meta name="description" content="{{ $socialMeta['description'] }}">
+            <meta property="og:title" content="{{ $socialMeta['title'] }}">
+            <meta property="og:description" content="{{ $socialMeta['description'] }}">
+            <meta property="og:image" content="{{ $socialMeta['image'] }}">
+            <meta property="og:image:secure_url" content="{{ $socialMeta['image'] }}">
+            <meta property="og:url" content="{{ $socialMeta['url'] }}">
+            <meta property="og:type" content="website">
+            <meta property="og:site_name" content="{{ $socialMeta['site_name'] }}">
+            <meta name="twitter:card" content="summary_large_image">
+            <meta name="twitter:title" content="{{ $socialMeta['title'] }}">
+            <meta name="twitter:description" content="{{ $socialMeta['description'] }}">
+            <meta name="twitter:image" content="{{ $socialMeta['image'] }}">
+        @else
+            <meta name="description" content="Nanyuki Now: discover where to eat, stay, and explore in Nanyuki. Your city, right now.">
+        @endisset
 
         <title inertia>{{ config('app.name', 'Nanyuki Now') }}</title>
 

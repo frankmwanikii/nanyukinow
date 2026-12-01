@@ -14,6 +14,7 @@ use App\Support\ListingPayload;
 use App\Support\ListingSearch;
 use App\Support\ListingSubcategories;
 use App\Support\PublishedListingsCatalogue;
+use App\Support\SocialShareMeta;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -156,6 +157,9 @@ class ListingController extends Controller
                     ->where('user_id', $user->id)
                     ->exists()
                 : false,
+        ])->withViewData([
+            // WhatsApp / Facebook scrapers never run React Head tags.
+            'socialMeta' => SocialShareMeta::forListing($listing),
         ]);
     }
 
