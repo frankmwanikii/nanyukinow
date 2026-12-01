@@ -516,7 +516,11 @@ export default function ListingPreview({
                     {section === 'amenities' ? (
                         <dl>
                             <Row
-                                label="Amenities"
+                                label={
+                                    categoryKey === 'stay'
+                                        ? 'Property amenities'
+                                        : 'Amenities'
+                                }
                                 value={
                                     amenityNames.length ? (
                                         <div className="flex flex-wrap gap-1.5">

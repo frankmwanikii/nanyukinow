@@ -22,13 +22,29 @@ function AmenityIcon({ name, className = 'h-5 w-5' }) {
     );
 }
 
+export function amenitiesSectionTitle(categoryKey) {
+    if (categoryKey === 'thingsToDo') {
+        return 'Facilities and amenities';
+    }
+    if (categoryKey === 'properties') {
+        return 'Features';
+    }
+    if (categoryKey === 'stay') {
+        return 'Property amenities';
+    }
+    return 'Amenities';
+}
+
 export default function AmenitiesGrid({
     amenities = [],
     title = 'Amenities',
+    categoryKey = null,
 }) {
     const tone = useDetailSectionTone();
     const openSurface = tone === 'open';
     const [expanded, setExpanded] = useState(false);
+    const sectionTitle = title || amenitiesSectionTitle(categoryKey);
+    const isStay = categoryKey === 'stay' || sectionTitle === 'Property amenities';
 
     const items = (amenities || [])
         .map((entry) => resolveAmenityItem(entry))
@@ -38,7 +54,7 @@ export default function AmenitiesGrid({
 
     if (openSurface) {
         return (
-            <DetailSection title={title}>
+            <DetailSection title={sectionTitle}>
                 <MobileFadeExpand maxHeight={400}>
                     <ul className="grid grid-cols-1 gap-x-8 gap-y-3.5 sm:grid-cols-2">
                         {items.map((item) => (
@@ -65,7 +81,7 @@ export default function AmenitiesGrid({
     const hasMore = items.length > PREVIEW_COUNT;
 
     return (
-        <DetailSection title={title}>
+        <DetailSection title={sectionTitle}>
             <ul className="grid grid-cols-1 gap-x-8 gap-y-3.5 sm:grid-cols-2">
                 {visible.map((item) => (
                     <li
@@ -88,7 +104,9 @@ export default function AmenitiesGrid({
                 >
                     {expanded
                         ? 'Show fewer'
-                        : `Show all ${items.length} amenities`}
+                        : isStay
+                          ? `Show all ${items.length} property amenities`
+                          : `Show all ${items.length} amenities`}
                 </button>
             ) : null}
         </DetailSection>

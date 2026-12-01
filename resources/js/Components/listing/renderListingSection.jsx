@@ -1,6 +1,8 @@
 import AboutBlock from './AboutBlock';
 import AgentCard from './AgentCard';
-import AmenitiesGrid from './AmenitiesGrid';
+import AmenitiesGrid, {
+    amenitiesSectionTitle,
+} from './AmenitiesGrid';
 import BulletList from './BulletList';
 import ChipRow from './ChipRow';
 import DetailSection from './DetailSection';
@@ -68,15 +70,8 @@ export function renderListingSection(key, listing) {
                 <AmenitiesGrid
                     key={key}
                     amenities={listing.amenities}
-                    title={
-                        listing.categoryKey === 'thingsToDo'
-                            ? 'Facilities and amenities'
-                            : listing.categoryKey === 'properties'
-                              ? 'Features'
-                              : listing.categoryKey === 'stay'
-                                ? 'Property amenities'
-                                : 'Amenities'
-                    }
+                    categoryKey={listing.categoryKey}
+                    title={amenitiesSectionTitle(listing.categoryKey)}
                 />
             );
         case 'charges': {
