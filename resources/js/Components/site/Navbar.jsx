@@ -530,21 +530,19 @@ export default function Navbar({ compact = false, solid = false }) {
                     </div>
 
                     <div className="flex shrink-0 items-center gap-1.5">
-                        {merchCart ? (
+                        {merchCart?.count > 0 ? (
                             <button
                                 type="button"
                                 onClick={() => merchCart.setOpen(true)}
                                 className="relative inline-flex h-9 w-9 items-center justify-center text-white transition hover:text-mustard"
-                                aria-label={`Open cart${merchCart.count ? `, ${merchCart.count} items` : ''}`}
+                                aria-label={`Open cart, ${merchCart.count} items`}
                             >
                                 <BagMark className="h-8 w-8 translate-y-px" />
-                                {merchCart.count > 0 ? (
-                                    <span className="absolute right-0 top-0 flex h-4 min-w-4 translate-x-1/4 -translate-y-1/4 items-center justify-center rounded-full bg-mustard px-1 text-[10px] font-bold leading-none text-earth-dusk ring-2 ring-earth-dusk">
-                                        {merchCart.count > 9
-                                            ? '9+'
-                                            : merchCart.count}
-                                    </span>
-                                ) : null}
+                                <span className="absolute right-0 top-0 flex h-4 min-w-4 translate-x-1/4 -translate-y-1/4 items-center justify-center rounded-full bg-mustard px-1 text-[10px] font-bold leading-none text-earth-dusk ring-2 ring-earth-dusk">
+                                    {merchCart.count > 9
+                                        ? '9+'
+                                        : merchCart.count}
+                                </span>
                             </button>
                         ) : null}
                         {user ? (
@@ -783,21 +781,19 @@ export default function Navbar({ compact = false, solid = false }) {
                 </nav>
 
                 <div className="relative z-10 ml-auto hidden shrink-0 items-center gap-2 font-sans lg:flex">
-                    {merchCart ? (
+                    {merchCart?.count > 0 ? (
                         <button
                             type="button"
                             onClick={() => merchCart.setOpen(true)}
                             className="relative inline-flex h-9 w-9 items-center justify-center text-white transition hover:text-mustard"
-                            aria-label={`Open cart${merchCart.count ? `, ${merchCart.count} items` : ''}`}
+                            aria-label={`Open cart, ${merchCart.count} items`}
                         >
                             <BagMark className="h-8 w-8 translate-y-px" />
-                            {merchCart.count > 0 ? (
-                                <span className="absolute right-0 top-0 flex h-4 min-w-4 translate-x-1/4 -translate-y-1/4 items-center justify-center rounded-full bg-mustard px-1 text-[10px] font-bold leading-none text-earth-dusk ring-2 ring-earth-dusk">
-                                    {merchCart.count > 9
-                                        ? '9+'
-                                        : merchCart.count}
-                                </span>
-                            ) : null}
+                            <span className="absolute right-0 top-0 flex h-4 min-w-4 translate-x-1/4 -translate-y-1/4 items-center justify-center rounded-full bg-mustard px-1 text-[10px] font-bold leading-none text-earth-dusk ring-2 ring-earth-dusk">
+                                {merchCart.count > 9
+                                    ? '9+'
+                                    : merchCart.count}
+                            </span>
                         </button>
                     ) : null}
                     {user ? (
