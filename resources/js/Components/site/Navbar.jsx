@@ -566,7 +566,7 @@ export default function Navbar({ compact = false, solid = false }) {
 
                 <form
                     ref={searchRef}
-                    className="relative z-10 ml-6 hidden h-10 min-w-0 max-w-xs flex-1 items-center self-center lg:ml-10 lg:flex xl:ml-14 xl:max-w-sm"
+                    className="relative z-10 ml-6 hidden h-10 w-[13.5rem] shrink-0 items-center self-center lg:ml-8 lg:flex xl:ml-10 xl:w-[16rem]"
                     onSubmit={submitSearch}
                     role="search"
                 >
@@ -621,7 +621,7 @@ export default function Navbar({ compact = false, solid = false }) {
                     ) : null}
                 </form>
 
-                <nav className="absolute left-1/2 top-1/2 z-20 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-1 font-sans lg:ml-6 lg:flex xl:gap-2">
+                <nav className="relative z-20 ml-6 hidden min-w-0 items-center gap-1 font-sans lg:flex xl:ml-8 xl:gap-2">
                     {navLinks.map((link) => {
                         const isMore = link.menu === 'more';
                         const items = link.menu

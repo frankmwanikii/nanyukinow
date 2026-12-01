@@ -143,7 +143,7 @@ export default function SearchSuggestions({
                 top: headerBottom,
                 left: searchRect.left,
                 width,
-                maxHeight: null,
+                maxHeight: Math.max(180, window.innerHeight - headerBottom - 16),
             });
         };
         update();
@@ -217,6 +217,9 @@ export default function SearchSuggestions({
 
     if (!coords || typeof document === 'undefined') return null;
 
+    const searching = Boolean(rawQ);
+    const showSeeAll = searching && (hasFeatured || hasListings);
+
     return createPortal(
         <div
             ref={panelRef}
@@ -228,10 +231,9 @@ export default function SearchSuggestions({
                 left: coords.left,
                 width: Math.min(coords.width, window.innerWidth - 24),
                 maxWidth: '28rem',
-                maxHeight: coords.maxHeight ?? undefined,
-                overflowY: coords.maxHeight ? 'auto' : undefined,
+                maxHeight: searching ? coords.maxHeight : undefined,
             }}
-            className={`z-[1200] bg-white font-sans shadow-lift ${
+            className={`z-[1200] flex flex-col bg-white font-sans shadow-lift ${
                 placement === 'above'
                     ? 'border-b-[3px] border-mustard'
                     : 'border-t-[3px] border-mustard'
@@ -239,81 +241,89 @@ export default function SearchSuggestions({
             role="listbox"
             aria-label="Search suggestions"
         >
-            {hasFeatured ? (
-                <div>
-                    <p className="px-4 pb-1.5 pt-3 text-xs font-semibold text-olive-500">
-                        Featured
-                    </p>
-                    <ul className="pb-1.5">
-                        {featured.map((item) => (
-                            <li key={item.id}>
-                                <SuggestionRow
-                                    href={item.href}
-                                    Icon={item.Icon}
-                                    label={item.label}
-                                    onSelect={onSelect}
-                                />
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            ) : null}
-
-            {rawQ ? (
-                <div className={hasFeatured ? 'border-t border-olive-100' : ''}>
-                    <p className="flex items-center gap-2 px-4 pb-1.5 pt-3 text-xs font-semibold text-olive-500">
-                        Listings
-                        {loading ? (
-                            <Loader2 className="h-3.5 w-3.5 animate-spin text-olive-400" />
-                        ) : null}
-                    </p>
-                    {hasListings ? (
+            <div
+                className={
+                    searching ? 'min-h-0 flex-1 overflow-y-auto overscroll-contain' : ''
+                }
+            >
+                {hasFeatured ? (
+                    <div>
+                        <p className="px-4 pb-1.5 pt-3 text-xs font-semibold text-olive-500">
+                            Featured
+                        </p>
                         <ul className="pb-1.5">
-                            {listings.map((listing) => (
-                                <li key={listing.id}>
+                            {featured.map((item) => (
+                                <li key={item.id}>
                                     <SuggestionRow
-                                        href={
-                                            listing.href ||
-                                            `/listings/${encodeURIComponent(listing.slug)}`
-                                        }
-                                        Icon={Search}
-                                        image={listing.image}
-                                        label={listing.title}
-                                        meta={listing.location || null}
+                                        href={item.href}
+                                        Icon={item.Icon}
+                                        label={item.label}
                                         onSelect={onSelect}
                                     />
                                 </li>
                             ))}
                         </ul>
-                    ) : null}
-                    {loading && !hasListings ? (
-                        <p className="px-4 py-4 text-sm text-olive-500">
-                            Searching listings…
+                    </div>
+                ) : null}
+
+                {searching ? (
+                    <div className={hasFeatured ? 'border-t border-olive-100' : ''}>
+                        <p className="flex items-center gap-2 px-4 pb-1.5 pt-3 text-xs font-semibold text-olive-500">
+                            Listings
+                            {loading ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin text-olive-400" />
+                            ) : null}
                         </p>
-                    ) : null}
-                    {error ? (
-                        <p className="px-4 py-4 text-sm text-rose-600">{error}</p>
-                    ) : null}
-                </div>
-            ) : null}
+                        {hasListings ? (
+                            <ul className="pb-1.5">
+                                {listings.map((listing) => (
+                                    <li key={listing.id}>
+                                        <SuggestionRow
+                                            href={
+                                                listing.href ||
+                                                `/listings/${encodeURIComponent(listing.slug)}`
+                                            }
+                                            Icon={Search}
+                                            image={listing.image}
+                                            label={listing.title}
+                                            meta={listing.location || null}
+                                            onSelect={onSelect}
+                                        />
+                                    </li>
+                                ))}
+                            </ul>
+                        ) : null}
+                        {loading && !hasListings ? (
+                            <p className="px-4 py-4 text-sm text-olive-500">
+                                Searching listings…
+                            </p>
+                        ) : null}
+                        {error ? (
+                            <p className="px-4 py-4 text-sm text-rose-600">
+                                {error}
+                            </p>
+                        ) : null}
+                    </div>
+                ) : null}
 
-            {empty ? (
-                <div className="px-4 py-6 text-center">
-                    <p className="text-sm text-olive-600">
-                        No matches for “{rawQ}”
-                    </p>
-                    <Link
-                        href={explorePath({ q: rawQ })}
-                        onClick={onSelect}
-                        className="mt-3 inline-flex text-sm font-semibold text-olive-800 underline-offset-2 hover:text-mustard hover:underline"
-                    >
-                        Search all listings
-                    </Link>
-                </div>
-            ) : null}
+                {empty ? (
+                    <div className="px-4 py-6 text-center">
+                        <p className="text-sm text-olive-600">
+                            No matches for “{rawQ}”
+                        </p>
+                        <Link
+                            href={explorePath({ q: rawQ })}
+                            onClick={onSelect}
+                            className="mt-3 inline-flex text-sm font-semibold text-olive-800 underline-offset-2 hover:text-mustard hover:underline"
+                        >
+                            Search all listings
+                        </Link>
+                    </div>
+                ) : null}
+            </div>
 
-            {rawQ && (hasFeatured || hasListings) ? (
-                <div className="border-t border-olive-100 px-4 py-2.5">
+            {showSeeAll ? (
+                <div className="shrink-0 border-t border-olive-100 bg-white px-4 py-2.5">
                     <Link
                         href={explorePath({ q: rawQ })}
                         onClick={onSelect}
