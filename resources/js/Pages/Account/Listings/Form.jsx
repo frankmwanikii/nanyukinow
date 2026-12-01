@@ -1617,6 +1617,12 @@ export default function Form({
                                     form.setData('slug', value);
                                 }}
                             />
+                            {listing?.id ? (
+                                <RequestChangesPanel
+                                    listing={listing}
+                                    disabled={editLockedByOther}
+                                />
+                            ) : null}
                             <div className="flex flex-wrap items-center justify-end gap-2">
                                 <Link
                                     href={route('admin.listings.index')}
@@ -1653,6 +1659,18 @@ export default function Form({
                         </div>
                     ) : (
                         <>
+                    {!isAdmin && listing?.review_notes ? (
+                        <div className="rounded-sm border border-mustard/40 bg-mustard/10 px-4 py-3 text-sm text-earth-dusk dark:border-mustard/30 dark:bg-mustard/10 dark:text-olive-50">
+                            <p className="font-semibold">Changes requested</p>
+                            <p className="mt-1 whitespace-pre-wrap text-olive-800 dark:text-olive-100">
+                                {listing.review_notes}
+                            </p>
+                            <p className="mt-2 text-xs text-olive-700 dark:text-olive-300">
+                                Update the listing, then submit it again for review.
+                            </p>
+                        </div>
+                    ) : null}
+
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <p className="text-sm text-olive-600 dark:text-olive-400">
@@ -2494,6 +2512,137 @@ function AdminSectionTabs({ active, onChange }) {
                 })}
             </div>
         </nav>
+    );
+}
+
+const REQUEST_CHANGE_CHIPS = [
+    'Add clearer photos',
+    'Fix phone or WhatsApp',
+    'Complete the description',
+    'Fix location or map pin',
+    'Add opening hours',
+    'Correct pricing',
+];
+
+function RequestChangesPanel({ listing, disabled = false }) {
+    const changesForm = useForm({
+        review_notes: listing?.review_notes || '',
+        notify_owner: true,
+    });
+
+    const appendChip = (chip) => {
+        const current = (changesForm.data.review_notes || '').trim();
+        if (current.includes(chip)) {
+            return;
+        }
+        changesForm.setData(
+            'review_notes',
+            current ? `${current}\n${chip}` : chip,
+        );
+    };
+
+    const submitChanges = (event) => {
+        event.preventDefault();
+        if (!listing?.slug || disabled) {
+            return;
+        }
+        changesForm.post(route('admin.listings.request-changes', listing.slug), {
+            preserveScroll: true,
+        });
+    };
+
+    return (
+        <form
+            onSubmit={submitChanges}
+            className={`${sectionCard} space-y-4 border-mustard/30 bg-mustard/5 dark:border-mustard/20 dark:bg-mustard/5`}
+        >
+            <div>
+                <p className={label}>Request changes</p>
+                <p className="mt-1 text-xs text-olive-600 dark:text-olive-400">
+                    Send the listing back to draft with a note. The owner can edit and
+                    resubmit.
+                </p>
+            </div>
+
+            {listing?.review_notes ? (
+                <p className="rounded-sm border border-olive-200 bg-white px-3 py-2 text-xs text-olive-700 dark:border-olive-700 dark:bg-olive-950 dark:text-olive-200">
+                    Last note is still on this listing until the owner resubmits or you
+                    publish it.
+                </p>
+            ) : null}
+
+            <div className="flex flex-wrap gap-2">
+                {REQUEST_CHANGE_CHIPS.map((chip) => (
+                    <button
+                        key={chip}
+                        type="button"
+                        disabled={disabled || changesForm.processing}
+                        onClick={() => appendChip(chip)}
+                        className="rounded-full border border-olive-200 bg-white px-3 py-1.5 text-xs font-semibold text-olive-800 transition hover:border-olive-300 hover:bg-olive-50 disabled:opacity-50 dark:border-olive-700 dark:bg-olive-950 dark:text-olive-100 dark:hover:bg-olive-900"
+                    >
+                        {chip}
+                    </button>
+                ))}
+            </div>
+
+            <div>
+                <label className={label} htmlFor="review_notes">
+                    What should they change?
+                </label>
+                <textarea
+                    id="review_notes"
+                    rows={4}
+                    className={field}
+                    value={changesForm.data.review_notes}
+                    disabled={disabled || changesForm.processing}
+                    onChange={(e) =>
+                        changesForm.setData('review_notes', e.target.value)
+                    }
+                    placeholder="Be specific so the owner knows what to fix."
+                    required
+                />
+                {changesForm.errors.review_notes ? (
+                    <p className="mt-1.5 text-sm text-rose-600">
+                        {changesForm.errors.review_notes}
+                    </p>
+                ) : null}
+            </div>
+
+            <label className="flex items-center gap-2 text-sm text-olive-800 dark:text-olive-200">
+                <input
+                    type="checkbox"
+                    className="rounded border-olive-300 text-olive-900 focus:ring-mustard"
+                    checked={Boolean(changesForm.data.notify_owner)}
+                    disabled={disabled || changesForm.processing}
+                    onChange={(e) =>
+                        changesForm.setData('notify_owner', e.target.checked)
+                    }
+                />
+                Email and notify the owner
+            </label>
+
+            <div className="flex justify-end">
+                <button
+                    type="submit"
+                    disabled={
+                        disabled ||
+                        changesForm.processing ||
+                        !listing?.user_id ||
+                        !(changesForm.data.review_notes || '').trim()
+                    }
+                    className="inline-flex items-center gap-2 rounded-sm bg-olive-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-olive-800 disabled:opacity-50 dark:bg-mustard dark:text-earth-dusk dark:hover:bg-mustard/90"
+                >
+                    {changesForm.processing
+                        ? 'Sending…'
+                        : 'Request changes'}
+                </button>
+            </div>
+            {!listing?.user_id ? (
+                <p className="text-sm text-rose-600">
+                    Assign an owner first.
+                </p>
+            ) : null}
+        </form>
     );
 }
 

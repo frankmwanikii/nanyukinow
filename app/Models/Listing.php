@@ -42,6 +42,9 @@ class Listing extends Model
         'event_poster_url',
         'rating',
         'status',
+        'review_notes',
+        'review_notes_at',
+        'review_notes_by',
         'tier',
         'priority',
         'views_count',
@@ -83,6 +86,7 @@ class Listing extends Model
             'end_at' => 'datetime',
             'expires_at' => 'datetime',
             'published_at' => 'datetime',
+            'review_notes_at' => 'datetime',
             'is_verified' => 'boolean',
             'claim_grace_ends_at' => 'datetime',
             'is_featured' => 'boolean',
@@ -90,6 +94,11 @@ class Listing extends Model
             'is_published' => 'boolean',
             'suppressed_by_plan_expiry' => 'boolean',
         ];
+    }
+
+    public function reviewNotesAuthor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'review_notes_by');
     }
 
     public function category(): BelongsTo

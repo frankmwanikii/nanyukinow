@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ListingRequest;
+use App\Http\Requests\Admin\RequestListingChangesRequest;
 use App\Http\Requests\Admin\SaveListingDraftRequest;
 use App\Models\Amenity;
 use App\Models\Category;
@@ -11,6 +12,7 @@ use App\Models\Listing;
 use App\Models\ProductCategory;
 use App\Models\StayGallerySpace;
 use App\Models\User;
+use App\Notifications\ListingChangesRequestedNotification;
 use App\Notifications\ListingReviewedNotification;
 use App\Support\CategoryKey;
 use App\Support\CategoryTaxonomy;
@@ -325,6 +327,8 @@ class ListingController extends Controller
                 'is_verified' => $listing->is_verified,
                 'is_featured' => $listing->is_featured,
                 'is_trending' => $listing->is_trending,
+                'review_notes' => $listing->review_notes,
+                'review_notes_at' => $listing->review_notes_at?->toIso8601String(),
             ],
             'categories' => $this->categories(),
             'amenities' => $this->amenitiesPayload(),
@@ -391,6 +395,43 @@ class ListingController extends Controller
         return redirect()
             ->route('admin.listings.index')
             ->with('success', 'Listing deleted.');
+    }
+
+    public function requestChanges(
+        RequestListingChangesRequest $request,
+        Listing $listing,
+    ): RedirectResponse {
+        if ($conflict = ListingEditLock::conflictMessage($listing, $request->user())) {
+            return redirect()
+                ->route('admin.listings.edit', $listing->slug)
+                ->with('error', $conflict);
+        }
+
+        if (! $listing->user_id) {
+            return redirect()
+                ->route('admin.listings.edit', $listing->slug)
+                ->with('error', 'Assign an owner before requesting changes.');
+        }
+
+        $notes = trim((string) $request->validated('review_notes'));
+
+        $listing->update([
+            'status' => 'draft',
+            'is_published' => false,
+            'review_notes' => $notes,
+            'review_notes_at' => now(),
+            'review_notes_by' => $request->user()->id,
+        ]);
+
+        $listing = $listing->fresh(['user']);
+
+        if ($request->boolean('notify_owner', true) && $listing->user) {
+            $listing->user->notify(new ListingChangesRequestedNotification($listing));
+        }
+
+        return redirect()
+            ->route('admin.listings.edit', $listing->slug)
+            ->with('success', 'Changes requested. The listing is back in draft for the owner.');
     }
 
     public function bulk(Request $request): RedirectResponse
@@ -796,6 +837,13 @@ class ListingController extends Controller
         $becameArchived = $listing->status === 'archived' && $previousStatus !== 'archived';
 
         if ($becamePublished) {
+            if ($listing->review_notes || $listing->review_notes_at || $listing->review_notes_by) {
+                $listing->forceFill([
+                    'review_notes' => null,
+                    'review_notes_at' => null,
+                    'review_notes_by' => null,
+                ])->save();
+            }
             $listing->user->notify(new ListingReviewedNotification($listing, 'published'));
         } elseif ($becameArchived) {
             $listing->user->notify(new ListingReviewedNotification($listing, 'archived'));
@@ -869,6 +917,8 @@ class ListingController extends Controller
             'is_verified' => $listing->is_verified,
             'is_featured' => $listing->is_featured,
             'is_trending' => $listing->is_trending,
+            'review_notes' => $listing->review_notes,
+            'review_notes_at' => $listing->review_notes_at?->toIso8601String(),
         ];
     }
 }

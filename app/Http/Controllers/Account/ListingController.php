@@ -239,6 +239,15 @@ class ListingController extends Controller
             'priority' => Membership::isPromotedPriority($listing->priority)
                 ? (int) $listing->priority
                 : Membership::listingPriority($tier),
+            ...(
+                $wasDraft
+                    ? [
+                        'review_notes' => null,
+                        'review_notes_at' => null,
+                        'review_notes_by' => null,
+                    ]
+                    : []
+            ),
         ]);
 
         $this->bumpAmenityUsage($payload['amenities'] ?? []);
@@ -526,6 +535,8 @@ class ListingController extends Controller
             'tier' => $listing->tier,
             'status' => $listing->status,
             'is_published' => $listing->is_published,
+            'review_notes' => $listing->review_notes,
+            'review_notes_at' => $listing->review_notes_at?->toIso8601String(),
         ];
     }
 
