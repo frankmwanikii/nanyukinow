@@ -76,6 +76,75 @@ function placeToCoords(place) {
     };
 }
 
+/** Rough Mt Kenya / Nanyuki highland box used to prefer nearby hits. */
+function isNearNanyuki(lat, lng) {
+    const nLat = Number(lat);
+    const nLng = Number(lng);
+    if (!Number.isFinite(nLat) || !Number.isFinite(nLng)) return false;
+    return nLat > -1.2 && nLat < 1.0 && nLng > 35.8 && nLng < 38.5;
+}
+
+function localizePlaceQuery(q) {
+    const trimmed = q.trim();
+    if (
+        /\b(nanyuki|timau|naromoru|laikipia|kenya|naro\s*moru|meru)\b/i.test(
+            trimmed,
+        )
+    ) {
+        return trimmed;
+    }
+    return `${trimmed} Nanyuki`;
+}
+
+function predictionLabel(prediction) {
+    return (
+        prediction?.structured_formatting?.main_text ||
+        prediction?.description ||
+        ''
+    )
+        .toLowerCase()
+        .trim();
+}
+
+function mergePlacePredictions(serverHits, googleHits, limit = 10) {
+    const seenIds = new Set();
+    const seenLabels = new Set();
+    const list = [];
+
+    for (const item of [...serverHits, ...googleHits]) {
+        if (!item) continue;
+        const id = item.place_id ? String(item.place_id) : '';
+        const label = predictionLabel(item);
+        if (id && seenIds.has(id)) continue;
+        if (label && seenLabels.has(label)) continue;
+        if (id) seenIds.add(id);
+        if (label) seenLabels.add(label);
+        list.push(item);
+        if (list.length >= limit) break;
+    }
+
+    return list;
+}
+
+function hasUsableCoords(prediction) {
+    return (
+        prediction?.latitude != null &&
+        prediction?.longitude != null &&
+        Number.isFinite(Number(prediction.latitude)) &&
+        Number.isFinite(Number(prediction.longitude))
+    );
+}
+
+function isServerPlaceId(placeId) {
+    const id = String(placeId || '');
+    return (
+        id.startsWith('local-') ||
+        id.startsWith('photon-') ||
+        id.startsWith('osm-') ||
+        id.startsWith('fsq-')
+    );
+}
+
 /**
  * Location picker — Google Maps + Places, or OpenStreetMap (Leaflet) + Foursquare/Photon/Nominatim.
  */
@@ -106,6 +175,7 @@ export default function PlacesLocationInput({
     const onChangeRef = useRef(onChange);
     const locationRef = useRef(location);
     const addressRef = useRef(address);
+    const applyPlaceRef = useRef(null);
 
     useEffect(() => {
         onChangeRef.current = onChange;
@@ -345,8 +415,13 @@ export default function PlacesLocationInput({
     const applyPlace = useCallback(
         (place) => {
             const coords = placeToCoords(place);
+            if (coords.latitude == null || coords.longitude == null) return;
             suppressSearchRef.current = true;
-            setQuery(place.formatted_address || place.name || '');
+            setQuery(
+                place.name
+                    ? `${place.name}${place.formatted_address ? `, ${place.formatted_address}` : ''}`
+                    : place.formatted_address || '',
+            );
             setPredictions([]);
             setOpen(false);
             setActiveIndex(-1);
@@ -361,14 +436,13 @@ export default function PlacesLocationInput({
         [applyCoords, moveMap],
     );
 
+    useEffect(() => {
+        applyPlaceRef.current = applyPlace;
+    }, [applyPlace]);
+
     const selectPrediction = useCallback(
         (prediction) => {
-            if (
-                prediction?.latitude != null &&
-                prediction?.longitude != null &&
-                Number.isFinite(Number(prediction.latitude)) &&
-                Number.isFinite(Number(prediction.longitude))
-            ) {
+            if (hasUsableCoords(prediction)) {
                 const address =
                     prediction.address || prediction.description || '';
                 suppressSearchRef.current = true;
@@ -390,9 +464,7 @@ export default function PlacesLocationInput({
 
             const service = placesServiceRef.current;
             if (!service || !prediction?.place_id) return;
-            if (String(prediction.place_id).startsWith('local-')) return;
-            if (String(prediction.place_id).startsWith('photon-')) return;
-            if (String(prediction.place_id).startsWith('osm-')) return;
+            if (isServerPlaceId(prediction.place_id)) return;
 
             service.getDetails(
                 {
@@ -476,19 +548,19 @@ export default function PlacesLocationInput({
             }
 
             setSearching(true);
-            const localHits = (await searchPlacesApi(q)).filter(
-                (r) => r.source === 'local',
-            );
+            // Keep Photon / Nominatim / Foursquare hits. Google-only used to drop
+            // highland places like Kongoni Camp when Google ranked a distant match first.
+            const serverHits = await searchPlacesApi(q);
 
             const request = {
-                input: q,
+                input: localizePlaceQuery(q),
                 componentRestrictions: { country: 'ke' },
                 sessionToken: sessionTokenRef.current || undefined,
-                radius: 50000,
+                // Always bias to Nanyuki. Using the live map center trapped pins
+                // in the wrong city once a bad preview had moved the camera.
+                radius: 80000,
             };
-            if (mapRef.current?.getCenter) {
-                request.location = mapRef.current.getCenter();
-            } else if (mapsRef.current) {
+            if (mapsRef.current) {
                 request.location = new mapsRef.current.LatLng(
                     NANYUKI.lat,
                     NANYUKI.lng,
@@ -502,25 +574,43 @@ export default function PlacesLocationInput({
                         ? results.map((r) => ({ ...r, provider: 'google' }))
                         : [];
 
-                if (!googleHits.length) {
+                if (!googleHits.length && !serverHits.length) {
                     searchOsm(q);
                     return;
                 }
 
-                const list = [...localHits, ...googleHits].slice(0, 10);
+                const list = mergePlacePredictions(serverHits, googleHits);
                 setPredictions(list);
                 setOpen(true);
                 setActiveIndex(list.length ? 0 : -1);
 
-                const first = googleHits[0];
+                const serverPreview = list.find(
+                    (r) =>
+                        hasUsableCoords(r) &&
+                        isNearNanyuki(r.latitude, r.longitude),
+                );
                 if (
-                    first?.place_id &&
-                    placesServiceRef.current &&
-                    first.place_id !== lastPreviewIdRef.current
+                    serverPreview &&
+                    serverPreview.place_id !== lastPreviewIdRef.current
                 ) {
-                    lastPreviewIdRef.current = first.place_id;
+                    lastPreviewIdRef.current = serverPreview.place_id;
+                    moveMap(
+                        Number(serverPreview.latitude),
+                        Number(serverPreview.longitude),
+                        { zoom: 14 },
+                    );
+                    return;
+                }
+
+                const firstGoogle = googleHits[0];
+                if (
+                    firstGoogle?.place_id &&
+                    placesServiceRef.current &&
+                    firstGoogle.place_id !== lastPreviewIdRef.current
+                ) {
+                    lastPreviewIdRef.current = firstGoogle.place_id;
                     placesServiceRef.current.getDetails(
-                        { placeId: first.place_id, fields: ['geometry'] },
+                        { placeId: firstGoogle.place_id, fields: ['geometry'] },
                         (place, detailStatus) => {
                             if (
                                 detailStatus !== 'OK' ||
@@ -528,11 +618,12 @@ export default function PlacesLocationInput({
                             ) {
                                 return;
                             }
-                            moveMap(
-                                place.geometry.location.lat(),
-                                place.geometry.location.lng(),
-                                { zoom: 13 },
-                            );
+                            const pLat = place.geometry.location.lat();
+                            const pLng = place.geometry.location.lng();
+                            if (!isNearNanyuki(pLat, pLng)) {
+                                return;
+                            }
+                            moveMap(pLat, pLng, { zoom: 13 });
                         },
                     );
                 }
@@ -664,6 +755,29 @@ export default function PlacesLocationInput({
 
                 map.addListener('click', (e) => {
                     if (!e.latLng) return;
+
+                    // Tap a Google POI (e.g. Kongoni Camp) to select that place,
+                    // not only the raw click coordinates under the icon.
+                    if (e.placeId && placesServiceRef.current) {
+                        e.stop?.();
+                        placesServiceRef.current.getDetails(
+                            {
+                                placeId: e.placeId,
+                                fields: [
+                                    'formatted_address',
+                                    'geometry',
+                                    'name',
+                                    'address_components',
+                                ],
+                            },
+                            (place, detailStatus) => {
+                                if (detailStatus !== 'OK' || !place) return;
+                                applyPlaceRef.current?.(place);
+                            },
+                        );
+                        return;
+                    }
+
                     const cLat = Number(e.latLng.lat().toFixed(7));
                     const cLng = Number(e.latLng.lng().toFixed(7));
                     moveMapGoogle(cLat, cLng);
@@ -972,12 +1086,12 @@ export default function PlacesLocationInput({
             <div className="relative z-0 overflow-hidden border border-olive-900/20 bg-olive-100 dark:border-olive-800 dark:bg-olive-900">
                 <div
                     ref={mapElRef}
-                    className="h-56 w-full sm:h-72"
+                    className="h-72 w-full sm:h-96"
                     role="img"
                     aria-label="Location map"
                 />
                 {status === 'degraded' ? (
-                    <div className="pointer-events-none absolute inset-x-0 top-0 flex h-56 items-center justify-center px-4 text-center text-sm text-olive-600 sm:h-72 dark:text-olive-300">
+                    <div className="pointer-events-none absolute inset-x-0 top-0 flex h-72 items-center justify-center px-4 text-center text-sm text-olive-600 sm:h-96 dark:text-olive-300">
                         Map preview unavailable. Search above still sets the
                         location.
                     </div>

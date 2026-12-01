@@ -124,4 +124,48 @@ class PlaceSearchFoursquareTest extends TestCase
             return str_contains($request->url(), 'foursquare.com');
         });
     }
+
+    public function test_place_search_returns_kongoni_camp_near_nanyuki_from_photon(): void
+    {
+        $user = User::factory()->create();
+
+        SiteSetting::query()->where('key', 'foursquare_api_key')->delete();
+        SiteSetting::forgetCache();
+
+        Http::preventStrayRequests();
+        Http::fake([
+            'photon.komoot.io/*' => Http::response([
+                'features' => [
+                    [
+                        'type' => 'Feature',
+                        'properties' => [
+                            'osm_type' => 'N',
+                            'osm_id' => 4142337789,
+                            'name' => 'Kongoni Camp',
+                            'street' => 'A2',
+                            'city' => 'Nanyuki',
+                            'county' => 'Buuri',
+                            'state' => 'Meru County',
+                            'country' => 'Kenya',
+                            'countrycode' => 'KE',
+                        ],
+                        'geometry' => [
+                            'type' => 'Point',
+                            'coordinates' => [37.0906373, 0.0214866],
+                        ],
+                    ],
+                ],
+            ], 200),
+            'nominatim.openstreetmap.org/*' => Http::response([], 200),
+        ]);
+
+        $response = $this->actingAs($user)
+            ->getJson(route('account.places.search', ['q' => 'Kongoni Camp']));
+
+        $response->assertOk()
+            ->assertJsonPath('results.0.structured_formatting.main_text', 'Kongoni Camp')
+            ->assertJsonPath('results.0.source', 'photon')
+            ->assertJsonPath('results.0.latitude', 0.0214866)
+            ->assertJsonPath('results.0.longitude', 37.0906373);
+    }
 }
