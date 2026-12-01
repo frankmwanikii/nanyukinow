@@ -37,6 +37,9 @@ class ListingSearch
     {
         return Listing::query()
             ->with(['category:id,name,slug'])
+            ->withCount([
+                'reviews' => fn (Builder $query) => $query->published(),
+            ])
             ->published();
     }
 

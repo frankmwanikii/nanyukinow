@@ -37,6 +37,7 @@ class ListingPayload
                 $listing->event_poster_url ?: $listing->image_url,
             ),
             'rating' => $listing->rating !== null ? (float) $listing->rating : 0,
+            'reviewsCount' => self::publishedReviewsCount($listing),
             'likesCount' => (int) ($listing->likes_count ?? 0),
             'category' => $category?->name,
             'categoryKey' => $categoryKey,
@@ -130,11 +131,27 @@ class ListingPayload
                 ])->values()->all()
                 : [],
             'reviewSummary' => [
-                'count' => $listing->relationLoaded('reviews')
-                    ? $listing->reviews->count()
-                    : (int) $listing->reviews()->published()->count(),
+                'count' => self::publishedReviewsCount($listing),
             ],
         ];
+    }
+
+    /**
+     * Prefer eager-loaded review relations or withCount, avoid per-card queries.
+     */
+    private static function publishedReviewsCount(Listing $listing): int
+    {
+        if ($listing->relationLoaded('reviews')) {
+            return $listing->reviews
+                ->filter(fn ($review) => (bool) ($review->is_published ?? true))
+                ->count();
+        }
+
+        if (array_key_exists('reviews_count', $listing->getAttributes())) {
+            return (int) $listing->reviews_count;
+        }
+
+        return 0;
     }
 
     /**

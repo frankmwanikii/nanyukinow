@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Listing;
+use App\Models\ListingReview;
+use App\Models\User;
 use App\Support\PublishedListingsCatalogue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -85,7 +87,58 @@ class PublishedListingsCatalogueTest extends TestCase
                 ->loadDeferredProps(fn (AssertableInertia $reload) => $reload
                     ->has('listings', 1)
                     ->where('listings.0.title', 'Card Lodge')
+                    ->where('listings.0.rating', 4.8)
+                    ->where('listings.0.reviewsCount', 0)
                     ->missing('listings.0.description')
                     ->missing('listings.0.gallery')));
+    }
+
+    public function test_catalogue_cards_include_published_review_counts(): void
+    {
+        PublishedListingsCatalogue::forget();
+        Cache::flush();
+
+        $category = Category::query()->create([
+            'name' => 'Stay',
+            'slug' => 'stay-reviews-count',
+            'sort_order' => 1,
+        ]);
+
+        $listing = Listing::query()->create([
+            'category_id' => $category->id,
+            'title' => 'Rated Lodge',
+            'slug' => 'rated-lodge',
+            'location' => 'Nanyuki',
+            'status' => 'published',
+            'is_published' => true,
+            'published_at' => now(),
+            'rating' => 4.5,
+            'tier' => 'free',
+            'priority' => 1,
+        ]);
+
+        $member = User::factory()->create();
+
+        ListingReview::factory()->published()->create([
+            'listing_id' => $listing->id,
+            'user_id' => $member->id,
+            'rating' => 5,
+        ]);
+        ListingReview::factory()->published()->create([
+            'listing_id' => $listing->id,
+            'user_id' => User::factory()->create()->id,
+            'rating' => 4,
+        ]);
+        ListingReview::factory()->unpublished()->create([
+            'listing_id' => $listing->id,
+            'user_id' => User::factory()->create()->id,
+            'rating' => 1,
+        ]);
+
+        $cards = PublishedListingsCatalogue::cards();
+
+        $this->assertCount(1, $cards);
+        $this->assertSame(4.5, $cards[0]['rating']);
+        $this->assertSame(2, $cards[0]['reviewsCount']);
     }
 }

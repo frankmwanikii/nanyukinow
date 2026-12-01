@@ -10,6 +10,7 @@ import {
     PropertyMark,
     ServicesMark,
     ShopMark,
+    StarMark,
     StayMark,
     VerifiedMark,
 } from '@/Components/site/Mark';
@@ -78,6 +79,13 @@ export default function ListingCard({
             ? listing.propertyType
             : subcategoryCardLabel(listing) || listing.category || 'Listing';
     const regionLabel = listing.location || listing.city || null;
+    const ratingValue = Number(listing.rating ?? 0);
+    const reviewsCount = Number(
+        listing.reviewsCount ?? listing.reviewSummary?.count ?? 0,
+    );
+    const showRating = ratingValue > 0 || reviewsCount > 0;
+    const ratingLabel =
+        ratingValue > 0 ? ratingValue.toFixed(1) : null;
     // Events keep the poster clear: date on top, no price ribbon on the cover.
     const priceLabel =
         listing.categoryKey === 'properties'
@@ -272,16 +280,60 @@ export default function ListingCard({
                                     </span>
                                 </span>
                             </h3>
-                            {regionLabel ? (
+                            {regionLabel || showRating ? (
                                 <p
-                                    className={`mt-1 flex min-w-0 items-center gap-1 truncate text-[15px] ${
+                                    className={`mt-1 flex min-w-0 items-center gap-2 text-[15px] ${
                                         oliveFooter
                                             ? 'text-white/75'
                                             : 'text-olive-700'
                                     }`}
                                 >
-                                    <PinMark className="h-4 w-4 shrink-0" />
-                                    <span className="truncate">{regionLabel}</span>
+                                    {regionLabel ? (
+                                        <span className="flex min-w-0 flex-1 items-center gap-1 truncate">
+                                            <PinMark className="h-4 w-4 shrink-0" />
+                                            <span className="truncate">
+                                                {regionLabel}
+                                            </span>
+                                        </span>
+                                    ) : (
+                                        <span className="min-w-0 flex-1" />
+                                    )}
+                                    {showRating ? (
+                                        <span
+                                            className={`inline-flex shrink-0 items-center gap-1 tabular-nums ${
+                                                oliveFooter
+                                                    ? 'text-white'
+                                                    : 'text-earth-dusk'
+                                            }`}
+                                            aria-label={
+                                                ratingLabel
+                                                    ? `${ratingLabel} out of 5${
+                                                          reviewsCount > 0
+                                                              ? `, ${reviewsCount} reviews`
+                                                              : ''
+                                                      }`
+                                                    : `${reviewsCount} reviews`
+                                            }
+                                        >
+                                            <StarMark className="h-3.5 w-3.5 text-mustard" />
+                                            {ratingLabel ? (
+                                                <span className="font-semibold">
+                                                    {ratingLabel}
+                                                </span>
+                                            ) : null}
+                                            {reviewsCount > 0 ? (
+                                                <span
+                                                    className={
+                                                        oliveFooter
+                                                            ? 'text-white/70'
+                                                            : 'text-olive-600'
+                                                    }
+                                                >
+                                                    ({reviewsCount})
+                                                </span>
+                                            ) : null}
+                                        </span>
+                                    ) : null}
                                 </p>
                             ) : null}
                         </div>
