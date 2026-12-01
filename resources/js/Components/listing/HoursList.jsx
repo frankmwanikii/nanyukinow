@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import DetailSection from './DetailSection';
+import { formatTime12, parseHourMinute } from '@/utils/time12';
 
 const DAY_NAMES = [
     'Sunday',
@@ -10,39 +11,6 @@ const DAY_NAMES = [
     'Friday',
     'Saturday',
 ];
-
-function parseHourMinute(value) {
-    if (value == null) return null;
-    const raw = String(value).trim();
-    if (!raw || raw.toLowerCase() === 'closed') return null;
-
-    const match12 = raw.match(/^(\d{1,2}):(\d{2})\s*(am|pm)$/i);
-    if (match12) {
-        let hour = Number(match12[1]);
-        const minute = Number(match12[2]);
-        const period = match12[3].toLowerCase();
-        if (period === 'pm' && hour < 12) hour += 12;
-        if (period === 'am' && hour === 12) hour = 0;
-        return { hour, minute };
-    }
-
-    const match24 = raw.match(/^(\d{1,2}):(\d{2})$/);
-    if (match24) {
-        return { hour: Number(match24[1]), minute: Number(match24[2]) };
-    }
-
-    return null;
-}
-
-function formatTime12(value) {
-    const parsed = parseHourMinute(value);
-    if (!parsed) return null;
-
-    const period = parsed.hour >= 12 ? 'pm' : 'am';
-    const hour12 = parsed.hour % 12 || 12;
-    const minute = String(parsed.minute).padStart(2, '0');
-    return `${hour12}:${minute} ${period}`;
-}
 
 function formatLocalNow(date) {
     const datePart = date.toLocaleDateString('en-US', {

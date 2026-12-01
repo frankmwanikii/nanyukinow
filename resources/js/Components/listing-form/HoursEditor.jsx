@@ -1,5 +1,11 @@
 import { DAYS, defaultHours, label } from './fieldStyles';
 import { Check, Copy, Moon } from '@/Components/site/LucideCompat';
+import { joinTime12, splitTime12 } from '@/utils/time12';
+
+const HOUR_OPTIONS = Array.from({ length: 12 }, (_, i) => i + 1);
+const MINUTE_OPTIONS = Array.from({ length: 60 }, (_, i) =>
+    String(i).padStart(2, '0'),
+);
 
 function formatDay(day) {
     return {
@@ -40,20 +46,108 @@ function StatusToggle({ closed, onChange }) {
     );
 }
 
-function TimeField({ value, disabled, onChange, ariaLabel }) {
+function PeriodToggle({ period, disabled, onChange, ariaLabel }) {
     return (
-        <input
-            type="time"
+        <div
+            role="group"
             aria-label={ariaLabel}
-            value={value || '08:00'}
-            disabled={disabled}
-            onChange={(e) => onChange(e.target.value)}
-            className={`h-10 w-[6.75rem] shrink-0 rounded-xl border bg-white px-2 text-sm font-semibold tabular-nums text-olive-900 outline-none transition focus:border-mustard focus:ring-2 focus:ring-mustard/30 disabled:cursor-not-allowed disabled:bg-olive-50/80 disabled:text-olive-400 dark:bg-olive-950 dark:text-olive-50 dark:disabled:bg-olive-900 dark:disabled:text-olive-600 sm:w-[7.5rem] ${
+            className={`inline-flex h-10 shrink-0 overflow-hidden rounded-xl border ${
                 disabled
                     ? 'border-olive-100 dark:border-olive-800'
                     : 'border-olive-200 dark:border-olive-700'
             }`}
-        />
+        >
+            {['am', 'pm'].map((option) => {
+                const active = period === option;
+                return (
+                    <button
+                        key={option}
+                        type="button"
+                        disabled={disabled}
+                        aria-pressed={active}
+                        onClick={() => onChange(option)}
+                        className={`min-w-[2.75rem] px-2 text-xs font-bold uppercase tracking-wide transition disabled:cursor-not-allowed ${
+                            active
+                                ? 'bg-olive-900 text-white dark:bg-mustard dark:text-earth-dusk'
+                                : 'bg-white text-olive-600 hover:bg-olive-50 dark:bg-olive-950 dark:text-olive-300 dark:hover:bg-olive-900'
+                        }`}
+                    >
+                        {option}
+                    </button>
+                );
+            })}
+        </div>
+    );
+}
+
+function TimeField({ value, disabled, onChange, ariaLabel }) {
+    const { hour12, minute, period } = splitTime12(value || '08:00');
+    const minuteValue = String(minute).padStart(2, '0');
+
+    const commit = (next) => {
+        onChange(
+            joinTime12(
+                next.hour12 ?? hour12,
+                next.minute ?? minute,
+                next.period ?? period,
+            ),
+        );
+    };
+
+    const selectClass = `h-10 min-w-0 appearance-none rounded-xl border bg-white px-2 text-sm font-semibold tabular-nums text-olive-900 outline-none transition focus:border-mustard focus:ring-2 focus:ring-mustard/30 disabled:cursor-not-allowed disabled:bg-olive-50/80 disabled:text-olive-400 dark:bg-olive-950 dark:text-olive-50 dark:disabled:bg-olive-900 dark:disabled:text-olive-600 ${
+        disabled
+            ? 'border-olive-100 dark:border-olive-800'
+            : 'border-olive-200 dark:border-olive-700'
+    }`;
+
+    return (
+        <div
+            className="inline-flex min-w-0 flex-wrap items-center gap-1.5"
+            aria-label={ariaLabel}
+        >
+            <select
+                aria-label={`${ariaLabel} hour`}
+                value={hour12}
+                disabled={disabled}
+                onChange={(e) =>
+                    commit({ hour12: Number(e.target.value) })
+                }
+                className={`${selectClass} w-[3.5rem]`}
+            >
+                {HOUR_OPTIONS.map((hour) => (
+                    <option key={hour} value={hour}>
+                        {hour}
+                    </option>
+                ))}
+            </select>
+            <span
+                className="text-sm font-semibold text-olive-400"
+                aria-hidden
+            >
+                :
+            </span>
+            <select
+                aria-label={`${ariaLabel} minutes`}
+                value={minuteValue}
+                disabled={disabled}
+                onChange={(e) =>
+                    commit({ minute: Number(e.target.value) })
+                }
+                className={`${selectClass} w-[3.75rem]`}
+            >
+                {MINUTE_OPTIONS.map((mins) => (
+                    <option key={mins} value={mins}>
+                        {mins}
+                    </option>
+                ))}
+            </select>
+            <PeriodToggle
+                period={period}
+                disabled={disabled}
+                ariaLabel={`${ariaLabel} am or pm`}
+                onChange={(nextPeriod) => commit({ period: nextPeriod })}
+            />
+        </div>
     );
 }
 
@@ -61,7 +155,7 @@ export default function HoursEditor({
     hours,
     onChange,
     title = 'Opening hours',
-    helpText = 'Set Monday, then apply the same hours across the week.',
+    helpText = 'Times use am and pm. Set Monday, then copy across the week.',
 }) {
     const rows = hours?.length ? hours : defaultHours();
 
@@ -127,13 +221,13 @@ export default function HoursEditor({
                         onClick={() => copyWeekdays(0)}
                         className="inline-flex items-center gap-1.5 rounded-sm border border-olive-200 bg-white px-3 py-2 text-xs font-semibold text-olive-800 transition hover:border-olive-300 hover:bg-olive-50 dark:border-olive-700 dark:bg-olive-950 dark:text-olive-100 dark:hover:border-olive-600 dark:hover:bg-olive-900"
                     >
-                        Mon–Sat · Sun closed
+                        Mon to Sat, Sun closed
                     </button>
                 </div>
             </div>
 
             <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-olive-200/80 dark:bg-olive-950 dark:shadow-none dark:ring-olive-800">
-                <div className="hidden items-center gap-3 border-b border-olive-100 bg-olive-50/70 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-olive-500 dark:border-olive-800 dark:bg-olive-900/70 dark:text-olive-400 md:grid md:grid-cols-[6.5rem_minmax(0,1fr)_7.5rem_2.25rem]">
+                <div className="hidden items-center gap-3 border-b border-olive-100 bg-olive-50/70 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-olive-500 dark:border-olive-800 dark:bg-olive-900/70 dark:text-olive-400 lg:grid lg:grid-cols-[6.5rem_minmax(0,1fr)_7.5rem_2.25rem]">
                     <span>Day</span>
                     <span>Hours</span>
                     <span className="text-center">Status</span>
@@ -154,17 +248,17 @@ export default function HoursEditor({
                                         : 'bg-white dark:bg-olive-950'
                                 }`}
                             >
-                                <div className="flex flex-col gap-3 md:grid md:grid-cols-[6.5rem_minmax(0,1fr)_7.5rem_2.25rem] md:items-center md:gap-3">
-                                    <div className="flex items-center justify-between gap-3 md:block">
+                                <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[6.5rem_minmax(0,1fr)_7.5rem_2.25rem] lg:items-center lg:gap-3">
+                                    <div className="flex items-center justify-between gap-3 lg:block">
                                         <p className="text-sm font-semibold text-olive-950 dark:text-olive-50">
-                                            <span className="md:hidden">
+                                            <span className="lg:hidden">
                                                 {day.short}
                                             </span>
-                                            <span className="hidden md:inline">
+                                            <span className="hidden lg:inline">
                                                 {day.full}
                                             </span>
                                         </p>
-                                        <div className="md:hidden">
+                                        <div className="lg:hidden">
                                             <StatusToggle
                                                 closed={closed}
                                                 onChange={(nextClosed) =>
@@ -177,8 +271,10 @@ export default function HoursEditor({
                                     </div>
 
                                     <div
-                                        className={`flex items-center gap-2 ${
-                                            closed ? 'pointer-events-none opacity-40' : ''
+                                        className={`flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center ${
+                                            closed
+                                                ? 'pointer-events-none opacity-40'
+                                                : ''
                                         }`}
                                     >
                                         <TimeField
@@ -190,10 +286,10 @@ export default function HoursEditor({
                                             }
                                         />
                                         <span
-                                            className="shrink-0 text-xs font-semibold text-olive-400"
+                                            className="hidden shrink-0 text-xs font-semibold text-olive-400 sm:inline"
                                             aria-hidden
                                         >
-                                            –
+                                            to
                                         </span>
                                         <TimeField
                                             value={row.close}
@@ -205,7 +301,7 @@ export default function HoursEditor({
                                         />
                                     </div>
 
-                                    <div className="hidden justify-center md:flex">
+                                    <div className="hidden justify-center lg:flex">
                                         <StatusToggle
                                             closed={closed}
                                             onChange={(nextClosed) =>
@@ -216,7 +312,7 @@ export default function HoursEditor({
                                         />
                                     </div>
 
-                                    <div className="flex justify-end md:justify-center">
+                                    <div className="flex justify-end lg:justify-center">
                                         <button
                                             type="button"
                                             title={`Copy ${day.full} hours to every day`}

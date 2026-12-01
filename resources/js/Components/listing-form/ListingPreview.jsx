@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import ListingCard from '@/Components/site/ListingCard';
 import { subcategoryLabel } from '@/utils/listingSubcategories';
 import { plainText } from '@/utils/plainText';
+import { formatTime12 } from '@/utils/time12';
 import {
     CATEGORY_DETAIL_FIELDS,
     PRICE_LEVELS,
@@ -52,7 +53,9 @@ function formatHours(hours) {
         .map((h) => {
             const day = h.day || h.label || 'Day';
             if (h.closed) return `${day}: Closed`;
-            return `${day}: ${h.open || '—'}–${h.close || '—'}`;
+            const open = formatTime12(h.open) || h.open || '—';
+            const close = formatTime12(h.close) || h.close || '—';
+            return `${day}: ${open} to ${close}`;
         });
 }
 
