@@ -73,7 +73,9 @@ export function renderListingSection(key, listing) {
                             ? 'Facilities and amenities'
                             : listing.categoryKey === 'properties'
                               ? 'Features'
-                              : 'Amenities'
+                              : listing.categoryKey === 'stay'
+                                ? 'Property amenities'
+                                : 'Amenities'
                     }
                 />
             );

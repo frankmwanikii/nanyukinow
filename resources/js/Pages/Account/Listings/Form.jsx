@@ -2032,6 +2032,16 @@ export default function Form({
                                         amenities={amenityOptions}
                                         selected={form.data.amenities}
                                         categoryKey={categoryKey}
+                                        labelText={
+                                            isStay
+                                                ? 'Property amenities'
+                                                : undefined
+                                        }
+                                        helpText={
+                                            isStay
+                                                ? 'Shared facilities for the whole property: WiFi, parking, pool, garden, breakfast, security. Put room-only extras on each room type instead.'
+                                                : undefined
+                                        }
                                         onChange={(amenities) =>
                                             patch({ amenities })
                                         }

@@ -231,7 +231,9 @@ function RoomTypePanel({ room, onOpenImage, compact = false }) {
                 onClick={() => setAmenitiesOpen((open) => !open)}
             >
                 <span>
-                    {amenitiesOpen ? 'Hide amenities' : 'View amenities'}
+                    {amenitiesOpen
+                        ? 'Hide room amenities'
+                        : 'View room amenities'}
                 </span>
                 <span className="tabular-nums text-olive-500">
                     {amenities.length}

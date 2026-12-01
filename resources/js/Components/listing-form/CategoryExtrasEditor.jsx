@@ -1656,7 +1656,7 @@ export default function CategoryExtrasEditor({
                                     categoryKey={categoryKey}
                                     inputId={`room-type-amenities-${index}`}
                                     labelText="Room amenities"
-                                    helpText="Features for this room type only, separate from the property amenities."
+                                    helpText="Only extras unique to this room type: AC, ensuite, kitchenette, balcony, TV. Shared facilities belong under Property amenities."
                                     onChange={(amenities) =>
                                         patchRoomType(index, { amenities })
                                     }

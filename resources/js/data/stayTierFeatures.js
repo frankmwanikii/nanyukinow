@@ -168,7 +168,7 @@ export function stayRoomTypeHelp(tier) {
     const types = stayRoomTypeLimit(tier);
     const photos = stayRoomTypeImagesPerItem(tier);
     const plan = tierDisplayLabel(tier);
-    return `${plan}: up to ${types} room types, ${photos} photos each. Pick a popular title or type your own, then add price and photos.`;
+    return `${plan}: up to ${types} room types, ${photos} photos each. Pick a popular title or type your own, then add price, photos, and room-only amenities. Shared facilities stay under Property amenities.`;
 }
 
 /** Normalize a room-type item's image list (supports legacy single `image`). */
