@@ -7,14 +7,27 @@ import SwipeImageRail from './SwipeImageRail';
 
 function formatPrice(price) {
     if (price == null || price === '') return null;
+
+    let formatted;
     if (typeof price === 'number') {
-        return `KES ${price.toLocaleString('en-KE')}`;
+        formatted = `KES ${price.toLocaleString('en-KE')}`;
+    } else {
+        const raw = String(price).trim();
+        if (!raw) return null;
+        if (/^(kes|ksh|\$|€|£)/i.test(raw)) {
+            formatted = raw;
+        } else if (/^\d/.test(raw)) {
+            formatted = `KES ${raw}`;
+        } else {
+            formatted = raw;
+        }
     }
-    const raw = String(price).trim();
-    if (!raw) return null;
-    if (/^(kes|ksh|\$|€|£)/i.test(raw)) return raw;
-    if (/^\d/.test(raw)) return `KES ${raw}`;
-    return raw;
+
+    if (/\b(night|\/\s*night|per\s*night)\b/i.test(formatted)) {
+        return formatted;
+    }
+
+    return `${formatted} /night`;
 }
 
 /**
