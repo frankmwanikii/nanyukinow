@@ -30,6 +30,17 @@ export default function SwipeImageRail({
         if (el) {
             el.scrollLeft = 0;
         }
+        if (images.length > 1) {
+            setControlsVisible(true);
+            if (hideTimerRef.current) {
+                window.clearTimeout(hideTimerRef.current);
+            }
+            hideTimerRef.current = window.setTimeout(() => {
+                setControlsVisible(false);
+            }, 2200);
+        } else {
+            setControlsVisible(false);
+        }
     }, [images]);
 
     useEffect(() => {

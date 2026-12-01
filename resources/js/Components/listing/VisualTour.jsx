@@ -127,17 +127,35 @@ function SpaceTabs({
     onSelect,
 }) {
     const scrollerRef = useRef(null);
+    const hideTimerRef = useRef(null);
     const [canScrollLeft, setCanScrollLeft] = useState(false);
     const [canScrollRight, setCanScrollRight] = useState(false);
+    const [hintsVisible, setHintsVisible] = useState(false);
 
     const updateScrollHints = () => {
         const el = scrollerRef.current;
         if (!el) {
-            return;
+            return false;
         }
         const max = el.scrollWidth - el.clientWidth;
-        setCanScrollLeft(el.scrollLeft > 4);
-        setCanScrollRight(max > 4 && el.scrollLeft < max - 4);
+        const overflow = max > 4;
+        setCanScrollLeft(overflow && el.scrollLeft > 4);
+        setCanScrollRight(overflow && el.scrollLeft < max - 4);
+        return overflow;
+    };
+
+    const revealHints = () => {
+        if (!updateScrollHints()) {
+            setHintsVisible(false);
+            return;
+        }
+        setHintsVisible(true);
+        if (hideTimerRef.current) {
+            window.clearTimeout(hideTimerRef.current);
+        }
+        hideTimerRef.current = window.setTimeout(() => {
+            setHintsVisible(false);
+        }, 2200);
     };
 
     useEffect(() => {
@@ -146,16 +164,31 @@ function SpaceTabs({
             return undefined;
         }
 
-        updateScrollHints();
-        el.addEventListener('scroll', updateScrollHints, { passive: true });
+        const onScroll = () => {
+            updateScrollHints();
+            revealHints();
+        };
+
+        const boot = window.setTimeout(revealHints, 80);
+        el.addEventListener('scroll', onScroll, { passive: true });
         const observer =
             typeof ResizeObserver !== 'undefined'
-                ? new ResizeObserver(updateScrollHints)
+                ? new ResizeObserver(() => {
+                      if (updateScrollHints()) {
+                          revealHints();
+                      } else {
+                          setHintsVisible(false);
+                      }
+                  })
                 : null;
         observer?.observe(el);
 
         return () => {
-            el.removeEventListener('scroll', updateScrollHints);
+            window.clearTimeout(boot);
+            if (hideTimerRef.current) {
+                window.clearTimeout(hideTimerRef.current);
+            }
+            el.removeEventListener('scroll', onScroll);
             observer?.disconnect();
         };
     }, [spaces]);
@@ -173,7 +206,7 @@ function SpaceTabs({
                 block: 'nearest',
             });
         }
-        updateScrollHints();
+        revealHints();
     }, [safeSpaceIndex]);
 
     if (spaces.length <= 1) return null;
@@ -187,10 +220,14 @@ function SpaceTabs({
             left: direction * Math.min(220, el.clientWidth * 0.6),
             behavior: 'smooth',
         });
+        revealHints();
     };
 
+    const showLeft = hintsVisible && canScrollLeft;
+    const showRight = hintsVisible && canScrollRight;
+
     return (
-        <div className="relative mb-3">
+        <div className="relative mb-3" onPointerDown={revealHints}>
             <div
                 ref={scrollerRef}
                 className={`flex overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
@@ -232,17 +269,17 @@ function SpaceTabs({
 
             <div
                 className={`pointer-events-none absolute inset-y-0 left-0 flex w-10 items-center bg-gradient-to-r from-white via-white/90 to-transparent transition-opacity duration-200 dark:from-olive-950 dark:via-olive-950/90 ${
-                    canScrollLeft ? 'opacity-100' : 'opacity-0'
+                    showLeft ? 'opacity-100' : 'opacity-0'
                 }`}
             >
                 <button
                     type="button"
-                    tabIndex={canScrollLeft ? 0 : -1}
+                    tabIndex={showLeft ? 0 : -1}
                     aria-label="Scroll room tabs left"
-                    aria-hidden={!canScrollLeft}
+                    aria-hidden={!showLeft}
                     onClick={() => scrollBy(-1)}
                     className={`pointer-events-auto ml-0.5 inline-flex h-8 w-8 items-center justify-center rounded-full border border-olive-900/10 bg-white text-olive-800 shadow-sm transition hover:border-olive-900/25 hover:text-earth-dusk dark:border-olive-700 dark:bg-olive-900 dark:text-olive-100 ${
-                        canScrollLeft ? '' : 'pointer-events-none'
+                        showLeft ? '' : 'pointer-events-none'
                     }`}
                 >
                     <TabScrollChevron direction="left" />
@@ -251,17 +288,17 @@ function SpaceTabs({
 
             <div
                 className={`pointer-events-none absolute inset-y-0 right-0 flex w-10 items-center justify-end bg-gradient-to-l from-white via-white/90 to-transparent transition-opacity duration-200 dark:from-olive-950 dark:via-olive-950/90 ${
-                    canScrollRight ? 'opacity-100' : 'opacity-0'
+                    showRight ? 'opacity-100' : 'opacity-0'
                 }`}
             >
                 <button
                     type="button"
-                    tabIndex={canScrollRight ? 0 : -1}
+                    tabIndex={showRight ? 0 : -1}
                     aria-label="Scroll room tabs right"
-                    aria-hidden={!canScrollRight}
+                    aria-hidden={!showRight}
                     onClick={() => scrollBy(1)}
                     className={`pointer-events-auto mr-0.5 inline-flex h-8 w-8 items-center justify-center rounded-full border border-olive-900/10 bg-white text-olive-800 shadow-sm transition hover:border-olive-900/25 hover:text-earth-dusk dark:border-olive-700 dark:bg-olive-900 dark:text-olive-100 ${
-                        canScrollRight ? '' : 'pointer-events-none'
+                        showRight ? '' : 'pointer-events-none'
                     }`}
                 >
                     <TabScrollChevron direction="right" />
@@ -347,6 +384,19 @@ export default function VisualTour({
         if (el) {
             el.scrollLeft = 0;
         }
+        if (mosaicSources.length > 1) {
+            const boot = window.setTimeout(() => {
+                setMobileControlsVisible(true);
+                if (mobileHideTimerRef.current) {
+                    window.clearTimeout(mobileHideTimerRef.current);
+                }
+                mobileHideTimerRef.current = window.setTimeout(() => {
+                    setMobileControlsVisible(false);
+                }, 2200);
+            }, 80);
+            return () => window.clearTimeout(boot);
+        }
+        return undefined;
     }, [safeSpaceIndex, mosaicSources]);
 
     const goSpace = (next) => {

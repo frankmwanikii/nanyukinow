@@ -1,10 +1,14 @@
 import { createPortal } from 'react-dom';
-import { useEffect, useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import CloseButton from '@/Components/site/CloseButton';
 import MediaNavButton from '@/Components/site/MediaNavButton';
 
+const SWIPE_DISTANCE = 52;
+const SWIPE_VELOCITY = 0.32;
+
 /**
  * Full-viewport photo viewer. Image fills the screen; chrome sits as overlays.
+ * Supports arrow buttons, keyboard, and swipe / drag between photos.
  *
  * items: [{ src, label?, alt? }]
  */
@@ -26,6 +30,28 @@ export default function GalleryLightbox({
             : 0;
     const item = items[safeIndex] || null;
     const hasNav = items.length > 1;
+    const swipeRef = useRef({
+        active: false,
+        pointerId: null,
+        startX: 0,
+        startY: 0,
+        startTime: 0,
+        dx: 0,
+        dy: 0,
+        locked: null,
+    });
+    const suppressClickRef = useRef(false);
+    const stageRef = useRef(null);
+
+    const goPrev = () => {
+        if (!hasNav) return;
+        onIndexChange?.((safeIndex - 1 + items.length) % items.length);
+    };
+
+    const goNext = () => {
+        if (!hasNav) return;
+        onIndexChange?.((safeIndex + 1) % items.length);
+    };
 
     useEffect(() => {
         if (!item) return undefined;
@@ -55,6 +81,97 @@ export default function GalleryLightbox({
         };
     }, [item, hasNav, items.length, onClose, onIndexChange, safeIndex]);
 
+    const resetSwipeTransform = () => {
+        const stage = stageRef.current;
+        if (!stage) return;
+        stage.style.transition = 'transform 180ms ease-out';
+        stage.style.transform = 'translate3d(0,0,0)';
+    };
+
+    const onPointerDown = (e) => {
+        if (!hasNav) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        swipeRef.current = {
+            active: true,
+            pointerId: e.pointerId,
+            startX: e.clientX,
+            startY: e.clientY,
+            startTime: Date.now(),
+            dx: 0,
+            dy: 0,
+            locked: null,
+        };
+        const stage = stageRef.current;
+        if (stage) {
+            stage.style.transition = 'none';
+            try {
+                stage.setPointerCapture?.(e.pointerId);
+            } catch {
+                /* ignore */
+            }
+        }
+    };
+
+    const onPointerMove = (e) => {
+        const swipe = swipeRef.current;
+        if (!swipe.active || swipe.pointerId !== e.pointerId) return;
+
+        swipe.dx = e.clientX - swipe.startX;
+        swipe.dy = e.clientY - swipe.startY;
+
+        if (swipe.locked == null) {
+            const absX = Math.abs(swipe.dx);
+            const absY = Math.abs(swipe.dy);
+            if (absX < 8 && absY < 8) return;
+            swipe.locked = absX >= absY ? 'x' : 'y';
+        }
+
+        if (swipe.locked !== 'x') return;
+
+        e.preventDefault();
+        const stage = stageRef.current;
+        if (!stage) return;
+        const dampened = swipe.dx * 0.35;
+        stage.style.transform = `translate3d(${dampened}px,0,0)`;
+    };
+
+    const finishSwipe = (e) => {
+        const swipe = swipeRef.current;
+        if (!swipe.active || swipe.pointerId !== e.pointerId) return;
+        swipe.active = false;
+
+        const stage = stageRef.current;
+        if (stage) {
+            try {
+                stage.releasePointerCapture?.(e.pointerId);
+            } catch {
+                /* ignore */
+            }
+        }
+
+        const absX = Math.abs(swipe.dx);
+        const absY = Math.abs(swipe.dy);
+        const elapsed = Math.max(Date.now() - swipe.startTime, 1);
+        const velocity = absX / elapsed;
+        const isHorizontal =
+            swipe.locked === 'x' || (swipe.locked == null && absX > absY);
+        const shouldNavigate =
+            isHorizontal &&
+            (absX >= SWIPE_DISTANCE || velocity >= SWIPE_VELOCITY) &&
+            absX > absY * 1.1;
+
+        resetSwipeTransform();
+
+        if (!shouldNavigate) return;
+
+        suppressClickRef.current = true;
+        if (swipe.dx < 0) {
+            goNext();
+        } else {
+            goPrev();
+        }
+    };
+
     if (!item || typeof document === 'undefined') return null;
 
     const heading = title || item.label || 'Photo';
@@ -68,7 +185,13 @@ export default function GalleryLightbox({
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            onClick={onClose}
+            onClick={() => {
+                if (suppressClickRef.current) {
+                    suppressClickRef.current = false;
+                    return;
+                }
+                onClose?.();
+            }}
         >
             {padBlur ? (
                 <div
@@ -87,14 +210,22 @@ export default function GalleryLightbox({
             ) : null}
 
             <div
-                className="absolute inset-0 flex items-center justify-center"
+                ref={stageRef}
+                className={`absolute inset-0 flex items-center justify-center ${
+                    hasNav ? 'cursor-grab active:cursor-grabbing' : ''
+                }`}
+                style={{ touchAction: hasNav ? 'none' : undefined }}
                 onClick={(e) => e.stopPropagation()}
+                onPointerDown={onPointerDown}
+                onPointerMove={onPointerMove}
+                onPointerUp={finishSwipe}
+                onPointerCancel={finishSwipe}
             >
                 <img
                     key={item.src}
                     src={item.src}
                     alt={item.alt || item.label || heading}
-                    className="relative z-10 max-h-[100dvh] max-w-[100vw] object-contain"
+                    className="relative z-10 max-h-[100dvh] max-w-[100vw] select-none object-contain"
                     draggable={false}
                 />
             </div>
@@ -134,9 +265,7 @@ export default function GalleryLightbox({
                         label="Previous photo"
                         onClick={(e) => {
                             e.stopPropagation();
-                            onIndexChange?.(
-                                (safeIndex - 1 + items.length) % items.length,
-                            );
+                            goPrev();
                         }}
                         className="absolute left-3 top-1/2 z-20 -translate-y-1/2 sm:left-5"
                     />
@@ -145,9 +274,7 @@ export default function GalleryLightbox({
                         label="Next photo"
                         onClick={(e) => {
                             e.stopPropagation();
-                            onIndexChange?.(
-                                (safeIndex + 1) % items.length,
-                            );
+                            goNext();
                         }}
                         className="absolute right-3 top-1/2 z-20 -translate-y-1/2 sm:right-5"
                     />
