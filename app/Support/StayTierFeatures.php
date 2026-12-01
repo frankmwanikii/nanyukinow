@@ -275,8 +275,18 @@ class StayTierFeatures
                     break;
                 }
             }
-            if (mb_strlen($description) > 500) {
-                $description = rtrim(mb_substr($description, 0, 500));
+            $plainDescription = trim(html_entity_decode(
+                strip_tags($description),
+                ENT_QUOTES | ENT_HTML5,
+                'UTF-8',
+            ));
+            $plainDescription = preg_replace('/\s+/u', ' ', $plainDescription) ?? '';
+            if ($plainDescription === '') {
+                $description = '';
+            } elseif (mb_strlen($description) > 4000) {
+                $description = mb_strlen($plainDescription) > 800
+                    ? rtrim(mb_substr($plainDescription, 0, 800))
+                    : $plainDescription;
             }
 
             $amenities = self::normalizeRoomTypeAmenities($item['amenities'] ?? null);

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import MediaNavButton from '@/Components/site/MediaNavButton';
 import { resolveAmenityItem } from '@/utils/amenityIcons';
+import { plainText } from '@/utils/plainText';
 import GalleryLightbox from './GalleryLightbox';
 import DetailSection from './DetailSection';
 import SwipeImageRail from './SwipeImageRail';
@@ -113,7 +114,8 @@ function RoomTypePanel({ room, onOpenImage, compact = false }) {
     const hasImages = room.images.length > 0;
     const amenities = room.amenities || [];
     const description = (room.description || '').trim();
-    const aboutPreview = description.replace(/\s+/g, ' ').trim();
+    const aboutPreview = plainText(description);
+    const isHtml = /<[a-z][\s\S]*>/i.test(description);
     const descRef = useRef(null);
     const [descExpanded, setDescExpanded] = useState(false);
     const [descNeedsClamp, setDescNeedsClamp] = useState(false);
@@ -148,25 +150,34 @@ function RoomTypePanel({ room, onOpenImage, compact = false }) {
             observer?.disconnect();
             window.removeEventListener('resize', measure);
         };
-    }, [aboutPreview, description, descExpanded]);
+    }, [aboutPreview, description, descExpanded, isHtml]);
+
+    const descriptionClassName = `leading-relaxed text-olive-700 ${
+        editorial ? 'text-base sm:text-[1.05rem]' : 'text-sm'
+    } ${
+        descExpanded
+            ? isHtml
+                ? ''
+                : 'whitespace-pre-wrap'
+            : editorial
+              ? 'line-clamp-4'
+              : 'line-clamp-3 min-h-[4.5rem]'
+    }`;
 
     const descriptionBlock = (
         <div className={editorial ? 'max-w-2xl' : undefined}>
             {aboutPreview ? (
-                <p
-                    ref={descRef}
-                    className={`leading-relaxed text-olive-700 ${
-                        editorial ? 'text-base sm:text-[1.05rem]' : 'text-sm'
-                    } ${
-                        descExpanded
-                            ? 'whitespace-pre-wrap'
-                            : editorial
-                              ? 'line-clamp-4'
-                              : 'line-clamp-3 min-h-[4.5rem]'
-                    }`}
-                >
-                    {descExpanded ? description : aboutPreview}
-                </p>
+                isHtml ? (
+                    <div
+                        ref={descRef}
+                        className={`nn-editor ${descriptionClassName}`}
+                        dangerouslySetInnerHTML={{ __html: description }}
+                    />
+                ) : (
+                    <p ref={descRef} className={descriptionClassName}>
+                        {description}
+                    </p>
+                )
             ) : compact ? (
                 <p className="line-clamp-3 min-h-[4.5rem] text-sm leading-relaxed text-olive-400">
                     No description yet.

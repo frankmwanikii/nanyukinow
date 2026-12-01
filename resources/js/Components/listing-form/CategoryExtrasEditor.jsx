@@ -1631,28 +1631,20 @@ export default function CategoryExtrasEditor({
                                     />
                                 </div>
                                 <div>
-                                    <label
-                                        className={label}
-                                        htmlFor={`room-type-description-${index}`}
-                                    >
-                                        Description
-                                    </label>
-                                    <textarea
+                                    <RichTextEditor
                                         id={`room-type-description-${index}`}
-                                        className={field}
-                                        rows={3}
+                                        label="Description"
                                         value={item.description || ''}
-                                        onChange={(e) =>
+                                        onChange={(html) =>
                                             patchRoomType(index, {
-                                                description: e.target.value,
+                                                description: html,
                                             })
                                         }
                                         placeholder="Beds, view, who it suits…"
+                                        help="A short note guests see under this room type."
+                                        allowImages={false}
+                                        compact
                                     />
-                                    <p className={help}>
-                                        A short note guests see under this room
-                                        type.
-                                    </p>
                                 </div>
                                 <AmenitiesPicker
                                     amenities={amenityOptions}
