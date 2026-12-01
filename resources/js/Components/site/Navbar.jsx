@@ -25,6 +25,10 @@ import {
 const PRIMARY_NAV_KEYS = ['eatDrink', 'stay', 'thingsToDo'];
 const FALLBACK_MORE_KEYS = ['services', 'shopping', 'properties', 'events'];
 
+/** Quiet linen CTA; mustard on hover. Keeps the nav action clear without a loud promo brick. */
+const LIST_WITH_US_CLASS =
+    'inline-flex min-h-9 items-center justify-center rounded-md bg-earth-sand px-3.5 text-[13px] font-medium tracking-[0.02em] text-earth-dusk shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_8px_18px_-10px_rgba(0,0,0,0.45)] transition duration-200 hover:bg-mustard hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_18px_-10px_rgba(0,0,0,0.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mustard';
+
 function buildDropdownItems(categories) {
     const byKey = Object.fromEntries(
         categories.map((cat) => [cat.key, cat.children || []]),
@@ -485,7 +489,7 @@ export default function Navbar({ compact = false, solid = false }) {
                                 ) : (
                                     <Link
                                         href={route('register')}
-                                        className="inline-flex w-full items-center justify-center rounded-md border border-mustard bg-mustard px-3.5 py-3 text-sm font-semibold text-earth-dusk transition hover:border-white hover:bg-white"
+                                        className={`${LIST_WITH_US_CLASS} w-full min-h-11 px-4 text-sm`}
                                         onClick={() => setOpen(false)}
                                     >
                                         List with us
@@ -551,7 +555,7 @@ export default function Navbar({ compact = false, solid = false }) {
                         ) : (
                             <Link
                                 href={route('register')}
-                                className="inline-flex items-center justify-center rounded-md border border-mustard bg-mustard px-2 py-1 text-xs font-semibold text-earth-dusk transition hover:border-white hover:bg-white"
+                                className={`${LIST_WITH_US_CLASS} px-3 text-xs sm:text-[13px]`}
                             >
                                 List with us
                             </Link>
@@ -804,7 +808,7 @@ export default function Navbar({ compact = false, solid = false }) {
                     ) : (
                         <Link
                             href={route('register')}
-                            className="inline-flex items-center justify-center rounded-md border border-mustard bg-mustard px-3 py-2 text-sm font-semibold text-earth-dusk transition hover:border-white hover:bg-white sm:px-3.5"
+                            className={`${LIST_WITH_US_CLASS} min-h-10 px-4 text-sm`}
                         >
                             List with us
                         </Link>
