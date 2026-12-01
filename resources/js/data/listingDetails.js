@@ -1739,6 +1739,64 @@ function productsForShoppingListing(listing) {
     return Array.isArray(catalogue) ? catalogue.map((p) => ({ ...p })) : [];
 }
 
+/**
+ * Cedar Mall import stubs used the store name + logo + "In store".
+ * Those should not open a Products tab or look like a catalogue.
+ */
+export function isPlaceholderProduct(product, listingTitle = '') {
+    if (!product || typeof product === 'string') {
+        return false;
+    }
+    const name = String(product.name || product.title || '')
+        .trim()
+        .toLowerCase();
+    if (!name) {
+        return true;
+    }
+    const price = String(product.price ?? '')
+        .trim()
+        .toLowerCase();
+    if (price === 'in store') {
+        return true;
+    }
+    const title = String(listingTitle || '')
+        .trim()
+        .toLowerCase();
+    const hasCopy = Boolean(
+        String(product.description || product.note || '').trim(),
+    );
+    const hasCategory = Boolean(String(product.category || product.tag || '').trim());
+    const hasGallery =
+        (Array.isArray(product.images) && product.images.length > 1) ||
+        Boolean(product.image);
+    if (
+        title &&
+        name === title &&
+        !hasCopy &&
+        !hasCategory &&
+        hasGallery
+    ) {
+        return true;
+    }
+    return false;
+}
+
+export function filterRealProducts(products, listingTitle = '') {
+    if (!Array.isArray(products)) {
+        return [];
+    }
+    return products.filter((product) => {
+        if (typeof product === 'string') {
+            return product.trim().length > 0;
+        }
+        const name = product?.name || product?.title;
+        if (!name) {
+            return false;
+        }
+        return !isPlaceholderProduct(product, listingTitle);
+    });
+}
+
 /** Extra stock frames used to pad thin galleries to at least 3 photos. */
 const PAD_IMAGES = [
     'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=1400&q=80',
@@ -2443,7 +2501,13 @@ export function getListingDetail(listing) {
             ? listing.details.deals.filter((d) => d?.title || d?.description)
             : null,
         products: Array.isArray(listing.details?.products)
-            ? listing.details.products.filter((p) => p?.name)
+            ? (() => {
+                  const real = filterRealProducts(
+                      listing.details.products,
+                      listing.title,
+                  );
+                  return real.length ? real : null;
+              })()
             : null,
         services: Array.isArray(listing.details?.services)
             ? listing.details.services.filter((s) => s?.name || s?.title)

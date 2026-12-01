@@ -67,10 +67,7 @@ export default function ListingShow({
     const subnav = useMemo(() => {
         const items = layout?.subnav || [];
         const hasProducts =
-            Array.isArray(listing?.products) &&
-            listing.products.some(
-                (p) => p?.name || p?.title || typeof p === 'string',
-            );
+            Array.isArray(listing?.products) && listing.products.length > 0;
         const hasServices =
             Array.isArray(listing?.services) &&
             listing.services.some(

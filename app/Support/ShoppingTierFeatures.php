@@ -221,6 +221,12 @@ class ShoppingTierFeatures
                 continue;
             }
 
+            // Drop Cedar Mall import stubs: store name + logo + "In store".
+            $priceLabel = strtolower(trim((string) ($item['price'] ?? '')));
+            if ($priceLabel === 'in store') {
+                continue;
+            }
+
             $currency = strtoupper(trim((string) ($item['currency'] ?? 'KES')));
             if (! in_array($currency, ['KES', 'USD', 'EUR'], true)) {
                 $currency = 'KES';
