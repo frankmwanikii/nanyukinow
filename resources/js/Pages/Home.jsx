@@ -371,8 +371,9 @@ function WildlifeSafarisSection({ items = [] }) {
                     <ListingsSoonPlaceholder
                         exploreHref={explorePath({
                             category: 'thingsToDo',
+                            subcategory: 'Wildlife & Nature',
                         })}
-                        exploreLabel="Browse things to do"
+                        exploreLabel="Browse wildlife & nature"
                     />
                 ) : (
                     <>
@@ -384,7 +385,10 @@ function WildlifeSafarisSection({ items = [] }) {
                             ))}
                         </div>
                         <ListingSeeAll
-                            href={explorePath({ category: 'thingsToDo' })}
+                            href={explorePath({
+                                category: 'thingsToDo',
+                                subcategory: 'Wildlife & Nature',
+                            })}
                         />
                     </>
                 )}

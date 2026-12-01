@@ -12,6 +12,7 @@ use App\Support\HeroSlides;
 use App\Support\ListingOutbound;
 use App\Support\ListingPayload;
 use App\Support\ListingSearch;
+use App\Support\ListingSubcategories;
 use App\Support\PublishedListingsCatalogue;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -342,7 +343,15 @@ class ListingController extends Controller
     private function wildlifeCards(): array
     {
         return collect(PublishedListingsCatalogue::cards())
-            ->filter(fn (array $card) => ($card['categoryKey'] ?? null) === 'thingsToDo')
+            ->filter(function (array $card) {
+                if (($card['categoryKey'] ?? null) !== 'thingsToDo') {
+                    return false;
+                }
+
+                $subcategories = ListingSubcategories::normalize($card['subcategory'] ?? null);
+
+                return in_array('Wildlife & Nature', $subcategories, true);
+            })
             ->take(12)
             ->values()
             ->all();
