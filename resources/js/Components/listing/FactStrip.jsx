@@ -104,20 +104,15 @@ function isBookingFact(fact) {
     return (label === 'booking' || label === 'book') && Boolean(fact?.href);
 }
 
-function ChatMark({ className = 'h-4 w-4' }) {
+function WhatsAppMark({ className = 'h-4 w-4' }) {
     return (
         <svg
             viewBox="0 0 24 24"
             className={className}
             aria-hidden="true"
-            fill="none"
+            fill="currentColor"
         >
-            <path
-                d="M5.5 6.75h13a1.75 1.75 0 0 1 1.75 1.75v6a1.75 1.75 0 0 1-1.75 1.75H11l-3.75 3v-3H5.5A1.75 1.75 0 0 1 3.75 14.5v-6A1.75 1.75 0 0 1 5.5 6.75Z"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinejoin="round"
-            />
+            <path d="M12.04 2.01A9.94 9.94 0 0 0 2.1 11.95c0 1.75.46 3.46 1.33 4.97L2 22l5.24-1.37a9.93 9.93 0 0 0 4.8 1.23h.01a9.94 9.94 0 0 0 9.94-9.94 9.9 9.9 0 0 0-2.92-7.07 9.9 9.9 0 0 0-7.03-2.84Zm5.82 14.2c-.25.7-1.45 1.28-2.02 1.36-.52.07-1.18.1-1.9-.12-.44-.13-.99-.29-1.71-.57-3.01-1.3-4.97-4.33-5.12-4.53-.15-.2-1.22-1.62-1.22-3.09 0-1.47.77-2.19 1.04-2.49.27-.3.59-.37.79-.37h.57c.18 0 .42-.07.66.5.25.59.84 2.05.91 2.2.08.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.3.75 1.23 1.61 2 .99.99 1.84 1.3 2.14 1.45.3.15.47.12.65-.07.17-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.5.22.57.34.08.13.08.74-.17 1.44Z" />
         </svg>
     );
 }
@@ -168,7 +163,7 @@ function BookingCta({ fact }) {
             className="inline-flex min-h-11 w-full max-w-sm items-center justify-center gap-2 rounded-sm bg-mustard px-5 py-2.5 text-sm font-bold text-olive-950 shadow-soft transition hover:bg-olive-900 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-mustard focus-visible:ring-offset-2 sm:w-auto"
         >
             {whatsapp ? (
-                <ChatMark className="h-4 w-4 shrink-0" />
+                <WhatsAppMark className="h-4 w-4 shrink-0" />
             ) : (
                 <ExternalMark className="h-4 w-4 shrink-0" />
             )}
@@ -199,7 +194,7 @@ function FactValue({ fact, lodging = false }) {
                 className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-olive-900/20 bg-olive-50 px-3.5 py-2 text-sm font-semibold text-olive-900 transition hover:border-olive-900/40 hover:bg-olive-100 dark:border-olive-700 dark:bg-olive-950 dark:text-olive-50 dark:hover:bg-olive-900"
             >
                 {whatsapp ? (
-                    <ChatMark className="h-4 w-4 shrink-0" />
+                    <WhatsAppMark className="h-4 w-4 shrink-0" />
                 ) : (
                     <ExternalMark className="h-4 w-4 shrink-0" />
                 )}
@@ -253,7 +248,7 @@ function FactTile({ fact, lodging = false }) {
 
     if (booking) {
         return (
-            <div className="min-w-0 sm:col-span-2">
+            <div className="min-w-0">
                 <dt className="text-sm text-olive-600 dark:text-olive-300">
                     {label}
                 </dt>
