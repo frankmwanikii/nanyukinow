@@ -102,28 +102,43 @@ export default function MediaAddDialog({
         setUrlValue('');
         setUrlError(null);
         setLoadError(null);
+        setLoading(false);
         return undefined;
     }, [open, target, initialPanel, libraryRoute]);
 
     useEffect(() => {
-        if (!open || panel !== 'library' || !libraryRoute) return undefined;
+        if (!open || panel !== 'library' || !libraryRoute) {
+            setLoading(false);
+            return undefined;
+        }
 
+        const controller = new AbortController();
         let cancelled = false;
         const timer = setTimeout(async () => {
             setLoading(true);
             setLoadError(null);
             try {
                 const { data } = await window.axios.get(libraryRoute, {
-                    params: { q: q.trim() || undefined },
+                    params: {
+                        q: q.trim() || undefined,
+                        limit: 48,
+                    },
+                    signal: controller.signal,
+                    timeout: 30000,
                 });
                 if (cancelled) return;
                 setItems(data.items || []);
                 setTotal(data.total || 0);
-            } catch {
-                if (!cancelled) {
-                    setLoadError('Could not load the media library.');
-                    setItems([]);
+            } catch (err) {
+                if (
+                    cancelled ||
+                    err?.code === 'ERR_CANCELED' ||
+                    err?.name === 'CanceledError'
+                ) {
+                    return;
                 }
+                setLoadError('Could not load the media library.');
+                setItems([]);
             } finally {
                 if (!cancelled) setLoading(false);
             }
@@ -132,6 +147,8 @@ export default function MediaAddDialog({
         return () => {
             cancelled = true;
             clearTimeout(timer);
+            controller.abort();
+            setLoading(false);
         };
     }, [open, panel, libraryRoute, q]);
 

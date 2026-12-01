@@ -662,6 +662,18 @@ export default function Form({
     } catch {
         // keep path fallback
     }
+    // Path-only so axios stays on the current host (Ziggy defaults to APP_URL).
+    let adminGalleryBrowseUrl = `${adminBase}/gallery/browse`;
+    if (isAdmin) {
+        try {
+            adminGalleryBrowseUrl = new URL(
+                route('admin.gallery.browse'),
+                window.location.origin,
+            ).pathname;
+        } catch {
+            // keep path fallback
+        }
+    }
     const tierState = resolveListingTier(categoryKey, form.data.tier);
     const {
         listingTier,
@@ -1883,7 +1895,7 @@ export default function Form({
                                             }}
                                             libraryRoute={
                                                 isAdmin
-                                                    ? route('admin.gallery.browse')
+                                                    ? adminGalleryBrowseUrl
                                                     : null
                                             }
                                             uploadUrl={editorMediaUploadUrl}
@@ -2081,7 +2093,7 @@ export default function Form({
                                         hideLogo={logoLocked}
                                         libraryRoute={
                                             isAdmin
-                                                ? route('admin.gallery.browse')
+                                                ? adminGalleryBrowseUrl
                                                 : null
                                         }
                                         errors={form.errors}

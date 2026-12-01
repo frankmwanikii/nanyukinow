@@ -119,6 +119,7 @@ class GalleryController extends Controller
     public function browse(Request $request): JsonResponse
     {
         $q = trim($request->string('q')->toString());
+        $limit = min(100, max(12, $request->integer('limit', 48)));
 
         $all = MediaLibrary::items();
 
@@ -137,17 +138,21 @@ class GalleryController extends Controller
             })->values();
         }
 
-        $items = $all->map(fn (array $item) => [
-            'id' => $item['id'],
-            'url' => $item['url'],
-            'filename' => $item['filename'],
-            'source' => $item['source'],
-            'kind' => $item['kind'],
-        ])->values();
+        $total = $all->count();
+        $items = $all
+            ->take($limit)
+            ->map(fn (array $item) => [
+                'id' => $item['id'],
+                'url' => $item['url'],
+                'filename' => $item['filename'],
+                'source' => $item['source'],
+                'kind' => $item['kind'],
+            ])
+            ->values();
 
         return response()->json([
             'items' => $items,
-            'total' => $items->count(),
+            'total' => $total,
         ]);
     }
 

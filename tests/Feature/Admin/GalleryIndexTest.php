@@ -151,6 +151,6 @@ class GalleryIndexTest extends TestCase
             ]))
             ->assertOk()
             ->assertJsonPath('total', 60)
-            ->assertJsonCount(60, 'items');
+            ->assertJsonCount(12, 'items');
     }
 }
