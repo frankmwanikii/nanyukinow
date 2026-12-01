@@ -98,6 +98,39 @@ class ListingController extends Controller
             ]);
         });
 
+        // #region agent log
+        $listingsArray = $listings->toArray();
+        $agentPayload = json_encode([
+            'sessionId' => 'e536ff',
+            'runId' => 'post-fix',
+            'hypothesisId' => 'A',
+            'location' => 'ListingController.php:index',
+            'message' => 'Admin listings paginator payload',
+            'data' => [
+                'total' => $listingsArray['total'] ?? null,
+                'per_page' => $listingsArray['per_page'] ?? $perPage,
+                'current_page' => $listingsArray['current_page'] ?? null,
+                'last_page' => $listingsArray['last_page'] ?? null,
+                'data_count' => isset($listingsArray['data']) ? count($listingsArray['data']) : null,
+                'has_meta_key' => array_key_exists('meta', $listingsArray),
+                'top_level_keys' => array_keys($listingsArray),
+                'filters' => [
+                    'q' => $request->string('q')->toString(),
+                    'status' => $request->string('status')->toString(),
+                    'tier' => $request->string('tier')->toString(),
+                    'category_id' => $request->input('category_id'),
+                    'expiry' => $request->string('expiry')->toString(),
+                    'page' => $request->integer('page', 1),
+                    'per_page' => $perPage,
+                ],
+                'user_agent_mobile' => str_contains(strtolower($request->userAgent() ?? ''), 'mobile'),
+            ],
+            'timestamp' => (int) round(microtime(true) * 1000),
+        ])."\n";
+        @file_put_contents(storage_path('logs/debug-e536ff.log'), $agentPayload, FILE_APPEND);
+        @file_put_contents('/tmp/debug-e536ff.log', $agentPayload, FILE_APPEND);
+        // #endregion
+
         $stats = [
             'published' => Listing::query()
                 ->where(function ($q) {

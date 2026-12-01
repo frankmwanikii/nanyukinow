@@ -974,11 +974,59 @@ export function Pagination({
         setGoto(String(current).padStart(2, '0'));
     }, [current]);
 
-    if ((!links || links.length <= 3) && !meta) {
+    const earlyExitNoLinks = (!links || links.length <= 3) && !meta;
+    const earlyExitSinglePage =
+        last <= 1 && !onPerPageChange && (total == null || total === 0);
+
+    // #region agent log
+    useEffect(() => {
+        fetch('http://localhost:7903/ingest/91b92134-62bc-40bd-b282-1bd64592d05d', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Debug-Session-Id': 'e536ff',
+            },
+            body: JSON.stringify({
+                sessionId: 'e536ff',
+                runId: 'pre-fix',
+                hypothesisId: 'B,C',
+                location: 'Components/Admin/ui.jsx:Pagination',
+                message: 'Pagination render decision',
+                data: {
+                    current,
+                    last,
+                    from,
+                    to,
+                    total,
+                    perPage,
+                    linksLength: links?.length ?? 0,
+                    earlyExitNoLinks,
+                    earlyExitSinglePage,
+                    willRender: !(earlyExitNoLinks || earlyExitSinglePage),
+                    viewportWidth: typeof window !== 'undefined' ? window.innerWidth : null,
+                    path: typeof window !== 'undefined' ? window.location.pathname : null,
+                },
+                timestamp: Date.now(),
+            }),
+        }).catch(() => {});
+    }, [
+        current,
+        last,
+        from,
+        to,
+        total,
+        perPage,
+        links,
+        earlyExitNoLinks,
+        earlyExitSinglePage,
+    ]);
+    // #endregion
+
+    if (earlyExitNoLinks) {
         return null;
     }
 
-    if (last <= 1 && !onPerPageChange && (total == null || total === 0)) {
+    if (earlyExitSinglePage) {
         return null;
     }
 

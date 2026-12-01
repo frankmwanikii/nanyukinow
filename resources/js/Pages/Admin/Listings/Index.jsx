@@ -73,6 +73,9 @@ export default function Index({
         });
     }, [owners, ownerQuery]);
 
+    const listingTotal =
+        listings.meta?.total ?? listings.total ?? listings.data.length;
+
     const selectableIds = useMemo(
         () =>
             listings.data
@@ -129,6 +132,46 @@ export default function Index({
 
         return () => window.clearInterval(timer);
     }, []);
+
+    // #region agent log
+    useEffect(() => {
+        const titleTotal = listingTotal;
+        const resolvedTotal = listings.meta?.total ?? listings.total ?? listings.data.length;
+        fetch('http://localhost:7903/ingest/91b92134-62bc-40bd-b282-1bd64592d05d', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Debug-Session-Id': 'e536ff',
+            },
+            body: JSON.stringify({
+                sessionId: 'e536ff',
+                runId: 'post-fix',
+                hypothesisId: 'A,D,E',
+                location: 'Admin/Listings/Index.jsx:listings-props',
+                message: 'Client listings props vs displayed total',
+                data: {
+                    titleTotal,
+                    resolvedTotal,
+                    metaTotal: listings.meta?.total ?? null,
+                    flatTotal: listings.total ?? null,
+                    dataLength: listings.data?.length ?? null,
+                    currentPage: listings.meta?.current_page ?? listings.current_page ?? null,
+                    lastPage: listings.meta?.last_page ?? listings.last_page ?? null,
+                    hasMeta: Boolean(listings.meta),
+                    listingKeys: Object.keys(listings || {}),
+                    filters: local,
+                    viewportWidth: window.innerWidth,
+                    href: window.location.href,
+                    statusesOnPage: (listings.data || []).reduce((acc, row) => {
+                        acc[row.status] = (acc[row.status] || 0) + 1;
+                        return acc;
+                    }, {}),
+                },
+                timestamp: Date.now(),
+            }),
+        }).catch(() => {});
+    }, [listings, local, listingTotal]);
+    // #endregion
 
     const setSelect = (key, value) => {
         const next = { ...local, [key]: value };
@@ -423,7 +466,7 @@ export default function Index({
                 />
             ) : (
                 <DataCard
-                    title={`${listings.meta?.total ?? listings.data.length} listings`}
+                    title={`${listingTotal} listings`}
                     footer={
                         <Pagination
                             links={listings.links}
