@@ -99,4 +99,48 @@ class HomeHeroSlidesTest extends TestCase
                 ->where('heroSlides.1.showOnDesktop', false)
                 ->where('heroSlides.1.showOnMobile', true));
     }
+
+    public function test_home_rewrites_retired_hero_captions(): void
+    {
+        HeroSlides::save([
+            [
+                'id' => 'wildlife',
+                'image' => '/images/hero/slide-2.webp',
+                'title' => "Discover Nanyuki's wild side",
+                'credit' => 'Black rhinos on the Laikipia plains',
+                'alt' => 'Black rhinos on the Laikipia plains near Nanyuki',
+            ],
+            [
+                'id' => 'stay',
+                'image' => '/images/hero/bnb3.webp',
+                'title' => 'Your home away from home',
+                'credit' => 'Stone-walled guest stays in town',
+                'alt' => 'Warm stone-walled stay interior in Nanyuki',
+            ],
+            [
+                'id' => 'dining',
+                'image' => '/images/hero/slide_4.webp',
+                'title' => "Nanyuki's finest flavors",
+                'credit' => 'Dining with a Mount Kenya view',
+                'alt' => 'Dining with a view of Mount Kenya at dusk',
+            ],
+        ]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Home')
+                ->where(
+                    'heroSlides.0.credit',
+                    'Track the Big Five at Ol Pejeta Conservancy',
+                )
+                ->where(
+                    'heroSlides.1.credit',
+                    'Unwind at boutique lodges & eco-stays in Nanyuki',
+                )
+                ->where(
+                    'heroSlides.2.credit',
+                    "Savor Nanyuki's top restaurants, cafés & bush breakfasts",
+                ));
+    }
 }

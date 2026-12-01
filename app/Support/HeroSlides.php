@@ -179,20 +179,19 @@ class HeroSlides
                 $id = 'slide-'.($index + 1).'-'.Str::lower(Str::random(6));
             }
 
-            $rawTitle = trim((string) ($slide['title'] ?? ''));
-            $rawCredit = trim((string) ($slide['credit'] ?? ''));
-            $rawAlt = trim((string) ($slide['alt'] ?? ''));
+            $title = self::scrubLegacyField(
+                trim((string) ($slide['title'] ?? '')),
+                'title',
+            );
+            $credit = self::scrubLegacyField(
+                trim((string) ($slide['credit'] ?? '')),
+                'credit',
+            );
+            $alt = self::scrubLegacyField(
+                trim((string) ($slide['alt'] ?? '')),
+                'alt',
+            );
 
-            $title = self::scrubLegacyCopy($rawTitle);
-            $credit = self::scrubLegacyCopy($rawCredit);
-            $alt = self::scrubLegacyCopy($rawAlt);
-
-            if ($rawCredit !== '' && $credit === '') {
-                $credit = 'Track the Big Five at Ol Pejeta Conservancy';
-            }
-            if ($rawTitle !== '' && $title === '') {
-                $title = "Discover Nanyuki's wild side";
-            }
             if ($alt === '') {
                 $alt = $title !== '' ? $title : 'Homepage hero photo';
             }
@@ -220,20 +219,51 @@ class HeroSlides
     }
 
     /**
-     * Drop retired hero caption copy so it cannot resurface from old saves or caches.
+     * Retired default captions that still linger in phone caches / old saves.
+     *
+     * @return list<array{match: callable(string): bool, credit: string, title: string, alt: string}>
      */
-    private static function scrubLegacyCopy(string $value): string
+    private static function legacyCopyMap(): array
+    {
+        return [
+            [
+                'match' => static fn (string $normalized): bool => str_contains($normalized, 'laikipia plains')
+                    || (str_contains($normalized, 'rhino') && str_contains($normalized, 'plains')),
+                'credit' => 'Track the Big Five at Ol Pejeta Conservancy',
+                'title' => "Discover Nanyuki's wild side",
+                'alt' => "Discover Nanyuki's wild side",
+            ],
+            [
+                'match' => static fn (string $normalized): bool => str_contains($normalized, 'dining with a mount kenya view')
+                    || str_contains($normalized, 'dining with a view of mount kenya'),
+                'credit' => "Savor Nanyuki's top restaurants, cafés & bush breakfasts",
+                'title' => "Nanyuki's finest flavors",
+                'alt' => "Nanyuki's finest flavors",
+            ],
+            [
+                'match' => static fn (string $normalized): bool => str_contains($normalized, 'stone-walled guest stays')
+                    || str_contains($normalized, 'stone-walled stay interior'),
+                'credit' => 'Unwind at boutique lodges & eco-stays in Nanyuki',
+                'title' => 'Your home away from home',
+                'alt' => 'Your home away from home',
+            ],
+        ];
+    }
+
+    /**
+     * Replace retired hero caption copy so it cannot resurface from old saves or caches.
+     */
+    private static function scrubLegacyField(string $value, string $field): string
     {
         if ($value === '') {
             return '';
         }
 
         $normalized = Str::lower($value);
-        if (
-            str_contains($normalized, 'laikipia plains')
-            || (str_contains($normalized, 'rhino') && str_contains($normalized, 'plains'))
-        ) {
-            return '';
+        foreach (self::legacyCopyMap() as $entry) {
+            if (($entry['match'])($normalized)) {
+                return (string) ($entry[$field] ?? '');
+            }
         }
 
         return $value;

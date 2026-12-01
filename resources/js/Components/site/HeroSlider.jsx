@@ -55,30 +55,56 @@ const DEFAULT_HERO_PHOTOS = [
 
 const PHOTO_INTERVAL_MS = 9000;
 
-function scrubLegacyHeroCopy(value) {
+/** Retired default captions that still linger in phone caches / old saves. */
+const LEGACY_HERO_COPY = [
+    {
+        match: (n) =>
+            n.includes('laikipia plains') ||
+            (n.includes('rhino') && n.includes('plains')),
+        credit: 'Track the Big Five at Ol Pejeta Conservancy',
+        title: "Discover Nanyuki's wild side",
+        alt: "Discover Nanyuki's wild side",
+    },
+    {
+        match: (n) =>
+            n.includes('dining with a mount kenya view') ||
+            n.includes('dining with a view of mount kenya'),
+        credit: "Savor Nanyuki's top restaurants, cafés & bush breakfasts",
+        title: "Nanyuki's finest flavors",
+        alt: "Nanyuki's finest flavors",
+    },
+    {
+        match: (n) =>
+            n.includes('stone-walled guest stays') ||
+            n.includes('stone-walled stay interior'),
+        credit: 'Unwind at boutique lodges & eco-stays in Nanyuki',
+        title: 'Your home away from home',
+        alt: 'Your home away from home',
+    },
+];
+
+function findLegacyHeroCopy(value) {
+    const text = String(value || '').trim();
+    if (!text) {
+        return null;
+    }
+
+    const normalized = text.toLowerCase();
+    return LEGACY_HERO_COPY.find((entry) => entry.match(normalized)) || null;
+}
+
+function scrubLegacyHeroField(value, field) {
     const text = String(value || '').trim();
     if (!text) {
         return '';
     }
 
-    const normalized = text.toLowerCase();
-    if (
-        normalized.includes('laikipia plains') ||
-        (normalized.includes('rhino') && normalized.includes('plains'))
-    ) {
-        return '';
+    const legacy = findLegacyHeroCopy(text);
+    if (!legacy) {
+        return text;
     }
 
-    return text;
-}
-
-function scrubLegacyHeroCredit(value) {
-    const cleaned = scrubLegacyHeroCopy(value);
-    if (String(value || '').trim() !== '' && cleaned === '') {
-        return 'Track the Big Five at Ol Pejeta Conservancy';
-    }
-
-    return cleaned;
+    return legacy[field] || '';
 }
 
 function normalizeHeroPhotos(photos) {
@@ -102,9 +128,12 @@ function normalizeHeroPhotos(photos) {
                     photo.imageMobile.trim() !== ''
                         ? photo.imageMobile.trim()
                         : null,
-                alt: scrubLegacyHeroCopy(photo.alt || photo.title || 'Homepage hero photo'),
-                title: scrubLegacyHeroCopy(photo.title || ''),
-                credit: scrubLegacyHeroCredit(photo.credit || ''),
+                alt: scrubLegacyHeroField(
+                    photo.alt || photo.title || 'Homepage hero photo',
+                    'alt',
+                ),
+                title: scrubLegacyHeroField(photo.title || '', 'title'),
+                credit: scrubLegacyHeroField(photo.credit || '', 'credit'),
                 showOnDesktop: photo.showOnDesktop !== false,
                 showOnMobile: photo.showOnMobile !== false,
             };
