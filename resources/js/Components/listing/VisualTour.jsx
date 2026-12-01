@@ -518,7 +518,7 @@ export default function VisualTour({
                                     key={`${src}-slide-${index}`}
                                     type="button"
                                     onClick={() => openMosaicAt(index)}
-                                    className="relative aspect-[4/3] w-full min-w-full shrink-0 snap-center snap-always overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-mustard"
+                                    className="relative aspect-[1/1] w-full min-w-full shrink-0 snap-center snap-always overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-mustard"
                                     aria-label={`Open photo ${index + 1} of ${mobileCount}`}
                                 >
                                     {containImages ? (
