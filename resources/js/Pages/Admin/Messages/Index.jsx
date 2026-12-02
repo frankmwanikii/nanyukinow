@@ -3,6 +3,7 @@ import {
     AdminButton,
     AdminInput,
     AdminSelect,
+    AdminTextarea,
     Pagination,
 } from '@/Components/Admin/ui';
 import RichTextEditor from '@/Components/listing-form/RichTextEditor';
@@ -20,6 +21,7 @@ import {
     Plus,
     Search,
     Send,
+    Smartphone,
     Star,
     Trash2,
     Users,
@@ -143,6 +145,12 @@ function ComposeMenu({ open, onClose }) {
             icon: AtSign,
             title: 'Enter email address',
             sub: 'Type a new recipient manually',
+        },
+        {
+            mode: 'sms',
+            icon: Smartphone,
+            title: 'Send an SMS',
+            sub: 'Enter a Kenyan mobile number',
         },
     ];
 
@@ -279,6 +287,7 @@ function MailSidebar({ folder, statusFilter, counts }) {
 }
 
 function ComposePanel({ composeMode, counts, contacts, prefillTo = '' }) {
+    const isSms = composeMode === 'sms';
     const prefillContact = contacts.find(
         (c) => c.email?.toLowerCase() === prefillTo.toLowerCase(),
     );
@@ -286,10 +295,11 @@ function ComposePanel({ composeMode, counts, contacts, prefillTo = '' }) {
     const form = useForm({
         intent: 'send',
         mode: composeMode === 'group' ? 'audience' : 'single',
-        channel: 'email',
+        channel: isSms ? 'sms' : 'email',
         audience: 'all_members',
         to_email: prefillTo || '',
         to_name: prefillContact?.name || '',
+        to_phone: '',
         subject: '',
         body: '',
     });
@@ -308,6 +318,7 @@ function ComposePanel({ composeMode, counts, contacts, prefillTo = '' }) {
         group: ['Message a group', 'Send to members, plan tiers, or newsletter subscribers'],
         contact: ['Pick from contacts', 'Choose someone already registered'],
         email: ['Enter email address', 'Send to a new address manually'],
+        sms: ['Send an SMS', 'Send a text to one mobile number'],
     };
     const [title, sub] = titles[composeMode] || titles.group;
 
@@ -446,23 +457,44 @@ function ComposePanel({ composeMode, counts, contacts, prefillTo = '' }) {
                         </div>
                     ) : null}
 
+                    {isSms ? (
+                        <AdminInput
+                            label="Mobile number"
+                            type="tel"
+                            value={form.data.to_phone}
+                            onChange={(e) => form.setData('to_phone', e.target.value)}
+                            error={form.errors.to_phone}
+                            placeholder="0712 345 678"
+                        />
+                    ) : null}
+
                     <AdminInput
-                        label="Subject"
+                        label={isSms ? 'Subject (internal)' : 'Subject'}
                         value={form.data.subject}
                         onChange={(e) => form.setData('subject', e.target.value)}
                         error={form.errors.subject}
                         placeholder="Payment received — …"
                     />
-                    <RichTextEditor
-                        id="admin-compose-message"
-                        label="Message"
-                        value={form.data.body}
-                        onChange={(html) => form.setData('body', html)}
-                        error={form.errors.body}
-                        placeholder="Write your email…"
-                        allowImages={false}
-                        compact
-                    />
+                    {isSms ? (
+                        <AdminTextarea
+                            label="Message"
+                            value={form.data.body}
+                            onChange={(e) => form.setData('body', e.target.value)}
+                            error={form.errors.body}
+                            rows={5}
+                        />
+                    ) : (
+                        <RichTextEditor
+                            id="admin-compose-message"
+                            label="Message"
+                            value={form.data.body}
+                            onChange={(html) => form.setData('body', html)}
+                            error={form.errors.body}
+                            placeholder="Write your email…"
+                            allowImages={false}
+                            compact
+                        />
+                    )}
                 </div>
 
                 <div className="flex flex-wrap items-center justify-end gap-2 border-t border-olive-100 px-6 py-4 dark:border-olive-800">
@@ -738,7 +770,7 @@ function MailList({
                     <Inbox className="mb-3 h-8 w-8 text-olive-300" />
                     <p className="max-w-md text-sm text-olive-500">
                         {folder === 'sent'
-                            ? 'No sent emails logged yet. Compose a message to get started.'
+                            ? 'No sent messages logged yet. Compose a message to get started.'
                             : folder === 'drafts'
                               ? 'No drafts saved yet.'
                               : folder === 'starred'
@@ -895,6 +927,7 @@ export default function Index({
                     <div className="min-w-0 bg-white dark:bg-olive-950">
                         {showCompose ? (
                             <ComposePanel
+                                key={composeMode === 'sms' ? 'sms' : 'email'}
                                 composeMode={composeMode}
                                 counts={counts}
                                 contacts={contacts}

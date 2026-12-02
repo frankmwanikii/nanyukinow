@@ -12,7 +12,10 @@ use App\Models\Message;
 use App\Models\NewsletterSubscriber;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class MessagesTest extends TestCase
@@ -177,8 +180,10 @@ class MessagesTest extends TestCase
         ]);
     }
 
-    public function test_sms_broadcast_is_saved_but_not_delivered(): void
+    public function test_sms_broadcast_preserves_the_message_when_mobitech_is_not_configured(): void
     {
+        config(['services.mobitech.api_key' => null]);
+        Http::preventStrayRequests();
         Mail::fake();
 
         $admin = User::factory()->create(['is_admin' => true]);
@@ -197,14 +202,155 @@ class MessagesTest extends TestCase
                 'subject' => 'Flash offer',
                 'body' => '20% off stays this weekend',
             ])
-            ->assertRedirect(route('admin.messages.index', ['folder' => 'sent']));
+            ->assertRedirect(route('admin.messages.index', ['folder' => 'compose']))
+            ->assertSessionHas('error', 'Mobitech SMS is missing an API key or sender ID.')
+            ->assertSessionHas('_old_input.body', '20% off stays this weekend');
 
         Mail::assertNothingSent();
+        Http::assertNothingSent();
+        $this->assertDatabaseCount('communication_campaigns', 0);
+    }
+
+    public function test_admin_can_send_sms_to_one_mobile_number(): void
+    {
+        $this->configureMobitech();
+        Http::fake([
+            'https://sms.example.test/sms/sendsms' => Http::response([
+                ['status_code' => '1000', 'message_id' => 123],
+            ]),
+        ]);
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.messages.index', ['folder' => 'compose', 'compose' => 'sms']))
+            ->assertInertia(fn ($page) => $page->component('Admin/Messages/Index')->where('composeMode', 'sms'));
+
+        $this->post(route('admin.messages.store'), [
+            'mode' => 'single',
+            'channel' => 'sms',
+            'to_phone' => '0712 345 678',
+            'subject' => 'Internal reference',
+            'body' => "Fish & chips\nVisit https://example.com/?a=1&b=2",
+        ])
+            ->assertRedirect(route('admin.messages.index', ['folder' => 'sent']))
+            ->assertSessionHas('success', 'Mobitech accepted 1 of 1 SMS submissions.');
+
+        Http::assertSentCount(1);
+        Http::assertSent(fn (Request $request): bool => $request->method() === 'POST'
+            && $request->url() === 'https://sms.example.test/sms/sendsms'
+            && $request->hasHeader('h_api_key', 'fake-mobitech-key')
+            && $request->data() === [
+                'mobile' => '+254712345678',
+                'response_type' => 'json',
+                'sender_name' => 'FULL_CIRCLE',
+                'service_id' => 0,
+                'message' => "Fish & chips\nVisit https://example.com/?a=1&b=2",
+            ]);
+        $this->assertDatabaseHas('communication_logs', [
+            'channel' => 'sms',
+            'recipient_name' => '+254712345678',
+            'status' => 'sent',
+        ]);
+        $this->assertDatabaseHas('communication_campaigns', [
+            'channel' => 'sms',
+            'status' => CommunicationCampaign::STATUS_SENT,
+            'recipient_count' => 1,
+            'sent_count' => 1,
+            'failed_count' => 0,
+        ]);
+    }
+
+    #[TestWith([null, 'Enter a mobile number.'])]
+    #[TestWith(['invalid0712345678', 'Enter a valid Kenyan mobile number.'])]
+    public function test_single_sms_requires_a_valid_mobile_number(?string $phone, string $error): void
+    {
+        $this->configureMobitech();
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.messages.store'), [
+                'mode' => 'single',
+                'channel' => 'sms',
+                'to_phone' => $phone,
+                'subject' => 'Internal reference',
+                'body' => 'Hello',
+            ])
+            ->assertSessionHasErrors(['to_phone' => $error]);
+
+        Http::assertNothingSent();
+        $this->assertDatabaseCount('communication_campaigns', 0);
+    }
+
+    #[TestWith(['rejected'])]
+    #[TestWith(['connection'])]
+    public function test_sms_is_logged_as_failed_when_acceptance_is_unconfirmed(string $failure): void
+    {
+        $this->configureMobitech();
+        Http::fake([
+            'https://sms.example.test/sms/sendsms' => $failure === 'connection'
+                ? Http::failedConnection()
+                : Http::response([['status_code' => '1001']]),
+        ]);
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.messages.store'), [
+                'mode' => 'single',
+                'channel' => 'sms',
+                'to_phone' => '+254112345678',
+                'subject' => 'Internal reference',
+                'body' => 'Hello',
+            ])
+            ->assertRedirect(route('admin.messages.index', ['folder' => 'sent']))
+            ->assertSessionHas('error', 'Mobitech accepted 0 of 1 SMS submissions.');
 
         $this->assertDatabaseHas('communication_campaigns', [
             'channel' => 'sms',
             'status' => CommunicationCampaign::STATUS_FAILED,
             'sent_count' => 0,
+            'failed_count' => 1,
+        ]);
+        $this->assertDatabaseHas('communication_logs', [
+            'channel' => 'sms',
+            'recipient_name' => '+254112345678',
+            'status' => 'failed',
+        ]);
+    }
+
+    public function test_sms_broadcast_deduplicates_mobile_numbers_and_tracks_partial_acceptance(): void
+    {
+        $this->configureMobitech();
+        Http::fake([
+            'https://sms.example.test/sms/sendsms' => Http::sequence()
+                ->push([['status_code' => 1000]])
+                ->pushStatus(503),
+        ]);
+        $admin = User::factory()->create(['is_admin' => true, 'phone' => null]);
+        User::factory()->create(['name' => 'First', 'phone' => '0712345678']);
+        User::factory()->create(['name' => 'Duplicate', 'phone' => '254712345678']);
+        User::factory()->create(['name' => 'Second', 'phone' => '0112345678']);
+        User::factory()->create(['phone' => 'invalid']);
+
+        $this->actingAs($admin)
+            ->post(route('admin.messages.store'), [
+                'mode' => 'audience',
+                'channel' => 'sms',
+                'audience' => 'all_members',
+                'subject' => 'Internal reference',
+                'body' => '<p>Hello <strong>there</strong></p>',
+            ])
+            ->assertRedirect(route('admin.messages.index', ['folder' => 'sent']))
+            ->assertSessionHas('success', 'Mobitech accepted 1 of 2 SMS submissions.');
+
+        Http::assertSentCount(2);
+        Http::assertSent(fn (Request $request): bool => $request['mobile'] === '+254712345678'
+            && $request['message'] === 'Hello there');
+        $this->assertDatabaseHas('communication_campaigns', [
+            'channel' => 'sms',
+            'status' => CommunicationCampaign::STATUS_PARTIAL,
+            'recipient_count' => 2,
+            'sent_count' => 1,
+            'failed_count' => 1,
         ]);
     }
 
@@ -227,5 +373,16 @@ class MessagesTest extends TestCase
             'subject' => 'Draft subject',
             'status' => CommunicationCampaign::STATUS_DRAFT,
         ]);
+    }
+
+    private function configureMobitech(): void
+    {
+        config([
+            'services.mobitech.api_key' => 'fake-mobitech-key',
+            'services.mobitech.sender_name' => 'FULL_CIRCLE',
+            'services.mobitech.service_id' => 0,
+            'services.mobitech.base_url' => 'https://sms.example.test',
+        ]);
+        Http::preventStrayRequests();
     }
 }

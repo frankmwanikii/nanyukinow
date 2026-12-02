@@ -202,6 +202,16 @@ function CoverLogoStage({
                         ) : null}
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
+                        {onBrowseCover ? (
+                            <button
+                                type="button"
+                                onClick={onBrowseCover}
+                                className="inline-flex items-center gap-1.5 bg-olive-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-olive-800 sm:text-sm"
+                            >
+                                <Upload className="h-4 w-4" />
+                                Upload
+                            </button>
+                        ) : null}
                         {eventCardCover && onCropFromPoster ? (
                             <button
                                 type="button"
@@ -215,7 +225,7 @@ function CoverLogoStage({
                             <button
                                 type="button"
                                 onClick={onOpenLibraryCover}
-                                className="inline-flex items-center gap-1.5 bg-olive-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-olive-800 sm:text-sm"
+                                className="inline-flex items-center gap-1.5 border border-olive-300 bg-white px-3.5 py-2 text-xs font-semibold text-olive-900 transition hover:bg-olive-50 sm:text-sm"
                             >
                                 <Images className="h-4 w-4" />
                                 Open gallery
@@ -233,9 +243,17 @@ function CoverLogoStage({
                 </p>
                 <DropZone
                     onFiles={onFileCover}
-                    className="overflow-hidden rounded-xl bg-olive-100 ring-1 ring-olive-200/80 dark:bg-olive-950 dark:ring-olive-700"
+                    className={`overflow-hidden rounded-xl bg-olive-100 ring-1 ring-olive-200/80 dark:bg-olive-950 dark:ring-olive-700 ${
+                        eventCardCover ? 'max-w-md' : ''
+                    }`}
                 >
-                    <div className="group relative h-56 w-full overflow-hidden bg-gradient-to-br from-olive-50 via-white to-olive-100/80 sm:h-72">
+                    <div
+                        className={`group relative w-full overflow-hidden bg-gradient-to-br from-olive-50 via-white to-olive-100/80 ${
+                            eventCardCover
+                                ? 'aspect-[4/3]'
+                                : 'h-56 sm:h-72'
+                        }`}
+                    >
                         {coverPreview ? (
                             <>
                                 <button
@@ -269,7 +287,7 @@ function CoverLogoStage({
                                 </span>
                                 <span className="text-sm font-semibold text-olive-900 dark:text-olive-100">
                                     {eventCardCover
-                                        ? 'Add card cover'
+                                        ? 'Upload card cover'
                                         : 'Drop cover photo here'}
                                 </span>
                                 <span className="text-xs text-olive-500 dark:text-olive-400">

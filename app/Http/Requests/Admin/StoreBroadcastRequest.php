@@ -3,6 +3,8 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\CommunicationCampaign;
+use App\Support\MobitechSms;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -20,6 +22,8 @@ class StoreBroadcastRequest extends FormRequest
     {
         $mode = $this->string('mode')->toString();
         $isDraft = $this->string('intent')->toString() === 'draft';
+        $isSms = $this->input('channel') === CommunicationCampaign::CHANNEL_SMS;
+        $isSingleSend = $mode === 'single' && ! $isDraft;
 
         return [
             'intent' => ['nullable', 'string', Rule::in(['send', 'draft'])],
@@ -32,10 +36,22 @@ class StoreBroadcastRequest extends FormRequest
                 Rule::in(CommunicationCampaign::AUDIENCES),
             ],
             'to_email' => [
-                Rule::requiredIf($mode === 'single' && ! $isDraft),
+                Rule::requiredIf($isSingleSend && ! $isSms),
                 'nullable',
                 'email',
                 'max:255',
+            ],
+            'to_phone' => [
+                'bail',
+                Rule::requiredIf($isSingleSend && $isSms),
+                'nullable',
+                'string',
+                'max:32',
+                function (string $attribute, string $value, Closure $fail): void {
+                    if (MobitechSms::normalizePhone($value) === null) {
+                        $fail('Enter a valid Kenyan mobile number.');
+                    }
+                },
             ],
             'to_name' => ['nullable', 'string', 'max:120'],
             'subject' => ['required', 'string', 'max:160'],
@@ -52,6 +68,7 @@ class StoreBroadcastRequest extends FormRequest
             'subject.required' => 'Add a subject line.',
             'body.required' => 'Write a message before sending.',
             'to_email.required' => 'Choose or enter a recipient.',
+            'to_phone.required' => 'Enter a mobile number.',
         ];
     }
 }

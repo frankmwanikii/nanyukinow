@@ -12,6 +12,7 @@ use App\Models\NewsletterSubscriber;
 use App\Models\User;
 use App\Support\AdminCommunications;
 use App\Support\AdminNotifications;
+use App\Support\MobitechSms;
 use App\Support\SafeHtml;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,7 +39,7 @@ class MessageController extends Controller
         }
 
         $composeMode = $request->string('compose')->toString();
-        if (! in_array($composeMode, ['group', 'contact', 'email'], true)) {
+        if (! in_array($composeMode, ['group', 'contact', 'email', 'sms'], true)) {
             $composeMode = 'group';
         }
 
@@ -284,13 +285,17 @@ class MessageController extends Controller
         ]);
     }
 
-    public function store(StoreBroadcastRequest $request): RedirectResponse
+    public function store(StoreBroadcastRequest $request, MobitechSms $sms): RedirectResponse
     {
         $data = $request->validated();
         $intent = $data['intent'] ?? 'send';
         $channel = $data['channel'];
         $mode = $data['mode'];
-        $data['body'] = SafeHtml::sanitizeMessage($data['body'] ?? '');
+        $isSms = $channel === CommunicationCampaign::CHANNEL_SMS;
+        $isSingleSms = $isSms && $mode === 'single';
+        $data['body'] = $isSingleSms
+            ? nl2br(e($data['body']), false)
+            : SafeHtml::sanitizeMessage($data['body'] ?? '');
 
         if (SafeHtml::plainTextLength($data['body']) < 1) {
             throw ValidationException::withMessages([
@@ -317,7 +322,15 @@ class MessageController extends Controller
                 ->with('success', 'Draft saved.');
         }
 
-        if ($mode === 'single') {
+        if ($isSingleSms) {
+            $phone = MobitechSms::normalizePhone($data['to_phone']);
+            $recipients = collect([[
+                'email' => '',
+                'name' => $phone,
+                'phone' => $phone,
+            ]]);
+            $audience = CommunicationCampaign::AUDIENCE_ALL_MEMBERS;
+        } elseif ($mode === 'single') {
             $recipients = collect([[
                 'email' => strtolower(trim((string) $data['to_email'])),
                 'name' => trim((string) ($data['to_name'] ?? '')) ?: (string) $data['to_email'],
@@ -329,18 +342,29 @@ class MessageController extends Controller
             $recipients = AdminCommunications::recipientsFor($audience);
         }
 
-        if ($channel === CommunicationCampaign::CHANNEL_SMS) {
+        if ($isSms && ! $isSingleSms) {
             $recipients = $recipients
-                ->filter(fn (array $row) => filled($row['phone'] ?? null))
+                ->map(fn (array $row): array => [
+                    ...$row,
+                    'phone' => MobitechSms::normalizePhone($row['phone'] ?? ''),
+                ])
+                ->whereNotNull('phone')
+                ->unique('phone')
                 ->values();
         }
 
         if ($recipients->isEmpty()) {
             return back()
                 ->withInput()
-                ->with('error', $channel === CommunicationCampaign::CHANNEL_SMS
-                    ? 'No recipients with a phone number in that audience yet.'
+                ->with('error', $isSms
+                    ? 'No recipients with a valid Kenyan mobile number in that audience.'
                     : 'No recipients found.');
+        }
+
+        if ($isSms && ! $sms->isConfigured()) {
+            return back()
+                ->withInput()
+                ->with('error', 'Mobitech SMS is missing an API key or sender ID.');
         }
 
         $campaign = CommunicationCampaign::query()->create([
@@ -356,50 +380,33 @@ class MessageController extends Controller
             'sent_at' => now(),
         ]);
 
-        if ($channel === CommunicationCampaign::CHANNEL_SMS) {
-            foreach ($recipients as $recipient) {
-                CommunicationLog::query()->create([
-                    'campaign_id' => $campaign->id,
-                    'user_id' => $request->user()->id,
-                    'channel' => $channel,
-                    'recipient_email' => $recipient['email'],
-                    'recipient_name' => $recipient['name'],
-                    'subject' => $data['subject'],
-                    'body' => $data['body'],
-                    'status' => 'failed',
-                    'sent_at' => now(),
-                ]);
-            }
-
-            $campaign->update([
-                'status' => CommunicationCampaign::STATUS_FAILED,
-                'failed_count' => $recipients->count(),
-            ]);
-
-            return redirect()
-                ->route('admin.messages.index', ['folder' => 'sent'])
-                ->with('error', 'SMS isn’t connected yet — messages were logged but not delivered. Use Email for now.');
-        }
-
+        $smsText = $isSms
+            ? ($isSingleSms ? $request->validated('body') : SafeHtml::toPlainText($data['body']))
+            : '';
         $sent = 0;
-        $failed = 0;
 
         foreach ($recipients as $recipient) {
-            $ok = false;
-            try {
-                Mail::to($recipient['email'])->send(new AdminBroadcastMail(
-                    subjectLine: $data['subject'],
-                    bodyText: $data['body'],
-                    recipientName: $recipient['name'],
-                ));
-                $ok = true;
+            if ($isSms) {
+                $ok = $sms->send($recipient['phone'], $smsText);
+            } else {
+                $ok = false;
+                try {
+                    Mail::to($recipient['email'])->send(new AdminBroadcastMail(
+                        subjectLine: $data['subject'],
+                        bodyText: $data['body'],
+                        recipientName: $recipient['name'],
+                    ));
+                    $ok = true;
+                } catch (Throwable $e) {
+                    Log::warning('Admin broadcast failed', [
+                        'email' => $recipient['email'],
+                        'error' => $e->getMessage(),
+                    ]);
+                }
+            }
+
+            if ($ok) {
                 $sent++;
-            } catch (Throwable $e) {
-                $failed++;
-                Log::warning('Admin broadcast failed', [
-                    'email' => $recipient['email'],
-                    'error' => $e->getMessage(),
-                ]);
             }
 
             CommunicationLog::query()->create([
@@ -415,6 +422,7 @@ class MessageController extends Controller
             ]);
         }
 
+        $failed = $recipients->count() - $sent;
         $campaign->update([
             'status' => match (true) {
                 $sent === 0 => CommunicationCampaign::STATUS_FAILED,
@@ -428,6 +436,10 @@ class MessageController extends Controller
         $message = $failed > 0
             ? "Sent {$sent} of {$recipients->count()} messages ({$failed} failed)."
             : "Sent to {$sent} recipient".($sent === 1 ? '' : 's').'.';
+
+        if ($isSms) {
+            $message = "Mobitech accepted {$sent} of {$recipients->count()} SMS submissions.";
+        }
 
         return redirect()
             ->route('admin.messages.index', ['folder' => 'sent'])

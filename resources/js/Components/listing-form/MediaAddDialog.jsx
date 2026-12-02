@@ -20,11 +20,11 @@ const TARGET_COPY = {
         urlHint: 'Use a direct link to an image',
     },
     cover: {
-        menu: 'Replace cover',
+        menu: 'Replace card cover',
         library: 'Choose cover from gallery',
         url: 'Cover image URL',
         back: 'Back to photos',
-        uploadHint: 'Upload a new cover from this device',
+        uploadHint: 'Upload a 1600 × 1200 px (4:3) image from this device',
         libraryHint: 'Pick an existing image as the cover',
         urlHint: 'Use a direct link for the cover',
     },
