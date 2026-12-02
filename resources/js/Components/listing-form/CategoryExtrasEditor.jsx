@@ -1888,13 +1888,17 @@ export default function CategoryExtrasEditor({
                                     {schedule.map((item, index) => (
                                         <li
                                             key={`sched-${index}`}
-                                            className="grid gap-2 rounded-xl border border-olive-100 bg-olive-50/40 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end"
+                                            className="grid gap-2 rounded-xl border border-olive-100 bg-olive-50/40 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(7.5rem,9rem)_auto] sm:items-end"
                                         >
-                                            <div>
-                                                <label className={label}>
+                                            <div className="min-w-0">
+                                                <label
+                                                    className={label}
+                                                    htmlFor={`day_plan_label_${index}`}
+                                                >
                                                     Label
                                                 </label>
                                                 <input
+                                                    id={`day_plan_label_${index}`}
                                                     className={field}
                                                     value={item.label || ''}
                                                     onChange={(e) =>
@@ -1910,13 +1914,20 @@ export default function CategoryExtrasEditor({
                                                     placeholder="Last entry"
                                                 />
                                             </div>
-                                            <div>
-                                                <label className={label}>
-                                                    Value
+                                            <div className="min-w-0">
+                                                <label
+                                                    className={label}
+                                                    htmlFor={`day_plan_time_${index}`}
+                                                >
+                                                    Time
                                                 </label>
                                                 <input
+                                                    id={`day_plan_time_${index}`}
+                                                    type="time"
                                                     className={field}
-                                                    value={item.value || ''}
+                                                    value={toTimeInputValue(
+                                                        item.value,
+                                                    )}
                                                     onChange={(e) =>
                                                         updateItem(
                                                             'event_schedule',
@@ -1927,7 +1938,6 @@ export default function CategoryExtrasEditor({
                                                             },
                                                         )
                                                     }
-                                                    placeholder="21:00"
                                                 />
                                             </div>
                                             <RowActions
