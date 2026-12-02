@@ -68,8 +68,9 @@ export default function ListingCard({
     const [likeBusy, setLikeBusy] = useState(false);
     const href = listingHref(listing);
     const isEvent = listing.categoryKey === 'events';
+    // Prefer dedicated card cover (4:3). Fall back to full poster for older events.
     const cover = isEvent
-        ? listing.eventPoster || listing.image
+        ? listing.image || listing.eventPoster
         : listing.image;
     const dateLabel = isEvent
         ? eventCardDateLabel(listing.startDate)

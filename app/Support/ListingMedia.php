@@ -344,12 +344,17 @@ class ListingMedia
     }
 
     /**
-     * For events, one flyer is both poster and cover. Prefer poster when set.
+     * Events keep a full poster and a separate 4:3 card cover when both exist.
+     * Fill a missing side from the other so older single-image listings still work.
      *
      * @return array{0: ?string, 1: ?string} [imageUrl, posterUrl]
      */
     public static function syncEventCoverAndPoster(?string $imageUrl, ?string $posterUrl): array
     {
+        if ($imageUrl && $posterUrl) {
+            return [$imageUrl, $posterUrl];
+        }
+
         if ($posterUrl) {
             return [$posterUrl, $posterUrl];
         }

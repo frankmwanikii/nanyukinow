@@ -23,11 +23,13 @@ export default function ListingImageCropModal({
     fileName = 'photo.jpg',
     aspect = 4 / 3,
     title = 'Crop image',
+    hint = null,
     cropShape = 'rect',
     maxSize = 1400,
     onCancel,
     onComplete,
 }) {
+    const freeAspect = aspect == null;
     const [crop, setCrop] = useState({ x: 0, y: 0 });
     const [zoom, setZoom] = useState(1);
     const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
@@ -91,9 +93,15 @@ export default function ListingImageCropModal({
             <div className="border-b border-olive-100 px-5 py-4">
                 <h3 className="text-base font-semibold text-olive-950">{title}</h3>
                 <p className="mt-1 text-sm text-olive-500">
-                    Drag to reposition, then zoom. Or skip cropping and keep the
-                    original layout.
+                    {freeAspect
+                        ? 'Drag to reposition, then zoom. Or skip cropping and keep the original layout.'
+                        : 'Drag to reposition, then zoom to fit the frame. Or skip cropping and keep the original layout.'}
                 </p>
+                {hint ? (
+                    <p className="mt-2 text-sm font-medium text-olive-700">
+                        {hint}
+                    </p>
+                ) : null}
             </div>
 
             <div className="relative h-72 bg-olive-950 sm:h-80">
@@ -103,11 +111,11 @@ export default function ListingImageCropModal({
                     </div>
                 ) : (
                     <Cropper
-                        key={imageSrc.slice(0, 64)}
+                        key={`${imageSrc.slice(0, 64)}-${freeAspect ? 'free' : aspect}`}
                         image={imageSrc}
                         crop={crop}
                         zoom={zoom}
-                        aspect={aspect}
+                        {...(freeAspect ? {} : { aspect })}
                         cropShape={cropShape}
                         showGrid
                         onCropChange={setCrop}

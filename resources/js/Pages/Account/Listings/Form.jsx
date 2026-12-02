@@ -2120,7 +2120,7 @@ export default function Form({
                                         posterPreview={posterPreview}
                                         galleryItems={galleryItems}
                                         showPoster={isEvents}
-                                        hideCover={isEvents}
+                                        hideCover={false}
                                         maxGallery={galleryMax}
                                         maxPerSpace={galleryPerRoomMax}
                                         categorized={
@@ -2236,19 +2236,15 @@ export default function Form({
                                                       url || preview,
                                                   );
                                             setPosterPreview(nextPreview);
-                                            setCoverPreview(nextPreview);
+                                            // Keep card cover (image_url) independent of the full poster.
                                             patch({
                                                 event_poster: file || null,
                                                 event_poster_url: nextUrl,
-                                                cover: null,
-                                                image_url: nextUrl || '',
                                             });
                                             if (nextPreview || nextUrl) {
                                                 form.clearErrors(
                                                     'event_poster',
                                                     'event_poster_url',
-                                                    'cover',
-                                                    'image_url',
                                                 );
                                             } else {
                                                 form.setError(

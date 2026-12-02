@@ -26,8 +26,9 @@ export default function NyukiListingCard({ listing, showPhotos = false }) {
 
     const href = listing.href || listingHref(listing);
     const isEvent = listing.categoryKey === 'events';
+    // Prefer dedicated card cover (4:3). Fall back to full poster for older events.
     const cover = isEvent
-        ? listing.eventPoster || listing.image
+        ? listing.image || listing.eventPoster
         : listing.image;
     const dateLabel = isEvent && !listing.schedule ? eventCardDateLabel(listing.startDate) : null;
     const place = listing.location || listing.city || null;

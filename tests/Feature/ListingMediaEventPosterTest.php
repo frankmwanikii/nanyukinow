@@ -9,14 +9,14 @@ use Tests\TestCase;
 class ListingMediaEventPosterTest extends TestCase
 {
     #[Test]
-    public function sync_prefers_poster_as_cover(): void
+    public function sync_keeps_distinct_cover_and_poster(): void
     {
         [$image, $poster] = ListingMedia::syncEventCoverAndPoster(
             '/storage/listings/covers/a.jpg',
             '/storage/listings/posters/b.jpg',
         );
 
-        $this->assertSame('/storage/listings/posters/b.jpg', $image);
+        $this->assertSame('/storage/listings/covers/a.jpg', $image);
         $this->assertSame('/storage/listings/posters/b.jpg', $poster);
     }
 

@@ -544,18 +544,32 @@ export default function ListingPreview({
                         <div className="space-y-5">
                             <dl>
                                 {isEvent ? (
-                                    <Row
-                                        label="Event poster"
-                                        value={
-                                            poster || cover ? (
-                                                <img
-                                                    src={poster || cover}
-                                                    alt=""
-                                                    className="h-28 w-20 rounded-lg bg-olive-950 object-contain ring-1 ring-olive-200"
-                                                />
-                                            ) : null
-                                        }
-                                    />
+                                    <>
+                                        <Row
+                                            label="Event poster"
+                                            value={
+                                                poster ? (
+                                                    <img
+                                                        src={poster}
+                                                        alt=""
+                                                        className="h-28 w-20 rounded-lg bg-olive-950 object-contain ring-1 ring-olive-200"
+                                                    />
+                                                ) : null
+                                            }
+                                        />
+                                        <Row
+                                            label="Card cover"
+                                            value={
+                                                cover || poster ? (
+                                                    <img
+                                                        src={cover || poster}
+                                                        alt=""
+                                                        className="h-24 w-36 rounded-lg object-cover ring-1 ring-olive-200"
+                                                    />
+                                                ) : null
+                                            }
+                                        />
+                                    </>
                                 ) : (
                                     <Row
                                         label="Cover"
