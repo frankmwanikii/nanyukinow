@@ -398,7 +398,7 @@ function PosterSlot({
     error = null,
 }) {
     return (
-        <div className="max-w-xl">
+        <div className="border border-olive-900/15 bg-olive-50/70 p-4 dark:border-olive-800 dark:bg-olive-950/50 sm:p-5">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                     <FieldLabel as="p" required>
@@ -414,61 +414,71 @@ function PosterSlot({
                     <button
                         type="button"
                         onClick={onOpenLibrary}
-                        className="inline-flex items-center gap-1.5 rounded-sm bg-olive-900 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-olive-800"
+                        className="inline-flex items-center gap-1.5 bg-olive-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-olive-800 sm:text-sm"
                     >
-                        <Images className="h-3.5 w-3.5" />
+                        <Images className="h-4 w-4" />
                         Open gallery
                     </button>
                 ) : null}
             </div>
-            <p className={`${help} mb-2.5`}>
+            <p className={`${help} mb-3`}>
                 This is the event cover on cards and the listing page. Portrait
                 or landscape both work. Tap the image to view it full size.
             </p>
-            <DropZone onFiles={onFile} className="overflow-hidden rounded-2xl">
-                {preview ? (
-                    <div className="group relative overflow-hidden rounded-2xl bg-olive-950 ring-1 ring-olive-200/80">
+            <DropZone
+                onFiles={onFile}
+                className="overflow-hidden rounded-xl bg-olive-100 ring-1 ring-olive-200/80 dark:bg-olive-950 dark:ring-olive-700"
+            >
+                <div className="group relative h-56 w-full overflow-hidden bg-gradient-to-br from-olive-50 via-white to-olive-100/80 sm:h-72">
+                    {preview ? (
+                        <>
+                            <button
+                                type="button"
+                                onClick={onView}
+                                className="absolute inset-0 flex cursor-zoom-in items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-mustard"
+                                aria-label="View event poster full size"
+                            >
+                                <img
+                                    src={preview}
+                                    alt=""
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-2xl"
+                                />
+                                <img
+                                    src={preview}
+                                    alt="Event poster"
+                                    className="relative z-10 max-h-full max-w-full object-contain transition duration-300 group-hover:scale-[1.01]"
+                                />
+                                <span className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-bold text-olive-900 shadow-soft">
+                                    View full size
+                                </span>
+                            </button>
+                            <HoverActions>
+                                <MediaToolbar
+                                    onView={onView}
+                                    onReplace={onBrowse}
+                                    onRemove={onClear}
+                                />
+                            </HoverActions>
+                        </>
+                    ) : (
                         <button
                             type="button"
-                            onClick={onView}
-                            className="relative flex aspect-[4/5] w-full cursor-zoom-in items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-mustard sm:aspect-[3/4]"
-                            aria-label="View event poster full size"
+                            onClick={onBrowse}
+                            className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center text-olive-600 transition hover:bg-mustard/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-mustard"
                         >
-                            <img
-                                src={preview}
-                                alt=""
-                                aria-hidden="true"
-                                className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-2xl"
-                            />
-                            <img
-                                src={preview}
-                                alt="Event poster"
-                                className="relative z-10 max-h-full max-w-full object-contain transition duration-300 group-hover:scale-[1.01]"
-                            />
-                            <span className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-bold text-olive-900 shadow-soft">
-                                View full size
+                            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-olive-100 dark:bg-olive-900 dark:ring-olive-700">
+                                <ImagePlus className="h-4 w-4 text-olive-700 dark:text-olive-300" />
+                            </span>
+                            <span className="text-sm font-semibold text-olive-900 dark:text-olive-100">
+                                Add event poster
+                            </span>
+                            <span className="text-xs text-olive-500 dark:text-olive-400">
+                                Or click to upload · JPG, PNG, WebP
                             </span>
                         </button>
-                        <HoverActions>
-                            <MediaToolbar
-                                onView={onView}
-                                onReplace={onBrowse}
-                                onRemove={onClear}
-                            />
-                        </HoverActions>
-                    </div>
-                ) : (
-                    <button
-                        type="button"
-                        onClick={onBrowse}
-                        className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-2 rounded-sm bg-gradient-to-br from-olive-50 via-white to-olive-100/80 text-olive-600 ring-1 ring-dashed ring-olive-300 transition hover:bg-mustard/5 hover:ring-mustard sm:aspect-[3/4]"
-                    >
-                        <ImagePlus className="h-5 w-5" />
-                        <span className="text-xs font-semibold text-olive-900">
-                            Add event poster
-                        </span>
-                    </button>
-                )}
+                    )}
+                </div>
             </DropZone>
             {error ? (
                 <p
