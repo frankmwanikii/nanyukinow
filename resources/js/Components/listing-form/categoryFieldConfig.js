@@ -102,6 +102,17 @@ export const POPULAR_DRESS_CODES = [
     'No dress code',
 ];
 
+/** Fixed age-limit choices for Events (single select). */
+export const EVENT_AGE_LIMIT_OPTIONS = [
+    'All ages',
+    'Family friendly',
+    '13+',
+    '16+',
+    '18+',
+    '21+',
+    'Adults only',
+];
+
 /** Meal / board basis options for Stay. */
 export const MEAL_PLAN_OPTIONS = [
     'Self-catering',
@@ -682,8 +693,8 @@ export const CATEGORY_DETAIL_FIELDS = {
         {
             key: 'age_limit',
             label: 'Age limit',
-            type: 'text',
-            placeholder: 'e.g. 18+, All ages',
+            type: 'select',
+            options: EVENT_AGE_LIMIT_OPTIONS,
             minTier: 'featured',
         },
         {

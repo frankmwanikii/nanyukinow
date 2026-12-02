@@ -16,10 +16,13 @@ export default function useNyukiChat() {
             return;
         }
 
-        const history = messages.map((m) => ({
-            role: m.role,
-            content: m.body,
-        }));
+        const history = messages
+            .filter((message) => !message.pending && !message.error)
+            .slice(-12)
+            .map((message) => ({
+                role: message.role,
+                content: Array.from(message.body).slice(0, 4000).join(''),
+            }));
 
         const userId = `u-${Date.now()}`;
         const pendingId = `p-${Date.now()}`;
@@ -44,7 +47,7 @@ export default function useNyukiChat() {
                 prev.map((m) =>
                     m.id === pendingId
                         ? {
-                              id: `n-${Date.now()}`,
+                              id: pendingId,
                               role: 'assistant',
                               body:
                                   result.reply ||
@@ -67,7 +70,7 @@ export default function useNyukiChat() {
                 prev.map((m) =>
                     m.id === pendingId
                         ? {
-                              id: `n-${Date.now()}`,
+                              id: pendingId,
                               role: 'assistant',
                               body: message,
                               error: true,

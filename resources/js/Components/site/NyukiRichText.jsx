@@ -70,7 +70,7 @@ function renderInline(text, listings, keyPrefix = 'i') {
                     key={`${keyPrefix}-l-${listingHit.slug || n}-${n++}`}
                     href={listingHit.href}
                     prefetch
-                    className="font-semibold text-olive-950 underline decoration-mustard/80 underline-offset-[3px] transition hover:text-olive-800 hover:decoration-mustard"
+                    className="font-semibold text-olive-950 underline decoration-olive-400 underline-offset-[3px] transition hover:decoration-olive-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-600"
                 >
                     {full}
                 </Link>,
@@ -135,7 +135,10 @@ function stripNumber(line) {
 }
 
 function isHeadingLine(line) {
-    return /^\s*#{1,3}\s+\S/.test(line) || /:\s*$/.test(line.trim());
+    const label = line.trim();
+    return /^#{1,6}\s+\S/.test(label) ||
+        (label.length <= 72 && /:(?:\*\*|__)?$/.test(label)) ||
+        (/^__.+__$/.test(label) && label.length <= 72);
 }
 
 /**
@@ -169,7 +172,7 @@ export default function NyukiRichText({ text, listings = [] }) {
             blocks.push(
                 <ul
                     key={`ul-${blockKey++}`}
-                    className="my-2 list-disc space-y-1.5 pl-5 marker:text-mustard"
+                    className="list-disc space-y-2.5 pl-5 marker:text-olive-500"
                 >
                     {items.map((item, idx) => (
                         <li key={`li-${idx}`} className="pl-0.5">
@@ -190,7 +193,8 @@ export default function NyukiRichText({ text, listings = [] }) {
             blocks.push(
                 <ol
                     key={`ol-${blockKey++}`}
-                    className="my-2 list-decimal space-y-1.5 pl-5 marker:font-semibold marker:text-olive-700"
+                    start={Number(line.match(/^\s*(\d+)/)[1])}
+                    className="list-decimal space-y-2.5 pl-5 marker:font-semibold marker:text-olive-600"
                 >
                     {items.map((item, idx) => (
                         <li key={`oi-${idx}`} className="pl-0.5">
@@ -202,42 +206,42 @@ export default function NyukiRichText({ text, listings = [] }) {
             continue;
         }
 
-        // Gather a paragraph until blank / list
-        const para = [];
+        if (isHeadingLine(line)) {
+            const label = line.trim()
+                .replace(/^#{1,6}\s+/, '')
+                .replace(/^__(.+?)__(:?)$/, '$1$2');
+
+            blocks.push(
+                <h2
+                    key={`h-${blockKey++}`}
+                    className="border-l-2 border-mustard pl-2.5 text-[1.05em] font-bold leading-snug text-olive-950"
+                >
+                    {renderInline(label, listings, `h-${blockKey}`)}
+                </h2>,
+            );
+            i += 1;
+            continue;
+        }
+
+        const paragraph = [];
         while (
             i < lines.length &&
             lines[i].trim() !== '' &&
             !isBulletLine(lines[i]) &&
-            !isNumberedLine(lines[i])
+            !isNumberedLine(lines[i]) &&
+            !isHeadingLine(lines[i])
         ) {
-            para.push(lines[i]);
+            paragraph.push(lines[i]);
             i += 1;
         }
 
-        const joined = para.join(' ').replace(/\s+/g, ' ').trim();
-        const headingish =
-            para.length === 1 &&
-            (isHeadingLine(para[0].replace(/^#{1,3}\s+/, '')) ||
-                /^#{1,3}\s+/.test(para[0]));
-
-        if (headingish) {
-            const raw = para[0].replace(/^\s*#{1,3}\s+/, '').trim();
-            blocks.push(
-                <p
-                    key={`h-${blockKey++}`}
-                    className="mt-2.5 mb-1 font-display text-[15px] font-semibold text-olive-950 first:mt-0"
-                >
-                    {renderInline(raw, listings, `h-${blockKey}`)}
-                </p>,
-            );
-        } else {
-            blocks.push(
-                <p key={`p-${blockKey++}`} className="mb-2 last:mb-0">
-                    {renderInline(joined, listings, `p-${blockKey}`)}
-                </p>,
-            );
-        }
+        const joined = paragraph.join(' ').replace(/\s+/g, ' ').trim();
+        blocks.push(
+            <p key={`p-${blockKey++}`}>
+                {renderInline(joined, listings, `p-${blockKey}`)}
+            </p>,
+        );
     }
 
-    return <div className="nyuki-rich text-[inherit] leading-relaxed">{blocks}</div>;
+    return <div className="flex flex-col gap-3.5 leading-relaxed">{blocks}</div>;
 }

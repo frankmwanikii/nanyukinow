@@ -1,5 +1,6 @@
 import {
     CATEGORY_DETAIL_FIELDS,
+    EVENT_AGE_LIMIT_OPTIONS,
     PAYMENT_OPTIONS,
     POPULAR_DELIVERY_OPTIONS,
     POPULAR_DIETARY_OPTIONS,
@@ -891,19 +892,51 @@ export default function CategoryFields({
                                     >
                                         Age limit
                                     </label>
-                                    <input
-                                        id="detail_age_limit"
-                                        type="text"
-                                        className={field}
-                                        value={details.age_limit || ''}
-                                        onChange={(e) =>
-                                            setDetail(
-                                                'age_limit',
-                                                e.target.value,
+                                    {(() => {
+                                        const current = String(
+                                            details.age_limit || '',
+                                        ).trim();
+                                        const options =
+                                            current &&
+                                            !EVENT_AGE_LIMIT_OPTIONS.includes(
+                                                current,
                                             )
-                                        }
-                                        placeholder="e.g. 18+, All ages"
-                                    />
+                                                ? [
+                                                      current,
+                                                      ...EVENT_AGE_LIMIT_OPTIONS,
+                                                  ]
+                                                : EVENT_AGE_LIMIT_OPTIONS;
+
+                                        return (
+                                            <select
+                                                id="detail_age_limit"
+                                                className={field}
+                                                value={current}
+                                                onChange={(e) =>
+                                                    setDetail(
+                                                        'age_limit',
+                                                        e.target.value,
+                                                    )
+                                                }
+                                            >
+                                                <option value="">
+                                                    Select…
+                                                </option>
+                                                {options.map((opt) => (
+                                                    <option
+                                                        key={opt}
+                                                        value={opt}
+                                                    >
+                                                        {opt}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        );
+                                    })()}
+                                    <p className={help}>
+                                        Shown under tickets on the public
+                                        listing.
+                                    </p>
                                 </div>
                             ) : null}
                         </div>

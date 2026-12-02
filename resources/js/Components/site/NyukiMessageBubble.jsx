@@ -1,3 +1,4 @@
+import { NyukiMark } from '@/Components/site/Mark';
 import NyukiBusyPeek from '@/Components/site/NyukiBusyPeek';
 import NyukiFollowUps from '@/Components/site/NyukiFollowUps';
 import NyukiListingCard from '@/Components/site/NyukiListingCard';
@@ -16,72 +17,58 @@ export default function NyukiMessageBubble({
     compact = false,
     showSuggestions = false,
     onAsk,
-    suggestionsDisabled = false,
 }) {
-    const isUser = role === 'user';
-    const cards = !isUser && Array.isArray(citations) ? citations.slice(0, 4) : [];
-    const isBusyError = error && errorKind === 'busy';
+    if (role === 'user') {
+        return (
+            <div className="ml-auto w-fit max-w-[88%] rounded-2xl rounded-br-md bg-olive-900 px-4 py-2.5 text-sm leading-relaxed text-white sm:max-w-[75%]">
+                <span className="sr-only">You</span>
+                <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{body}</p>
+            </div>
+        );
+    }
 
-    let assistantBody = null;
-    if (isUser) {
-        assistantBody = <p className="whitespace-pre-wrap">{body}</p>;
-    } else if (pending) {
-        assistantBody = <NyukiThinkingStatus />;
-    } else if (isBusyError) {
-        assistantBody = <NyukiBusyPeek message={body} />;
-    } else {
-        assistantBody = <NyukiRichText text={body} listings={citations} />;
+    const cards = Array.isArray(citations) ? citations.slice(0, 4) : [];
+    let reply = <NyukiRichText text={body} listings={citations} />;
+
+    if (pending) {
+        reply = <NyukiThinkingStatus />;
+    } else if (error) {
+        reply = errorKind === 'busy'
+            ? <NyukiBusyPeek message={body} />
+            : <p className="whitespace-pre-wrap">{body}</p>;
     }
 
     return (
-        <div
-            className={`flex w-full flex-col gap-2.5 ${
-                isUser ? 'items-end' : 'items-start'
-            }`}
-        >
-            <div
-                className={`${
-                    compact
-                        ? 'max-w-[92%] text-[14px]'
-                        : 'max-w-[min(92%,22rem)] text-[15px] sm:max-w-[20rem]'
-                } rounded-2xl px-3.5 py-2.5 leading-relaxed shadow-sm ${
-                    isUser
-                        ? 'rounded-br-md bg-olive-900 text-white'
-                        : error
-                          ? 'rounded-bl-md border border-olive-900/15 bg-white text-olive-800'
-                          : pending
-                            ? 'rounded-bl-md border border-olive-900/8 bg-white/80 text-olive-600'
-                            : 'rounded-bl-md border border-olive-900/8 bg-white text-olive-900'
-                }`}
-            >
-                {assistantBody}
+        <div className="min-w-0">
+            <div className="mb-2.5 flex items-center gap-2.5">
+                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-mustard/25 text-olive-900">
+                    <NyukiMark className="h-5 w-5" />
+                </span>
+                <p className="text-sm font-bold text-olive-950">Nyuki AI</p>
             </div>
 
-            {cards.length > 0 ? (
-                <ul
-                    className={`grid w-full gap-2 ${
-                        compact
-                            ? 'max-w-[min(100%,22rem)]'
-                            : 'max-w-[min(100%,22rem)] sm:max-w-[20rem]'
-                    }`}
-                >
-                    {cards.map((listing) => (
-                        <li key={listing.id || listing.slug} className="min-w-0">
-                            <NyukiListingCard listing={listing} />
-                        </li>
-                    ))}
-                </ul>
-            ) : null}
+            <div className={`flex min-w-0 flex-col gap-4 ${compact ? '' : 'sm:pl-[2.625rem]'}`}>
+                <div className={`max-w-[65ch] text-olive-800 [overflow-wrap:anywhere] ${compact ? 'text-sm' : 'text-[15px] sm:text-base'} ${error ? 'rounded-xl border border-olive-200 bg-white p-3' : ''}`}>
+                    {reply}
+                </div>
 
-            {showSuggestions && !pending && !error ? (
-                <NyukiFollowUps
-                    followUps={followUps}
-                    exploreCta={exploreCta}
-                    onAsk={onAsk}
-                    disabled={suggestionsDisabled}
-                    compact={compact}
-                />
-            ) : null}
+                {cards.length > 0 && (
+                    <ul
+                        aria-label="Related listings"
+                        className={`grid min-w-0 grid-cols-1 gap-2 ${compact ? '' : 'sm:grid-cols-2'}`}
+                    >
+                        {cards.map((listing) => (
+                            <li key={listing.id || listing.slug} className="min-w-0">
+                                <NyukiListingCard listing={listing} />
+                            </li>
+                        ))}
+                    </ul>
+                )}
+
+                {showSuggestions && !pending && !error && (
+                    <NyukiFollowUps followUps={followUps} exploreCta={exploreCta} onAsk={onAsk} />
+                )}
+            </div>
         </div>
     );
 }
