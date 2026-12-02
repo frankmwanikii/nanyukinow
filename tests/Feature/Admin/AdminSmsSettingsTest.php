@@ -111,4 +111,22 @@ class AdminSmsSettingsTest extends TestCase
                 && $request['sender_name'] === 'FULL-CIRCLE';
         });
     }
+
+    public function test_invalid_stored_base_url_falls_back_to_config(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        $this->actingAs($admin)->get(route('admin.settings.index'))->assertOk();
+
+        SiteSetting::query()->where('key', 'mobitech_base_url')->update([
+            'value' => 'ttps://textapi.mobitechtechnologies.com',
+        ]);
+        SiteSetting::forgetCache();
+
+        config([
+            'services.mobitech.base_url' => 'https://sms.env.test',
+        ]);
+
+        $this->assertSame('https://sms.env.test', (new MobitechSms)->baseUrl());
+    }
 }

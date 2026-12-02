@@ -317,7 +317,6 @@ export default function VisualTour({
     title = 'Visual tour',
     hideTabs = false,
     containImages = false,
-    photoCaptions = null,
 }) {
     const spaces = useMemo(() => {
         const normalized = normalizeGallerySpaces(gallery);
@@ -747,11 +746,6 @@ export default function VisualTour({
                             ? `Photo ${lightboxSpacePos} of ${lightboxSpaceCount} · ${lightbox + 1}/${flat.length}`
                             : `${lightbox + 1} / ${flat.length}`
                     }
-                    footer={photoCaptions?.[lightbox] ? (
-                        <p className="mx-auto max-w-prose break-words text-center text-sm text-white sm:text-base">
-                            {photoCaptions[lightbox]}
-                        </p>
-                    ) : null}
                 />
             ) : null}
         </>

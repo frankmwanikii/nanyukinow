@@ -2695,14 +2695,6 @@ export function getListingDetail(listing) {
                     ? facts
                     : (explicit?.facts ?? base.facts),
         gallery,
-        galleryCaptions: listing.categoryKey === 'events' && live && Array.isArray(listing.gallery)
-            ? listing.gallery
-                .filter((photo) => {
-                    const src = typeof photo === 'string' ? photo : photo?.src;
-                    return src && src !== posterSrc;
-                })
-                .map((photo) => typeof photo?.caption === 'string' ? photo.caption : null)
-            : null,
         chips: mergedChips,
         reviews: live
             ? Array.isArray(listing.reviews)

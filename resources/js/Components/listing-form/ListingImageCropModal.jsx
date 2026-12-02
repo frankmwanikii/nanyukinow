@@ -26,7 +26,6 @@ export default function ListingImageCropModal({
     hint = null,
     cropShape = 'rect',
     maxSize = 1400,
-    allowOriginal = true,
     onCancel,
     onComplete,
 }) {
@@ -153,18 +152,16 @@ export default function ListingImageCropModal({
                     <p className="text-sm text-rose-600">{error}</p>
                 ) : null}
 
-                <div className="flex flex-wrap items-center gap-2">
-                    {allowOriginal ? (
-                        <button
-                            type="button"
-                            onClick={useWithoutCrop}
-                            disabled={busy || (!imageSrc && !originalFile)}
-                            className="rounded-sm border border-olive-200 px-4 py-2 text-sm font-semibold text-olive-800 transition hover:bg-olive-50 disabled:opacity-50"
-                        >
-                            {busy ? 'Working…' : 'Use original'}
-                        </button>
-                    ) : null}
-                    <div className="ml-auto flex flex-wrap gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <button
+                        type="button"
+                        onClick={useWithoutCrop}
+                        disabled={busy || (!imageSrc && !originalFile)}
+                        className="rounded-sm border border-olive-200 px-4 py-2 text-sm font-semibold text-olive-800 transition hover:bg-olive-50 disabled:opacity-50"
+                    >
+                        {busy ? 'Working…' : 'Use original'}
+                    </button>
+                    <div className="flex flex-wrap gap-2">
                         <button
                             type="button"
                             onClick={onCancel}

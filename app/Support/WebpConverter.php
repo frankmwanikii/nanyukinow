@@ -107,19 +107,10 @@ class WebpConverter
             return null;
         }
 
-        $isJpeg = in_array($extension, ['jpg', 'jpeg'], true);
-        if ($isJpeg && ! function_exists('exif_read_data')) {
-            return null;
-        }
-
         $image = static::createImageResource($absolutePath, $extension);
 
         if ($image === false) {
             return null;
-        }
-
-        if ($isJpeg) {
-            $image = self::orientJpeg($image, $absolutePath);
         }
 
         if (function_exists('imagepalettetotruecolor')) {
@@ -198,27 +189,6 @@ class WebpConverter
         }
 
         return $stats;
-    }
-
-    private static function orientJpeg(\GdImage $image, string $path): \GdImage
-    {
-        $metadata = @exif_read_data($path, 'IFD0');
-        $orientation = (int) ($metadata['Orientation'] ?? 1);
-
-        if (in_array($orientation, [2, 5, 7], true)) {
-            imageflip($image, IMG_FLIP_HORIZONTAL);
-        } elseif ($orientation === 4) {
-            imageflip($image, IMG_FLIP_VERTICAL);
-        }
-
-        $angle = match ($orientation) {
-            3 => 180,
-            5, 8 => 90,
-            6, 7 => -90,
-            default => 0,
-        };
-
-        return $angle === 0 ? $image : (imagerotate($image, $angle, 0) ?: $image);
     }
 
     /**

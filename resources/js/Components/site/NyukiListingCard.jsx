@@ -30,7 +30,6 @@ export default function NyukiListingCard({ listing, showPhotos = false }) {
     const cover = isEvent
         ? listing.image || listing.eventPoster
         : listing.image;
-    const fitsPoster = isEvent && cover && (!listing.eventPoster || cover === listing.eventPoster);
     const dateLabel = isEvent && !listing.schedule ? eventCardDateLabel(listing.startDate) : null;
     const place = listing.location || listing.city || null;
     const categoryLabel =
@@ -51,12 +50,12 @@ export default function NyukiListingCard({ listing, showPhotos = false }) {
                 onClick={() => trackAnalyticsEvent('Nyuki Listing Opened')}
                 className="group flex min-w-0 flex-1 items-stretch rounded-xl p-1.5 transition hover:bg-olive-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-600"
             >
-                {!hasGallery && <div className={`relative min-h-16 w-16 shrink-0 overflow-hidden rounded-xl ${fitsPoster ? 'bg-earth-dusk' : 'bg-olive-50'}`}>
+                {!hasGallery && <div className="relative min-h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-olive-50">
                     {cover ? (
                         <img
                             src={cover}
                             alt=""
-                            className={`absolute inset-0 h-full w-full ${fitsPoster ? 'object-contain' : 'object-cover motion-safe:transition motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]'}`}
+                            className="absolute inset-0 h-full w-full object-cover motion-safe:transition motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]"
                             loading="lazy"
                             decoding="async"
                             width={64}

@@ -55,11 +55,25 @@ class MobitechSms
     public function baseUrl(): string
     {
         $fromSettings = rtrim(trim((string) SiteSetting::getValue('mobitech_base_url', '')), '/');
-        if ($fromSettings !== '') {
+        if ($fromSettings !== '' && $this->isValidHttpBaseUrl($fromSettings)) {
             return $fromSettings;
         }
 
         return rtrim(trim((string) config('services.mobitech.base_url', 'https://textapi.mobitechtechnologies.com')), '/');
+    }
+
+    private function isValidHttpBaseUrl(string $url): bool
+    {
+        $parts = parse_url($url);
+
+        if (! is_array($parts)) {
+            return false;
+        }
+
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        $host = (string) ($parts['host'] ?? '');
+
+        return in_array($scheme, ['http', 'https'], true) && $host !== '';
     }
 
     public static function normalizePhone(string $phone): ?string

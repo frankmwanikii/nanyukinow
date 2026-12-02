@@ -3,8 +3,6 @@
 namespace App\Support;
 
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 
 class ListingGallery
 {
@@ -16,14 +14,13 @@ class ListingGallery
      * @param  list<UploadedFile|null>  $files
      * @param  list<mixed>  $fileMeta
      * @param  list<mixed>  $existingGallery  Current listing gallery; unchanged remotes skip re-import
-     * @return list<string|array{src: string, label?: string, kind?: string, caption?: string}>
+     * @return list<string|array{src: string, label: string, kind: string}>
      */
     public static function fromRequest(
         array $entries,
         array $files = [],
         array $fileMeta = [],
         array $existingGallery = [],
-        bool $eventPhotos = false,
     ): array {
         $gallery = [];
         $knownUrls = [];
@@ -35,36 +32,6 @@ class ListingGallery
         }
 
         foreach ($entries as $entry) {
-            if ($eventPhotos && is_array($entry) && (array_key_exists('caption', $entry) || array_key_exists('file_index', $entry))) {
-                if (array_key_exists('file_index', $entry)) {
-                    $index = $entry['file_index'];
-                    if (! is_int($index) || ! isset($files[$index])) {
-                        throw ValidationException::withMessages([
-                            'gallery_files' => 'Some event photos could not be uploaded. Try adding fewer photos at a time.',
-                        ]);
-                    }
-
-                    $url = ListingMedia::storeOrFail($files[$index], 'listings/gallery', 'gallery_files');
-                    unset($files[$index]);
-                } else {
-                    $raw = self::entryUrl($entry);
-                    $url = ListingMedia::persistPublicUrl(
-                        $raw,
-                        'listings/gallery',
-                        $raw !== null && isset($knownUrls[$raw]) ? $raw : null,
-                    );
-                }
-
-                if ($url !== null) {
-                    $caption = is_string($entry['caption'] ?? null)
-                        ? Str::limit(trim($entry['caption']), 160, '')
-                        : '';
-                    $gallery[] = $caption === '' ? $url : ['src' => $url, 'caption' => $caption];
-                }
-
-                continue;
-            }
-
             if (is_string($entry) && trim($entry) !== '') {
                 $raw = trim($entry);
                 $url = ListingMedia::persistPublicUrl(

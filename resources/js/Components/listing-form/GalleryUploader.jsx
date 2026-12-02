@@ -6,8 +6,6 @@ import { field, help, label } from './fieldStyles';
 import { srcToDataUrl } from '@/utils/cropImage';
 import { staySpaceLabel } from '@/data/stayTierFeatures';
 import {
-    ArrowDown,
-    ArrowUp,
     Expand,
     ImagePlus,
     Images,
@@ -26,6 +24,7 @@ const MAX_BYTES = 15 * 1024 * 1024;
 const DEFAULT_MAX_GALLERY = 12;
 
 /** Suggested upload sizes shown in the media form. Keep these short. */
+const POSTER_SIZE_HINT = 'Recommended: 1600 × 1200 px (4:3 landscape)';
 const CARD_COVER_SIZE_HINT = 'Recommended: 1600 × 1200 px (4:3)';
 const PLACE_COVER_SIZE_HINT = 'Recommended: 1600 × 1200 px (4:3)';
 
@@ -157,7 +156,6 @@ function HoverActions({ children }) {
  */
 function CoverLogoStage({
     coverPreview,
-    fallbackPoster = null,
     logoPreview,
     hideLogo = false,
     eventCardCover = false,
@@ -187,11 +185,11 @@ function CoverLogoStage({
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                         <FieldLabel as="p" required={!eventCardCover}>
-                            {eventCardCover ? 'Listing card image' : 'Cover image'}
+                            {eventCardCover ? 'Card cover' : 'Cover image'}
                         </FieldLabel>
                         {eventCardCover && !coverPreview ? (
                             <span className="rounded-full bg-olive-100 px-2 py-0.5 text-[10px] font-semibold text-olive-700">
-                                Optional
+                                Recommended
                             </span>
                         ) : null}
                         {coverPreview ? (
@@ -208,7 +206,7 @@ function CoverLogoStage({
                                 className="inline-flex items-center gap-1.5 bg-olive-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-olive-800 sm:text-sm"
                             >
                                 <Upload className="h-4 w-4" />
-                                {eventCardCover ? 'Upload another image' : 'Upload'}
+                                Upload
                             </button>
                         ) : null}
                         {eventCardCover && onCropFromPoster ? (
@@ -234,7 +232,7 @@ function CoverLogoStage({
                 </div>
                 <p className={`${help} mb-3`}>
                     {eventCardCover
-                        ? `Shown on directory cards. ${CARD_COVER_SIZE_HINT} for a custom image.`
+                        ? `Shown on directory cards. ${CARD_COVER_SIZE_HINT}.`
                         : `Shown on listing cards. ${PLACE_COVER_SIZE_HINT}.`}
                 </p>
                 <DropZone
@@ -250,13 +248,7 @@ function CoverLogoStage({
                                 : 'h-56 sm:h-72'
                         }`}
                     >
-                        {fallbackPoster ? (
-                            <img
-                                src={fallbackPoster}
-                                alt="Card preview with the whole poster"
-                                className="absolute inset-0 h-full w-full bg-earth-dusk object-contain"
-                            />
-                        ) : coverPreview ? (
+                        {coverPreview ? (
                             <>
                                 <button
                                     type="button"
@@ -299,20 +291,10 @@ function CoverLogoStage({
                         )}
                     </div>
                 </DropZone>
-                {eventCardCover && (coverPreview || fallbackPoster) ? (
-                    <button
-                        type="button"
-                        onClick={onClearCover}
-                        disabled={!coverPreview}
-                        className="mt-2 text-sm font-semibold text-olive-700 underline underline-offset-4 disabled:no-underline dark:text-olive-200"
-                    >
-                        Fit whole poster
-                    </button>
-                ) : null}
                 <div className="mt-3">
                     <label className={label} htmlFor="cover_image_url">
                         {eventCardCover
-                            ? 'Listing card image URL (optional)'
+                            ? 'Card cover URL (optional)'
                             : 'Cover image URL (optional)'}
                     </label>
                     <div className="flex flex-col gap-2 sm:flex-row">
@@ -479,30 +461,19 @@ function PosterSlot({
                         </span>
                     ) : null}
                 </div>
-                <div className="flex flex-wrap gap-2">
-                    {preview ? (
-                        <button
-                            type="button"
-                            onClick={onBrowse}
-                            className="inline-flex items-center gap-1.5 border border-olive-300 px-3.5 py-2 text-xs font-semibold text-olive-900 hover:bg-olive-100 dark:text-olive-100 dark:hover:bg-olive-800 sm:text-sm"
-                        >
-                            Replace poster
-                        </button>
-                    ) : null}
-                    {onOpenLibrary ? (
-                        <button
-                            type="button"
-                            onClick={onOpenLibrary}
-                            className="inline-flex items-center gap-1.5 bg-olive-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-olive-800 sm:text-sm"
-                        >
-                            <Images className="h-4 w-4" />
-                            Open gallery
-                        </button>
-                    ) : null}
-                </div>
+                {onOpenLibrary ? (
+                    <button
+                        type="button"
+                        onClick={onOpenLibrary}
+                        className="inline-flex items-center gap-1.5 bg-olive-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-olive-800 sm:text-sm"
+                    >
+                        <Images className="h-4 w-4" />
+                        Open gallery
+                    </button>
+                ) : null}
             </div>
             <p className={`${help} mb-3`}>
-                Upload a portrait or landscape poster. The full image appears on the event page.
+                Listing page cover. {POSTER_SIZE_HINT}. Tap to view full size.
             </p>
             <DropZone
                 onFiles={onFile}
@@ -526,7 +497,7 @@ function PosterSlot({
                                 <img
                                     src={preview}
                                     alt="Event poster"
-                                    className="relative z-10 max-h-full max-w-full object-contain"
+                                    className="relative z-10 max-h-full max-w-full object-contain transition duration-300 group-hover:scale-[1.01]"
                                 />
                                 <span className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-bold text-olive-900 shadow-soft">
                                     View full size
@@ -553,7 +524,7 @@ function PosterSlot({
                                 Add event poster
                             </span>
                             <span className="text-xs text-olive-500 dark:text-olive-400">
-                                JPG, PNG, WebP or GIF · Up to 15 MB
+                                1600 × 1200 px · 4:3 · JPG, PNG, WebP
                             </span>
                         </button>
                     )}
@@ -845,6 +816,10 @@ export default function GalleryUploader({
         if (index >= 0) setLightboxIndex(index);
     };
 
+    const coverPreviewRef = useRef(coverPreview);
+    coverPreviewRef.current = coverPreview;
+    const pendingCoverFromPosterRef = useRef(false);
+
     const openCrop = async (fileOrUrl, kind, aspect, cropShape = 'rect') => {
         if (!fileOrUrl) return;
         try {
@@ -855,7 +830,13 @@ export default function GalleryUploader({
                 kind,
                 imageSrc: dataUrl,
                 originalFile,
-                fileName: originalFile?.name || `${kind}.jpg`,
+                fileName:
+                    originalFile?.name ||
+                    (kind === 'poster'
+                        ? 'event-poster.jpg'
+                        : kind === 'cover'
+                          ? 'card-cover.jpg'
+                          : `${kind}.jpg`),
                 aspect,
                 cropShape,
             });
@@ -886,9 +867,8 @@ export default function GalleryUploader({
         setQueueTotal(0);
         if (kind === 'cover') openCrop(file, 'cover', 4 / 3);
         if (kind === 'logo') openCrop(file, 'logo', 1, 'round');
-        if (kind === 'poster') {
-            onPosterChange?.({ file, preview: URL.createObjectURL(file) });
-        }
+        // Landscape 4:3 matches the listing hero. Card cover is a separate step.
+        if (kind === 'poster') openCrop(file, 'poster', 4 / 3);
     };
 
     const handleGalleryPick = (files) => {
@@ -929,17 +909,6 @@ export default function GalleryUploader({
         }
 
         setLocalError(null);
-        if (showPoster) {
-            onGalleryChange?.([
-                ...galleryItems,
-                ...accepted.map((file) => ({
-                    id: `event-photo-${Date.now()}-${Math.random()}`,
-                    file,
-                    preview: URL.createObjectURL(file),
-                })),
-            ]);
-            return;
-        }
         setQueue(accepted);
         setQueueTotal(accepted.length);
         pendingSpaceRef.current = spaceKind;
@@ -1147,6 +1116,10 @@ export default function GalleryUploader({
             onLogoChange?.({ file: null, preview: url, url });
         } else if (kind === 'poster') {
             onPosterChange?.({ file: null, preview: url, url });
+            if (showPoster && !coverPreviewRef.current) {
+                pendingCoverFromPosterRef.current = true;
+                openCardCoverFromPoster(url);
+            }
         }
     };
 
@@ -1165,9 +1138,22 @@ export default function GalleryUploader({
         if (kind === 'cover') {
             const preview = URL.createObjectURL(file);
             onCoverChange?.({ file, preview });
+            pendingCoverFromPosterRef.current = false;
         } else if (kind === 'logo') {
             const preview = URL.createObjectURL(file);
             onLogoChange?.({ file, preview });
+        } else if (kind === 'poster') {
+            const preview = URL.createObjectURL(file);
+            onPosterChange?.({ file, preview });
+            // Next step: landscape card cover from the same artwork.
+            if (showPoster && !coverPreviewRef.current) {
+                pendingCoverFromPosterRef.current = true;
+                setCropState(null);
+                queueMicrotask(() => {
+                    openCardCoverFromPoster(file);
+                });
+                return;
+            }
         } else if (kind === 'gallery') {
             const preview = URL.createObjectURL(file);
             const space = resolveSpaceMeta(
@@ -1207,13 +1193,6 @@ export default function GalleryUploader({
         const item = galleryItems.find((g) => g.id === id);
         if (item?.preview) revoke(item.preview);
         onGalleryChange?.(galleryItems.filter((g) => g.id !== id));
-    };
-
-    const moveEventPhoto = (index, offset) => {
-        const next = [...galleryItems];
-        const [item] = next.splice(index, 1);
-        next.splice(index + offset, 0, item);
-        onGalleryChange?.(next);
     };
 
     const updateGallerySpace = (id, kind) => {
@@ -1293,9 +1272,7 @@ export default function GalleryUploader({
                     <img
                         src={src}
                         alt={
-                            showPoster
-                                ? item.caption || `Event photo ${index + 1}`
-                                : item.label
+                            item.label
                                 ? `${item.label} photo ${index + 1}`
                                 : `Gallery ${index + 1}`
                         }
@@ -1323,43 +1300,7 @@ export default function GalleryUploader({
                     </span>
                 </div>
 
-                {showPoster ? (
-                    <div className="space-y-2 p-2.5">
-                        <input
-                            type="text"
-                            className={field}
-                            maxLength={160}
-                            aria-label={`Caption for photo ${index + 1}`}
-                            placeholder="Optional caption"
-                            value={item.caption || ''}
-                            onChange={(event) => onGalleryChange?.(galleryItems.map((photo) =>
-                                photo.id === item.id ? { ...photo, caption: event.target.value } : photo,
-                            ))}
-                        />
-                        <div className="flex gap-1">
-                            {[[ArrowUp, 'earlier', -1], [ArrowDown, 'later', 1]].map(([Icon, direction, offset]) => (
-                                <button
-                                    key={direction}
-                                    type="button"
-                                    aria-label={`Move photo ${index + 1} ${direction}`}
-                                    disabled={!galleryItems[index + offset]}
-                                    onClick={() => moveEventPhoto(index, offset)}
-                                    className="rounded p-2 text-olive-700 hover:bg-olive-100 disabled:opacity-35 dark:text-olive-100 dark:hover:bg-olive-800"
-                                >
-                                    <Icon className="h-4 w-4" />
-                                </button>
-                            ))}
-                            <button
-                                type="button"
-                                aria-label={`Remove photo ${index + 1}`}
-                                onClick={() => removeGallery(item.id)}
-                                className="ml-auto rounded p-2 text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-olive-800"
-                            >
-                                <Trash2 className="h-4 w-4" />
-                            </button>
-                        </div>
-                    </div>
-                ) : <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 p-2 opacity-100 sm:opacity-0 sm:transition sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+                <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 p-2 opacity-100 sm:opacity-0 sm:transition sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
                     <button
                         type="button"
                         title="Use as cover"
@@ -1383,7 +1324,7 @@ export default function GalleryUploader({
                     >
                         <Trash2 className="h-3.5 w-3.5" />
                     </button>
-                </div>}
+                </div>
                 {categorized && allSpaceOptions.length ? (
                     <div className="border-t border-olive-100 p-2 dark:border-olive-800">
                         <label
@@ -1477,7 +1418,6 @@ export default function GalleryUploader({
             {!hideCover ? (
                 <CoverLogoStage
                     coverPreview={coverPreview}
-                    fallbackPoster={showPoster && !coverPreview ? posterPreview : null}
                     logoPreview={logoPreview}
                     hideLogo={hideLogo}
                     eventCardCover={showPoster}
@@ -1558,7 +1498,7 @@ export default function GalleryUploader({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
                             <p className={label}>
-                                {showPoster ? 'Event photos' : categorized ? 'Categorized gallery' : 'Gallery'}
+                                {categorized ? 'Categorized gallery' : 'Gallery'}
                             </p>
                             <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-olive-700 ring-1 ring-olive-200 dark:bg-olive-900 dark:text-olive-200 dark:ring-olive-700">
                                 {categorized && MAX_PER_SPACE != null
@@ -1582,9 +1522,7 @@ export default function GalleryUploader({
                         ) : null}
                     </div>
                     <p className={help}>
-                        {showPoster
-                            ? 'Add venue, performer, or past event photos. Use the arrows to set the order.'
-                            : categorized
+                        {categorized
                             ? 'Pick a room tab, then drop photos or click to multi-select for that space.'
                             : 'Multi-select photos, crop each one, then click any image to view full size.'}
                         {!categorized && libraryRoute
@@ -2052,10 +1990,8 @@ export default function GalleryUploader({
             </div>
             ) : null}
 
-            {localError || errors.gallery_files || errors.gallery_urls ? (
-                <p role="alert" className="text-sm text-rose-600">
-                    {localError || errors.gallery_files || errors.gallery_urls}
-                </p>
+            {localError ? (
+                <p className="text-sm text-rose-600">{localError}</p>
             ) : null}
                 </>
             )}
@@ -2125,12 +2061,26 @@ export default function GalleryUploader({
                         : (cropState?.aspect ?? 4 / 3)
                 }
                 cropShape={cropState?.cropShape || 'rect'}
-                maxSize={cropState?.kind === 'logo' ? 800 : 1600}
-                hint={cropState?.kind === 'cover' ? '1600 × 1200 · 4:3' : null}
+                maxSize={
+                    cropState?.kind === 'logo'
+                        ? 800
+                        : cropState?.kind === 'poster'
+                          ? 1600
+                          : 1600
+                }
+                hint={
+                    cropState?.kind === 'poster'
+                        ? '1600 × 1200 · 4:3'
+                        : cropState?.kind === 'cover'
+                          ? '1600 × 1200 · 4:3'
+                          : null
+                }
                 title={
                     cropState?.kind === 'logo'
                         ? 'Crop logo'
-                        : cropState?.kind === 'gallery'
+                        : cropState?.kind === 'poster'
+                          ? 'Event poster'
+                          : cropState?.kind === 'gallery'
                             ? queueTotal > 1
                                 ? `Gallery photo (${cropping}/${queueTotal})`
                                 : 'Gallery photo'
@@ -2138,11 +2088,17 @@ export default function GalleryUploader({
                               ? 'Card cover'
                               : 'Cover image'
                 }
-                allowOriginal={!(showPoster && cropState?.kind === 'cover')}
                 onCancel={() => {
+                    const wasPendingCover =
+                        pendingCoverFromPosterRef.current &&
+                        cropState?.kind === 'cover';
+                    pendingCoverFromPosterRef.current = false;
                     setCropState(null);
                     setQueue([]);
                     setQueueTotal(0);
+                    if (wasPendingCover) {
+                        setLocalError(null);
+                    }
                 }}
                 onComplete={finishCrop}
             />

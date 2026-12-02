@@ -65,25 +65,6 @@ class WebpConverterTest extends TestCase
         Storage::disk('public')->assertExists(str_replace('/storage/', '', $url));
     }
 
-    public function test_jpeg_with_portrait_orientation_is_stored_upright(): void
-    {
-        Storage::fake('public');
-        $landscape = UploadedFile::fake()->image('phone.jpg', 120, 80);
-        $jpeg = file_get_contents($landscape->getPathname());
-        // EXIF orientation 6 tells image viewers to rotate the JPEG 90° clockwise.
-        $exifSegment = hex2bin('ffe1002245786966000049492a0008000000010012010300010000000600000000000000');
-        $file = UploadedFile::fake()->createWithContent(
-            'phone.jpg',
-            substr($jpeg, 0, 2).$exifSegment.substr($jpeg, 2),
-        );
-
-        $url = ListingMedia::store($file, 'listings/posters');
-
-        $this->assertStringEndsWith('.webp', $url);
-        $path = Storage::disk('public')->path(substr($url, 9));
-        $this->assertSame([80, 120], array_slice(getimagesize($path), 0, 2));
-    }
-
     public function test_normalize_public_url_rejects_incomplete_and_browser_urls(): void
     {
         $this->assertNull(ListingMedia::normalizePublicUrl(null));

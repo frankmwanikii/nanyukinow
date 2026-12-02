@@ -349,18 +349,8 @@ class ListingMedia
      *
      * @return array{0: ?string, 1: ?string} [imageUrl, posterUrl]
      */
-    public static function syncEventCoverAndPoster(
-        ?string $imageUrl,
-        ?string $posterUrl,
-        ?Listing $existing = null,
-        bool $coverCleared = false,
-    ): array {
-        $previousCover = self::normalizePublicUrl($existing?->image_url);
-        $previousPoster = self::normalizePublicUrl($existing?->event_poster_url) ?? $previousCover;
-        if ($posterUrl && ($coverCleared || ($imageUrl === $previousCover && $imageUrl === $previousPoster))) {
-            return [$posterUrl, $posterUrl];
-        }
-
+    public static function syncEventCoverAndPoster(?string $imageUrl, ?string $posterUrl): array
+    {
         if ($imageUrl && $posterUrl) {
             return [$imageUrl, $posterUrl];
         }
