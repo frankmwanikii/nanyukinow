@@ -75,6 +75,7 @@ class StoreListingRequest extends FormRequest
             'ticket_options' => ['nullable', 'array', 'max:40'],
             'ticket_options.*.name' => ['nullable', 'string', 'max:120'],
             'ticket_options.*.amount' => ['nullable', 'integer', 'min:0', 'max:999999999'],
+            'ticket_options.*.description' => ['nullable', 'string', 'max:50000'],
             'ticket_price' => ['nullable', 'string', 'max:120'],
             'early_bird_price' => ['nullable', 'string', 'max:120'],
             'gate_price' => ['nullable', 'string', 'max:120'],

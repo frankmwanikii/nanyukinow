@@ -92,19 +92,29 @@ export default function EventTickets({ listing }) {
                                     aria-hidden="true"
                                     className={`absolute inset-y-0 left-0 w-1.5 ${tone.accent}`}
                                 />
-                                <div className="flex items-center justify-between gap-3 py-3.5 pl-4 pr-4 sm:pl-5">
-                                    <div className="min-w-0">
+                                <div className="py-3.5 pl-4 pr-4 sm:pl-5">
+                                    <div className="flex items-center justify-between gap-3">
+                                        <div className="min-w-0">
+                                            <p
+                                                className={`font-display text-[15px] font-semibold leading-snug ${tone.name}`}
+                                            >
+                                                {ticket.name || 'Ticket'}
+                                            </p>
+                                        </div>
                                         <p
-                                            className={`font-display text-[15px] font-semibold leading-snug ${tone.name}`}
+                                            className={`shrink-0 font-display text-base font-bold tabular-nums ${tone.price}`}
                                         >
-                                            {ticket.name || 'Ticket'}
+                                            {ticket.priceLabel || 'On request'}
                                         </p>
                                     </div>
-                                    <p
-                                        className={`shrink-0 font-display text-base font-bold tabular-nums ${tone.price}`}
-                                    >
-                                        {ticket.priceLabel || 'On request'}
-                                    </p>
+                                    {ticket.description ? (
+                                        <div
+                                            className="nn-editor mt-2 max-w-prose text-sm leading-relaxed text-olive-800"
+                                            dangerouslySetInnerHTML={{
+                                                __html: ticket.description,
+                                            }}
+                                        />
+                                    ) : null}
                                 </div>
                             </li>
                         );

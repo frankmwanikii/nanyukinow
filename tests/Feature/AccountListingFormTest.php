@@ -137,7 +137,11 @@ class AccountListingFormTest extends TestCase
         $this->assertNotNull($listing);
         $this->assertSame('Town Terrace', $listing->venue);
         $this->assertSame([
-            ['name' => 'General admission', 'amount' => 1200],
+            [
+                'name' => 'General admission',
+                'amount' => 1200,
+                'description' => null,
+            ],
         ], $listing->ticket_options);
         $this->assertSame('KES 1,200', $listing->ticket_price);
         $this->assertNotNull($listing->start_at);

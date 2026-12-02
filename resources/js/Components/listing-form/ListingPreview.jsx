@@ -198,6 +198,7 @@ export default function ListingPreview({
                         : Number(row.amount) === 0
                           ? 'Free'
                           : `KES ${Number(row.amount).toLocaleString()}`,
+                description: row.description || null,
             })),
         details,
         tagline: formData.tagline || null,

@@ -40,10 +40,26 @@ function serializeListingDetails(details) {
     return next;
 }
 
+function hasTicketDescription(html) {
+    const trimmed = String(html ?? '').trim();
+    if (
+        trimmed === '' ||
+        trimmed === '<p></p>' ||
+        trimmed === '<p><br></p>' ||
+        trimmed === '<p><br/></p>'
+    ) {
+        return false;
+    }
+    return true;
+}
+
 function serializeTicketOptions(rows) {
     return compactTicketOptions(rows).map((row) => ({
         name: row.name.trim(),
         amount: row.amount === '' ? null : Number(row.amount),
+        description: hasTicketDescription(row.description)
+            ? row.description
+            : null,
     }));
 }
 

@@ -5,7 +5,7 @@ namespace App\Support;
 class TicketOptions
 {
     /**
-     * @return list<array{name: string, amount: int|null}>
+     * @return list<array{name: string, amount: int|null, description: string|null}>
      */
     public static function normalize(mixed $value): array
     {
@@ -21,10 +21,12 @@ class TicketOptions
 
             $name = trim((string) ($row['name'] ?? ''));
             $amount = self::coerceAmount($row['amount'] ?? null);
+            $description = self::normalizeDescription($row['description'] ?? null);
 
             $rows[] = [
                 'name' => $name,
                 'amount' => $amount,
+                'description' => $description,
             ];
         }
 
@@ -32,20 +34,20 @@ class TicketOptions
     }
 
     /**
-     * Drop blank rows. Keep rows that have a name and/or amount.
+     * Drop blank rows. Keep rows that have a name, amount, and/or description.
      *
-     * @return list<array{name: string, amount: int|null}>
+     * @return list<array{name: string, amount: int|null, description: string|null}>
      */
     public static function compact(mixed $value): array
     {
         return array_values(array_filter(
             self::normalize($value),
-            static fn (array $row) => $row['name'] !== '' || $row['amount'] !== null,
+            static fn (array $row) => $row['name'] !== '' || $row['amount'] !== null || $row['description'] !== null,
         ));
     }
 
     /**
-     * @param  list<array{name: string, amount: int|null}>  $options
+     * @param  list<array{name: string, amount: int|null, description?: string|null}>  $options
      */
     public static function summary(array $options): ?string
     {
@@ -85,7 +87,7 @@ class TicketOptions
     /**
      * Build form rows from stored options, falling back to legacy price fields.
      *
-     * @return list<array{name: string, amount: int|null}>
+     * @return list<array{name: string, amount: int|null, description: string|null}>
      */
     public static function forForm(
         mixed $options,
@@ -103,7 +105,7 @@ class TicketOptions
     }
 
     /**
-     * @return list<array{name: string, amount: int|null}>
+     * @return list<array{name: string, amount: int|null, description: string|null}>
      */
     public static function fromLegacy(
         ?string $ticketPrice = null,
@@ -117,6 +119,7 @@ class TicketOptions
             $rows[] = [
                 'name' => 'Early bird',
                 'amount' => $earlyAmount,
+                'description' => null,
             ];
         }
 
@@ -125,6 +128,7 @@ class TicketOptions
             $rows[] = [
                 'name' => 'Gate ticket',
                 'amount' => $gateAmount,
+                'description' => null,
             ];
         }
 
@@ -132,6 +136,7 @@ class TicketOptions
             $rows[] = [
                 'name' => 'General admission',
                 'amount' => self::parseAmount($ticketPrice),
+                'description' => null,
             ];
         }
 
@@ -167,7 +172,7 @@ class TicketOptions
     /**
      * Public listing payload rows with display labels.
      *
-     * @return list<array{name: string, amount: int|null, priceLabel: string}>
+     * @return list<array{name: string, amount: int|null, priceLabel: string, description: string|null}>
      */
     public static function forPublic(mixed $options, ?string $ticketPrice = null, ?string $earlyBirdPrice = null, ?string $gatePrice = null): array
     {
@@ -180,6 +185,7 @@ class TicketOptions
                 'name' => $row['name'] !== '' ? $row['name'] : 'Ticket',
                 'amount' => $amount,
                 'priceLabel' => $amount === null ? 'On request' : self::formatAmount($amount),
+                'description' => $row['description'] ?? null,
             ];
         }, $rows);
     }
@@ -200,6 +206,17 @@ class TicketOptions
         }
 
         return (int) str_replace(',', '', $matches[1]);
+    }
+
+    private static function normalizeDescription(mixed $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $clean = SafeHtml::sanitizeStory(is_string($value) ? $value : '');
+
+        return $clean !== '' ? $clean : null;
     }
 
     private static function coerceAmount(mixed $value): ?int

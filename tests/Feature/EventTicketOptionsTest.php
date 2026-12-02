@@ -53,7 +53,11 @@ class EventTicketOptionsTest extends TestCase
             'start_at' => '2026-12-01T19:00',
             'end_at' => '2026-12-01T22:00',
             'ticket_options' => json_encode([
-                ['name' => 'Early bird', 'amount' => 1500],
+                [
+                    'name' => 'Early bird',
+                    'amount' => 1500,
+                    'description' => '<p>Save before the gate price.</p><script>alert(1)</script>',
+                ],
                 ['name' => 'Gate', 'amount' => 2500],
             ]),
             'tier' => Membership::STANDARD,
@@ -69,8 +73,16 @@ class EventTicketOptionsTest extends TestCase
         $listing = Listing::query()->where('title', 'Highland Jazz Night')->first();
         $this->assertNotNull($listing);
         $this->assertSame([
-            ['name' => 'Early bird', 'amount' => 1500],
-            ['name' => 'Gate', 'amount' => 2500],
+            [
+                'name' => 'Early bird',
+                'amount' => 1500,
+                'description' => '<p>Save before the gate price.</p>',
+            ],
+            [
+                'name' => 'Gate',
+                'amount' => 2500,
+                'description' => null,
+            ],
         ], $listing->ticket_options);
         $this->assertSame('From KES 1,500', $listing->ticket_price);
         $this->assertNull($listing->early_bird_price);

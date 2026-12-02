@@ -1,8 +1,26 @@
 import { Plus, Trash2 } from '@/Components/site/LucideCompat';
+import RichTextEditor from './RichTextEditor';
 import { field, help, label } from './fieldStyles';
 
+function emptyTicketRow() {
+    return { name: '', amount: '', description: '' };
+}
+
+function hasTicketDescription(html) {
+    const trimmed = String(html ?? '').trim();
+    if (
+        trimmed === '' ||
+        trimmed === '<p></p>' ||
+        trimmed === '<p><br></p>' ||
+        trimmed === '<p><br/></p>'
+    ) {
+        return false;
+    }
+    return true;
+}
+
 /**
- * Normalize stored tickets (array of {name, amount} or empty).
+ * Normalize stored tickets (array of {name, amount, description} or empty).
  */
 export function asTicketOptions(value) {
     if (Array.isArray(value)) {
@@ -14,6 +32,7 @@ export function asTicketOptions(value) {
                 row?.amount === ''
                     ? ''
                     : String(row.amount).replace(/\D+/g, ''),
+            description: String(row?.description ?? ''),
         }));
     }
 
@@ -22,7 +41,10 @@ export function asTicketOptions(value) {
 
 export function compactTicketOptions(rows) {
     return asTicketOptions(rows).filter(
-        (row) => row.name.trim() !== '' || row.amount !== '',
+        (row) =>
+            row.name.trim() !== '' ||
+            row.amount !== '' ||
+            hasTicketDescription(row.description),
     );
 }
 
@@ -39,10 +61,10 @@ export default function TicketOptionsInput({
     onChange,
     fieldHelp = null,
     showHeading = true,
+    uploadUrl = null,
 }) {
     const rows = asTicketOptions(value);
-    const displayRows =
-        rows.length > 0 ? rows : [{ name: '', amount: '' }];
+    const displayRows = rows.length > 0 ? rows : [emptyTicketRow()];
 
     const commit = (next) => {
         onChange(asTicketOptions(next));
@@ -56,7 +78,7 @@ export default function TicketOptionsInput({
     };
 
     const addRow = () => {
-        commit([...displayRows, { name: '', amount: '' }]);
+        commit([...displayRows, emptyTicketRow()]);
     };
 
     const removeRow = (index) => {
@@ -147,6 +169,19 @@ export default function TicketOptionsInput({
                                     autoComplete="off"
                                 />
                             </div>
+                        </div>
+                        <div className="mt-3 min-w-0">
+                            <RichTextEditor
+                                id={`${id}_description_${index}`}
+                                label="Description"
+                                value={row.description}
+                                onChange={(description) =>
+                                    updateRow(index, { description })
+                                }
+                                placeholder="What is included, who it is for, or other ticket details…"
+                                help="Optional. Shown under this ticket on the public listing."
+                                uploadUrl={uploadUrl}
+                            />
                         </div>
                     </li>
                 ))}

@@ -755,6 +755,7 @@ export default function CategoryFields({
                                         onEventChange?.({ ticket_options })
                                     }
                                     showHeading={false}
+                                    uploadUrl={uploadUrl}
                                     fieldHelp="Add each ticket type and its price in Kenyan shillings."
                                 />
                             ) : null}
