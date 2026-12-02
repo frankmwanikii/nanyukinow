@@ -25,10 +25,14 @@ class ListingContextBuilder
      *     detail_mode: bool
      * }
      */
-    public function build(string $message, ?User $user = null): array
+    public function build(string $message, ?User $user = null, ?array $listingIds = null): array
     {
         $detailMode = $this->wantsDetails($message);
-        $listings = $this->retrieve($message, $user, $detailMode);
+        $listings = $listingIds === null
+            ? $this->retrieve($message, $user, $detailMode)
+            : ListingSearch::publishedQuery()->whereKey($listingIds)->get()
+                ->sortBy(fn (Listing $listing) => array_search($listing->id, $listingIds))
+                ->values();
         $citations = [];
         $blocks = [];
 
@@ -37,6 +41,8 @@ class ListingContextBuilder
             $href = route('listings.show', $listing->slug, absolute: false);
             $citations[] = array_merge(ListingPayload::card($listing), [
                 'href' => $href,
+                'source' => 'Nanyuki Now listing',
+                'listingUpdatedAt' => $listing->updated_at?->copy()->setTimezone('Africa/Nairobi')->format('j M Y'),
             ]);
             $blocks[] = $this->formatListing($n, $listing, $href, $detailMode);
         }
@@ -51,7 +57,7 @@ class ListingContextBuilder
 
         return [
             'listings' => $listings,
-            'context_text' => $header."\n\n".implode("\n\n", $blocks),
+            'context_text' => 'Current Nairobi time: '.now('Africa/Nairobi')->format('l, j F Y, g:i a')." EAT.\n".$header."\n\n".implode("\n\n", $blocks),
             'citations' => $citations,
             'detail_mode' => $detailMode,
         ];
@@ -267,6 +273,10 @@ class ListingContextBuilder
             $lines[] = 'Ends: '.$listing->end_at->toDayDateTimeString();
         }
 
+        if ($listing->category?->slug === 'events' && ! NyukiSchedule::isScheduledEvent($listing)) {
+            $lines[] = 'Event status: unavailable for upcoming recommendations.';
+        }
+
         $hours = $this->formatHours($listing->hours);
         if ($hours !== '') {
             $lines[] = 'Hours: '.$hours;
@@ -350,10 +360,14 @@ class ListingContextBuilder
             if (is_string($value) || is_numeric($value)) {
                 $parts[] = (is_string($key) ? $key.': ' : '').(string) $value;
             } elseif (is_array($value)) {
+                $label = $value['date'] ?? $value['day'] ?? (is_string($key) ? $key : null);
+                $prefix = is_string($label) && filled($label) ? $label.': ' : '';
                 $open = $value['open'] ?? $value['from'] ?? null;
                 $close = $value['close'] ?? $value['to'] ?? null;
-                if ($open || $close) {
-                    $parts[] = (is_string($key) ? $key.': ' : '').trim(($open ?? '').' to '.($close ?? ''), ' to ');
+                if (filter_var($value['closed'] ?? false, FILTER_VALIDATE_BOOL)) {
+                    $parts[] = $prefix.'Closed';
+                } elseif (is_string($open) && is_string($close) && filled($open) && filled($close)) {
+                    $parts[] = $prefix.$open.' to '.$close;
                 }
             }
             if (count($parts) >= 8) {

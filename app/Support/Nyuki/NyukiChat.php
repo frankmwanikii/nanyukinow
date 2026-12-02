@@ -12,27 +12,41 @@ class NyukiChat
         private GeminiClient $gemini,
         private ListingContextBuilder $listings,
         private NyukiSuggestions $suggestions,
+        private NyukiSchedule $schedule,
     ) {}
 
     /**
-     * @param  list<array{role: string, content: string}>  $history
+     * @param  list<array{role: string, content: string, listing_ids?: list<int>}>  $history
      * @return array{
      *     reply: string,
      *     citations: list<array<string, mixed>>,
      *     follow_ups: list<array{label: string}>,
      *     explore_cta: array{label: string, href: string}|null,
-     *     model: string
+     *     model: string|null,
+     *     lookup?: string
      * }
      */
     public function reply(string $message, array $history = [], ?User $user = null): array
     {
+        $listingIds = $this->referencedListings($message, $history);
+        $lookup = $this->schedule->lookup($message, $listingIds);
+        if ($lookup !== null) {
+            $suggestions = $this->suggestions->forReply($message, $lookup['citations']);
+
+            return [
+                ...$lookup,
+                ...$suggestions,
+                'model' => null,
+            ];
+        }
+
         if (! $this->gemini->configured()) {
             throw new RuntimeException(
                 'Nyuki is not connected yet. Add a GEMINI_API_KEY in the server environment.',
             );
         }
 
-        $context = $this->listings->build($message, $user);
+        $context = $this->listings->build($message, $user, $listingIds);
         $system = $this->systemPrompt($user !== null);
 
         $turns = [];
@@ -64,6 +78,38 @@ class NyukiChat
         ];
     }
 
+    /**
+     * @param  list<array{role: string, content: string, listing_ids?: list<int>}>  $history
+     * @return list<int>|null
+     */
+    private function referencedListings(string $message, array $history): ?array
+    {
+        if (! preg_match('/\b(which (?:of (?:these|those|them)|ones)|(?:is|does) it|(?:are|do) they|what about (?:the )?(?:first|second|third|fourth|last) one)\b/iu', $message)) {
+            return null;
+        }
+
+        foreach (array_reverse($history) as $turn) {
+            if ($turn['role'] === 'assistant' && ! empty($turn['listing_ids'])) {
+                $ids = array_values(array_unique(array_map('intval', $turn['listing_ids'])));
+                if (preg_match('/\b(first|second|third|fourth|last) one\b/iu', $message, $match)) {
+                    $index = match (strtolower($match[1])) {
+                        'first' => 0,
+                        'second' => 1,
+                        'third' => 2,
+                        'fourth' => 3,
+                        'last' => count($ids) - 1,
+                    };
+
+                    return isset($ids[$index]) ? [$ids[$index]] : [];
+                }
+
+                return $ids;
+            }
+        }
+
+        return null;
+    }
+
     private function systemPrompt(bool $signedIn): string
     {
         $saved = $signedIn
@@ -93,7 +139,7 @@ Grounding rules (listings-first):
 5. You may add light town or travel context when it helps, but keep recommendations tied to the directory.
 6. If the directory context does not cover the ask, say so plainly and suggest browsing Explore or refining the question.
 7. When you recommend a place, use its exact title from the directory context.
-8. Do not invent discounts, availability, or "open now" unless hours in context support it. If unsure, say to confirm with the listing.
+8. For questions about open status, prices, event schedules, or availability, distinguish listed information from what a venue or organiser can currently confirm. Never assume a venue is open or a ticket or room is available. Use the supplied Nairobi time for relative dates, and exclude cancelled, postponed, or past events from upcoming recommendations.
 
 {$saved}
 
@@ -160,6 +206,6 @@ PROMPT;
             }
         }
 
-        return $matched !== [] ? array_values($matched) : array_slice($citations, 0, 4);
+        return $matched;
     }
 }

@@ -8,9 +8,9 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 const PROMPTS = [
-    'Where should I eat lunch near town?',
+    'What’s open now near town?',
     'Quiet places to stay this weekend',
-    "What's on this Saturday night?",
+    "What’s on this weekend?",
     'Tell me about a listing I saved',
 ];
 
@@ -43,7 +43,7 @@ export default function NyukiDesktopWidget() {
         }, 40);
 
         const onKey = (e) => {
-            if (e.key === 'Escape') {
+            if (e.key === 'Escape' && !document.querySelector('[data-nyuki-report]')) {
                 e.preventDefault();
                 setOpen(false);
                 launcherRef.current?.focus();

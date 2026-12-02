@@ -1,3 +1,4 @@
+import { trackAnalyticsEvent } from '@/lib/analytics';
 import { askNyuki } from '@/lib/nyukiChatApi';
 import { useCallback, useState } from 'react';
 
@@ -22,6 +23,9 @@ export default function useNyukiChat() {
             .map((message) => ({
                 role: message.role,
                 content: Array.from(message.body).slice(0, 4000).join(''),
+                ...(message.citations?.length ? {
+                    listing_ids: message.citations.slice(0, 4).map(({ id }) => id).filter(Number.isInteger),
+                } : {}),
             }));
 
         const userId = `u-${Date.now()}`;
@@ -43,6 +47,12 @@ export default function useNyukiChat() {
 
         try {
             const result = await askNyuki({ message: q, history });
+            if (result.lookup) {
+                trackAnalyticsEvent('Nyuki Directory Lookup', {
+                    kind: result.lookup,
+                    hasResults: result.citations.length > 0 ? 'yes' : 'no',
+                });
+            }
             setMessages((prev) =>
                 prev.map((m) =>
                     m.id === pendingId

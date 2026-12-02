@@ -756,6 +756,22 @@ export default function CategoryFields({
                         </div>
                     </div>
 
+                    <div>
+                        <FieldLabel htmlFor="detail_event_status">Event status</FieldLabel>
+                        <select
+                            id="detail_event_status"
+                            value={details.event_status || 'scheduled'}
+                            onChange={(event) => setDetail('event_status', event.target.value)}
+                            className={field}
+                        >
+                            <option value="scheduled">Scheduled</option>
+                            <option value="rescheduled">Rescheduled</option>
+                            <option value="postponed">Postponed</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                        <p className={help}>Update the date and time above if the event has been rescheduled.</p>
+                    </div>
+
                     <div className="space-y-4 border-t border-olive-900/10 pt-6 dark:border-olive-800">
                         <h4 className="font-display text-base font-semibold text-olive-950 dark:text-white">
                             Venue

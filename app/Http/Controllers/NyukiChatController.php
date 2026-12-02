@@ -14,7 +14,7 @@ class NyukiChatController extends Controller
     {
         $data = $request->validated();
         $message = trim((string) $data['message']);
-        /** @var list<array{role: string, content: string}> $history */
+        /** @var list<array{role: string, content: string, listing_ids?: list<int>}> $history */
         $history = array_values($data['history'] ?? []);
 
         try {
@@ -49,6 +49,7 @@ class NyukiChatController extends Controller
             'follow_ups' => $result['follow_ups'],
             'explore_cta' => $result['explore_cta'],
             'model' => $result['model'],
+            'lookup' => $result['lookup'] ?? null,
         ]);
     }
 }

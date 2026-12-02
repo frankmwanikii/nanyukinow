@@ -50,6 +50,7 @@ import {
     formatGigWhenLabel,
     WEEKDAYS,
 } from '@/utils/eatDrinkDetails';
+import { parseHourMinute } from '@/utils/time12';
 import UploadProgressBar from '@/Components/site/UploadProgressBar';
 import { uploadEditorMedia } from '@/utils/uploadEditorMedia';
 import FieldLabel from './FieldLabel';
@@ -116,6 +117,16 @@ function RowActions({ onRemove }) {
             Remove
         </button>
     );
+}
+
+/** Coerce stored agenda times into HH:MM for <input type="time">. */
+function toTimeInputValue(value) {
+    const parsed = parseHourMinute(value);
+    if (!parsed) {
+        return '';
+    }
+
+    return `${String(parsed.hour).padStart(2, '0')}:${String(parsed.minute).padStart(2, '0')}`;
 }
 
 /**
@@ -209,54 +220,62 @@ function RoomTitleField({ value, onChange, options = POPULAR_ROOM_TYPES, id }) {
 }
 
 /**
- * Logo slot for event sponsors: square frame, contain-fit preview, no tinted icon chip.
+ * Logo slot for event sponsors. Matches gallery / host-photo empty state
+ * (ImagePlus chip) and opens MediaAddDialog for upload, gallery, or URL.
  */
-function SponsorLogoField({ image, onPick, onClear }) {
+function SponsorLogoField({
+    image,
+    onPick,
+    onClear,
+    hasLibrary = false,
+}) {
     return (
         <div className="min-w-0">
             <p className={label}>Logo</p>
             {image ? (
-                <div className="overflow-hidden border border-olive-900/15 bg-white dark:border-olive-700 dark:bg-olive-950">
-                    <button
-                        type="button"
-                        onClick={onPick}
-                        className="relative block aspect-square w-full bg-olive-50 transition hover:bg-olive-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-mustard dark:bg-olive-900 dark:hover:bg-olive-800"
-                        aria-label="Replace sponsor logo"
-                    >
+                <div className="overflow-hidden rounded-2xl border border-olive-200 bg-white dark:border-olive-700 dark:bg-olive-950/80">
+                    <div className="relative aspect-square w-full bg-olive-50 dark:bg-olive-900">
                         <img
                             src={image}
                             alt=""
                             className="h-full w-full object-contain p-3"
                         />
-                    </button>
-                    <div className="flex items-center gap-3 border-t border-olive-900/10 px-3 py-2 dark:border-olive-800">
-                        <button
-                            type="button"
-                            onClick={onPick}
-                            className="text-xs font-semibold text-olive-800 transition hover:text-olive-950 dark:text-olive-200 dark:hover:text-white"
-                        >
-                            Replace
-                        </button>
-                        <button
-                            type="button"
-                            onClick={onClear}
-                            className="text-xs font-semibold text-olive-500 transition hover:text-rose-700 dark:text-olive-400 dark:hover:text-rose-400"
-                        >
-                            Remove
-                        </button>
+                        <div className="absolute inset-x-0 bottom-0 flex flex-wrap gap-2 bg-gradient-to-t from-black/55 to-transparent p-3 pt-8">
+                            <button
+                                type="button"
+                                onClick={onPick}
+                                className="rounded-xl border border-white/30 bg-white/95 px-3 py-1.5 text-xs font-semibold text-olive-900 shadow-sm hover:bg-white"
+                            >
+                                Replace
+                            </button>
+                            <button
+                                type="button"
+                                onClick={onClear}
+                                className="rounded-sm bg-white/90 px-3 py-1.5 text-xs font-semibold text-rose-700 shadow-sm hover:bg-white"
+                            >
+                                Clear
+                            </button>
+                        </div>
                     </div>
                 </div>
             ) : (
                 <button
                     type="button"
                     onClick={onPick}
-                    className="flex aspect-square w-full min-h-[7.5rem] flex-col items-center justify-center gap-1 border border-dashed border-olive-300 bg-olive-50/60 px-3 text-center transition hover:border-olive-800 hover:bg-olive-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-mustard dark:border-olive-700 dark:bg-olive-950/50 dark:hover:border-olive-500 dark:hover:bg-olive-900"
+                    className="flex aspect-square w-full min-h-[7.5rem] flex-col items-center justify-center gap-3 border border-dashed border-olive-300 bg-white/80 px-3 text-center transition hover:border-mustard hover:bg-mustard/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-mustard dark:border-olive-700 dark:bg-olive-950/80 dark:hover:border-mustard dark:hover:bg-mustard/10"
                 >
-                    <span className="text-sm font-semibold text-olive-900 dark:text-olive-100">
-                        Add logo
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-olive-50 ring-1 ring-olive-100 dark:bg-olive-900 dark:ring-olive-700">
+                        <ImagePlus className="h-5 w-5 text-olive-700 dark:text-olive-300" />
                     </span>
-                    <span className="text-xs text-olive-500 dark:text-olive-400">
-                        PNG or SVG preferred
+                    <span>
+                        <span className="block text-sm font-semibold text-olive-950 dark:text-olive-50">
+                            Add logo
+                        </span>
+                        <span className="mt-1 block text-xs text-olive-500 dark:text-olive-400">
+                            {hasLibrary
+                                ? 'Upload, gallery, or URL'
+                                : 'Upload or paste a URL'}
+                        </span>
                     </span>
                 </button>
             )}
@@ -1790,15 +1809,22 @@ export default function CategoryExtrasEditor({
                                     {agenda.map((item, index) => (
                                         <li
                                             key={`agenda-${index}`}
-                                            className="grid gap-2 rounded-xl border border-olive-100 bg-olive-50/40 p-3 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:items-end"
+                                            className="grid gap-2 rounded-xl border border-olive-100 bg-olive-50/40 p-3 sm:grid-cols-[minmax(7.5rem,9rem)_minmax(0,1fr)_auto] sm:items-end"
                                         >
-                                            <div>
-                                                <label className={label}>
+                                            <div className="min-w-0">
+                                                <label
+                                                    className={label}
+                                                    htmlFor={`agenda_time_${index}`}
+                                                >
                                                     Time
                                                 </label>
                                                 <input
+                                                    id={`agenda_time_${index}`}
+                                                    type="time"
                                                     className={field}
-                                                    value={item.time || ''}
+                                                    value={toTimeInputValue(
+                                                        item.time,
+                                                    )}
                                                     onChange={(e) =>
                                                         updateItem(
                                                             'agenda',
@@ -1809,7 +1835,6 @@ export default function CategoryExtrasEditor({
                                                             },
                                                         )
                                                     }
-                                                    placeholder="19:30"
                                                 />
                                             </div>
                                             <div>
@@ -1997,6 +2022,9 @@ export default function CategoryExtrasEditor({
                                             <div className="grid grid-cols-1 gap-3 sm:grid-cols-[9rem_minmax(0,1fr)] sm:items-start">
                                                 <SponsorLogoField
                                                     image={item.logo}
+                                                    hasLibrary={Boolean(
+                                                        libraryRoute,
+                                                    )}
                                                     onPick={() =>
                                                         setImageTarget({
                                                             list: 'sponsors',
@@ -2738,7 +2766,7 @@ export default function CategoryExtrasEditor({
                 open={Boolean(imageTarget)}
                 onClose={() => setImageTarget(null)}
                 libraryRoute={libraryRoute}
-                initialPanel={libraryRoute ? 'library' : 'menu'}
+                initialPanel="menu"
                 remaining={1}
                 target={
                     imageTarget?.list === 'sponsors' ? 'sponsor' : 'logo'

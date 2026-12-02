@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Listing;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -16,9 +17,8 @@ class NyukiChatTest extends TestCase
     private function makeListing(array $overrides = []): Listing
     {
         $owner = User::factory()->create();
-        $category = Category::query()->create([
+        $category = Category::query()->firstOrCreate(['slug' => 'eat-drink'], [
             'name' => 'Eat & Drink',
-            'slug' => 'eat-drink',
             'sort_order' => 1,
         ]);
 
@@ -212,6 +212,145 @@ class NyukiChatTest extends TestCase
                 && str_contains($encoded, 'Olepangi Farm')
                 && str_contains($encoded, '0700000000')
                 && str_contains($encoded, 'WiFi');
+        });
+    }
+
+    public function test_open_now_uses_nairobi_hours_and_includes_the_previous_nights_shift(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-04 22:00:00', 'UTC'));
+        Http::fake();
+        config(['services.gemini.api_key' => '']);
+
+        $overnight = $this->makeListing([
+            'hours' => [['day' => 'Friday', 'open' => '22:00', 'close' => '02:00']],
+        ]);
+        $this->makeListing([
+            'title' => 'Closed cafe',
+            'slug' => 'closed-cafe',
+            'hours' => [['day' => 'Saturday', 'open' => '00:00', 'close' => '05:00', 'closed' => true]],
+        ]);
+        $this->makeListing([
+            'title' => 'Expired hours cafe',
+            'slug' => 'expired-hours-cafe',
+            'hours' => ['sat' => '00:00-01:00'],
+        ]);
+        $this->makeListing([
+            'title' => 'Holiday closure cafe',
+            'slug' => 'holiday-closure-cafe',
+            'hours' => [
+                ['day' => 'Saturday', 'open' => '00:00', 'close' => '12:00'],
+                ['date' => '2026-12-05', 'closed' => true],
+            ],
+        ]);
+        $this->makeListing([
+            'title' => 'Other town cafe',
+            'slug' => 'other-town-cafe',
+            'location' => 'Nanyuki',
+            'hours' => ['sat' => '00:00-04:00'],
+        ]);
+
+        $this->postJson(route('nyuki.chat'), ['message' => 'Which cafes are open now in Timau?'])
+            ->assertOk()
+            ->assertJsonPath('lookup', 'open_now')
+            ->assertJsonCount(1, 'citations')
+            ->assertJsonPath('citations.0.id', $overnight->id)
+            ->assertJsonPath('citations.0.schedule', 'Open according to listing until 2:00 am EAT')
+            ->assertJsonPath('citations.0.source', 'Nanyuki Now listing')
+            ->assertJsonPath('citations.0.listingUpdatedAt', '5 Dec 2026');
+
+        Http::assertNothingSent();
+    }
+
+    public function test_open_status_follow_up_does_not_switch_to_unrelated_places(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-05 09:00:00', 'UTC'));
+        $shown = $this->makeListing(['hours' => ['sat' => '08:00-11:00']]);
+        $this->makeListing([
+            'title' => 'Other Timau cafe',
+            'slug' => 'other-timau-cafe',
+            'hours' => ['sat' => '08:00-17:00'],
+        ]);
+
+        $this->postJson(route('nyuki.chat'), [
+            'message' => 'Which of those are open now?',
+            'history' => [
+                ['role' => 'assistant', 'content' => 'Try Root North Cafe.', 'listing_ids' => [$shown->id]],
+            ],
+        ])
+            ->assertOk()
+            ->assertJsonCount(0, 'citations')
+            ->assertJsonPath('reply', 'I couldn’t confirm any matching places are open from the hours in the directory.');
+    }
+
+    public function test_weekend_events_use_the_requested_dates_and_exclude_unavailable_listings(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-02 08:00:00', 'UTC'));
+        Http::fake();
+        config(['services.gemini.api_key' => '']);
+        $category = Category::query()->create(['name' => 'Events', 'slug' => 'events']);
+        $events = [
+            ['Friday Concert', '2026-12-04 17:00:00', null, null],
+            ['Saturday Concert', '2026-12-05 09:00:00', null, null],
+            ['Sunday Market', '2026-12-06 17:00:00', null, 'rescheduled'],
+            ['Cancelled Concert', '2026-12-05 10:00:00', null, 'cancelled'],
+            ['Postponed Market', '2026-12-06 10:00:00', null, 'postponed'],
+            ['Monday Concert', '2026-12-07 00:00:00', null, null],
+            ['Draft Concert', '2026-12-05 11:00:00', null, null],
+        ];
+        foreach ($events as [$title, $start, $end, $status]) {
+            $this->makeListing([
+                'title' => $title,
+                'slug' => str($title)->slug()->toString(),
+                'category_id' => $category->id,
+                'start_at' => $start,
+                'end_at' => $end,
+                'details' => $status !== null ? ['event_status' => $status] : [],
+                'is_published' => $title !== 'Draft Concert',
+            ]);
+        }
+
+        $this->postJson(route('nyuki.chat'), ['message' => 'What’s on this weekend in Timau?'])
+            ->assertOk()
+            ->assertJsonPath('lookup', 'events')
+            ->assertJsonCount(2, 'citations')
+            ->assertJsonPath('citations.0.title', 'Saturday Concert')
+            ->assertJsonPath('citations.0.schedule', 'Listed start: Sat, 5 Dec · 9:00 am EAT')
+            ->assertJsonPath('citations.1.title', 'Sunday Market');
+
+        $this->travelTo(Carbon::parse('2026-12-05 09:00:00', 'UTC'));
+        $this->postJson(route('nyuki.chat'), ['message' => 'Events this weekend in Timau?'])
+            ->assertOk()
+            ->assertJsonCount(1, 'citations')
+            ->assertJsonPath('citations.0.title', 'Sunday Market');
+
+        Http::assertNothingSent();
+    }
+
+    public function test_chat_includes_days_and_closures_and_skips_unrelated_citation_cards(): void
+    {
+        config(['services.gemini.api_key' => 'test-gemini-key']);
+        $this->makeListing([
+            'hours' => [
+                ['day' => 'Friday', 'open' => '10:00', 'close' => '19:00'],
+                ['day' => 'Saturday', 'closed' => true],
+            ],
+        ]);
+
+        Http::preventStrayRequests();
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [['content' => ['parts' => [['text' => 'I couldn’t confirm that detail.']]]]],
+            ]),
+        ]);
+
+        $this->postJson(route('nyuki.chat'), ['message' => 'What are the hours for Root North Cafe?'])
+            ->assertOk()
+            ->assertJsonCount(0, 'citations');
+
+        Http::assertSent(function ($request) {
+            $context = data_get($request->data(), 'contents.0.parts.0.text', '');
+
+            return str_contains($context, 'Friday: 10:00 to 19:00; Saturday: Closed');
         });
     }
 }

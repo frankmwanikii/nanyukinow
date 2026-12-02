@@ -22,6 +22,8 @@ class NyukiChatRequest extends FormRequest
             'history' => ['nullable', 'array', 'max:12'],
             'history.*.role' => ['required_with:history', 'string', Rule::in(['user', 'assistant'])],
             'history.*.content' => ['required_with:history', 'string', 'max:4000'],
+            'history.*.listing_ids' => ['sometimes', 'array', 'max:4'],
+            'history.*.listing_ids.*' => ['integer', 'min:1'],
         ];
     }
 }

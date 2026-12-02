@@ -6,8 +6,10 @@ import { SendArrowMark } from '@/Components/site/Mark';
 import ListingModal from './ListingModal';
 import RecaptchaField from './RecaptchaField';
 
+export const OUTDATED_REPORT_REASON = 'Incorrect or outdated information';
+
 const REPORT_REASONS = [
-    'Incorrect or outdated information',
+    OUTDATED_REPORT_REASON,
     'Spam or fake listing',
     'Offensive or inappropriate content',
     'Scam or suspicious activity',
@@ -23,11 +25,11 @@ function csrfToken() {
     );
 }
 
-export default function ReportListingModal({ open, onClose, listing }) {
+export default function ReportListingModal({ open, onClose, listing, initialReason = '' }) {
     const { auth } = usePage().props;
     const user = auth?.user;
 
-    const [reason, setReason] = useState('');
+    const [reason, setReason] = useState(initialReason);
     const [details, setDetails] = useState('');
     const [email, setEmail] = useState(() => user?.email || '');
     const [name, setName] = useState(() => user?.name || '');
@@ -38,7 +40,7 @@ export default function ReportListingModal({ open, onClose, listing }) {
     const [error, setError] = useState('');
 
     const reset = () => {
-        setReason('');
+        setReason(initialReason);
         setDetails('');
         setEmail(user?.email || '');
         setName(user?.name || '');
@@ -149,6 +151,7 @@ export default function ReportListingModal({ open, onClose, listing }) {
                     </FieldLabel>
                     <textarea
                         id="report-details"
+                        autoFocus={Boolean(initialReason)}
                         value={details}
                         onChange={(e) => setDetails(e.target.value)}
                         placeholder="Describe the issue so we can review it…"

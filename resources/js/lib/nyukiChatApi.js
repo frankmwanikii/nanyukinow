@@ -9,13 +9,14 @@ function csrfToken() {
 }
 
 /**
- * @param {{ message: string, history?: Array<{ role: string, content: string }> }} payload
+ * @param {{ message: string, history?: Array<{ role: string, content: string, listing_ids?: number[] }> }} payload
  * @returns {Promise<{
  *   reply: string,
  *   citations: Array<{ title: string, slug: string, href: string, category?: string|null }>,
  *   followUps: Array<{ label: string }>,
  *   exploreCta: { label: string, href: string }|null,
- *   model?: string
+ *   model?: string,
+ *   lookup: string|null
  * }>}
  */
 export async function askNyuki({ message, history = [] }) {
@@ -58,5 +59,6 @@ export async function askNyuki({ message, history = [] }) {
         followUps: Array.isArray(data?.follow_ups) ? data.follow_ups : [],
         exploreCta: data?.explore_cta?.href ? data.explore_cta : null,
         model: data?.model || null,
+        lookup: data?.lookup || null,
     };
 }

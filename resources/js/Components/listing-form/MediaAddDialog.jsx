@@ -29,12 +29,12 @@ const TARGET_COPY = {
         urlHint: 'Use a direct link for the cover',
     },
     sponsor: {
-        menu: 'Replace sponsor logo',
+        menu: 'Add sponsor logo',
         library: 'Choose sponsor logo from gallery',
         url: 'Sponsor logo URL',
         back: 'Back to sponsors',
-        uploadHint: 'Upload a new sponsor logo from this device',
-        libraryHint: 'Pick an existing image as the sponsor logo',
+        uploadHint: 'Upload a logo from this device',
+        libraryHint: 'Pick an existing image from your library',
         urlHint: 'Use a direct link for the sponsor logo',
     },
     logo: {
