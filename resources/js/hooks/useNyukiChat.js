@@ -63,6 +63,7 @@ export default function useNyukiChat() {
                                   result.reply ||
                                   'I could not form an answer. Try another question.',
                               citations: result.citations,
+                              lookup: result.lookup,
                               followUps: result.followUps,
                               exploreCta: result.exploreCta,
                           }

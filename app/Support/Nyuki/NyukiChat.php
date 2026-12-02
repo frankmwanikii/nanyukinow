@@ -2,8 +2,10 @@
 
 namespace App\Support\Nyuki;
 
+use App\Models\Listing;
 use App\Models\User;
 use App\Support\ListingSearch;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 class NyukiChat
@@ -28,8 +30,11 @@ class NyukiChat
      */
     public function reply(string $message, array $history = [], ?User $user = null): array
     {
-        $listingIds = $this->referencedListings($message, $history);
-        $lookup = $this->schedule->lookup($message, $listingIds);
+        $wantsPhotos = preg_match('/^(?:photos?|pictures?|images?|gallery)\b|\b(?:show|see|view|send|share|have|any|want)\b.*\b(?:photos?|pictures?|images?|gallery)\b/iu', $message) === 1;
+        $listingIds = $this->referencedListings($message, $history, $wantsPhotos);
+        $lookup = $wantsPhotos
+            ? $this->photoLookup($message, $listingIds)
+            : $this->schedule->lookup($message, $listingIds);
         if ($lookup !== null) {
             $suggestions = $this->suggestions->forReply($message, $lookup['citations']);
 
@@ -82,9 +87,9 @@ class NyukiChat
      * @param  list<array{role: string, content: string, listing_ids?: list<int>}>  $history
      * @return list<int>|null
      */
-    private function referencedListings(string $message, array $history): ?array
+    private function referencedListings(string $message, array $history, bool $wantsPhotos = false): ?array
     {
-        if (! preg_match('/\b(which (?:of (?:these|those|them)|ones)|(?:is|does) it|(?:are|do) they|what about (?:the )?(?:first|second|third|fourth|last) one)\b/iu', $message)) {
+        if (! $wantsPhotos && ! preg_match('/\b(which (?:of (?:these|those|them)|ones)|(?:is|does) it|(?:are|do) they|what about (?:the )?(?:first|second|third|fourth|last) one)\b/iu', $message)) {
             return null;
         }
 
@@ -110,6 +115,44 @@ class NyukiChat
         return null;
     }
 
+    /**
+     * @param  list<int>|null  $listingIds
+     * @return array{reply: string, citations: list<array<string, mixed>>, lookup: string}
+     */
+    private function photoLookup(string $message, ?array $listingIds): array
+    {
+        $parts = preg_split('/\b(?:of|at|for|from)\s+/iu', $message);
+        $subject = trim(preg_replace('/\s+please[.!?]*$/iu', '', last($parts) ?: '') ?? '', " \t\n.!?");
+        $subjectKey = ListingSearch::compact($subject);
+        $candidates = ListingSearch::nyukiResults($subject);
+        $messageWords = ' '.trim(preg_replace('/[^\p{L}\p{N}]+/u', ' ', Str::lower($message)) ?? '').' ';
+        $listings = $candidates->filter(function (Listing $listing) use ($messageWords, $subjectKey): bool {
+            $titleWords = trim(preg_replace('/[^\p{L}\p{N}]+/u', ' ', Str::lower($listing->title)) ?? '');
+
+            return $titleWords !== '' && (str_contains($messageWords, ' '.$titleWords.' ')
+                || ($subjectKey !== '' && $subjectKey === ListingSearch::compact($listing->slug)));
+        })->values();
+
+        if ($listings->isEmpty() && $listingIds !== null && (
+            preg_match('/^(?:.*\b(?:show|see|view|send|share|have|any|want)\b.*?)?\b(?:photos?|pictures?|images?|gallery)(?:\s+please)?[.!?]*$/iu', $message)
+            || preg_match('/\b(?:of|at|for|from)\s+(?:it|there|them|those|that place|the (?:first|second|third|fourth|last) one)[.!?]*$/iu', $message)
+        )) {
+            $listings = ListingSearch::publishedQuery()->whereKey($listingIds)->get()
+                ->sortBy(fn (Listing $listing) => array_search($listing->id, $listingIds))->values();
+        }
+
+        $citations = $listings->take(4)
+            ->map(fn (Listing $listing) => NyukiListingCard::forListing($listing, $message))->all();
+        $hasPhotos = collect($citations)->contains(fn (array $card) => $card['photos'] !== []);
+        $reply = match (true) {
+            $citations === [] => 'Which listing would you like to see? Send me its name and I’ll look for photos.',
+            ! $hasPhotos => 'The matching listing has no photos in the directory yet. You can open the listing for more details.',
+            default => 'Here are the photos available on the listing.',
+        };
+
+        return ['reply' => $reply, 'citations' => $citations, 'lookup' => 'photos'];
+    }
+
     private function systemPrompt(bool $signedIn): string
     {
         $saved = $signedIn
@@ -130,6 +173,7 @@ Formatting (use this exact Markdown subset; the app renders it):
 6. Do not use code fences, raw HTML, or tables.
 7. Do not paste /listings/... paths or URLs. The app shows listing cards and turns listing titles into links. Use the exact listing title from the directory.
 8. Avoid em dashes. Prefer commas, periods, or colons.
+9. Write price ranges as words: Budget, Moderate, Pricey, or Luxury. Keep actual prices and their currencies as listed.
 
 Grounding rules (listings-first):
 1. The DIRECTORY CONTEXT is live from the Nanyuki Now database for this request. Treat it as the source of truth.
@@ -140,6 +184,7 @@ Grounding rules (listings-first):
 6. If the directory context does not cover the ask, say so plainly and suggest browsing Explore or refining the question.
 7. When you recommend a place, use its exact title from the directory context.
 8. For questions about open status, prices, event schedules, or availability, distinguish listed information from what a venue or organiser can currently confirm. Never assume a venue is open or a ticket or room is available. Use the supplied Nairobi time for relative dates, and exclude cancelled, postponed, or past events from upcoming recommendations.
+9. Listing cards in chat can show the listing's own photos. Use the exact listing title when pointing to a gallery. Only identify particular spaces or rooms if the directory names them.
 
 {$saved}
 
@@ -153,6 +198,12 @@ PROMPT;
     public function plainReply(string $text): string
     {
         $text = str_replace("\r\n", "\n", $text);
+
+        $text = preg_replace_callback(
+            '/\bprice(?:[ -](?:range|level|tier))?(?:\*\*|__)?\h*:(?:\*\*|__)?\h*(?:\*\*|__)?\h*\K\${1,4}(?!\$|\h*\d)/iu',
+            fn (array $match): string => ListingContextBuilder::priceRangeLabel($match[0]),
+            $text,
+        ) ?? $text;
 
         // Listing path leftovers the UI already covers with cards
         $text = preg_replace('/\s*\(\/listings\/[a-z0-9\-]+\/?\)/iu', '', $text) ?? $text;

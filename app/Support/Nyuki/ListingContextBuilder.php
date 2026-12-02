@@ -4,7 +4,6 @@ namespace App\Support\Nyuki;
 
 use App\Models\Listing;
 use App\Models\User;
-use App\Support\ListingPayload;
 use App\Support\ListingSearch;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -39,11 +38,7 @@ class ListingContextBuilder
         foreach ($listings as $index => $listing) {
             $n = $index + 1;
             $href = route('listings.show', $listing->slug, absolute: false);
-            $citations[] = array_merge(ListingPayload::card($listing), [
-                'href' => $href,
-                'source' => 'Nanyuki Now listing',
-                'listingUpdatedAt' => $listing->updated_at?->copy()->setTimezone('Africa/Nairobi')->format('j M Y'),
-            ]);
+            $citations[] = NyukiListingCard::forListing($listing);
             $blocks[] = $this->formatListing($n, $listing, $href, $detailMode);
         }
 
@@ -258,7 +253,7 @@ class ListingContextBuilder
         }
 
         if (filled($listing->price_range)) {
-            $lines[] = 'Price range: '.$listing->price_range;
+            $lines[] = 'Price range: '.self::priceRangeLabel($listing->price_range);
         }
 
         if (filled($listing->ticket_price)) {
@@ -347,6 +342,17 @@ class ListingContextBuilder
         $text = preg_replace('/\s+/u', ' ', $text) ?? $text;
 
         return trim($text);
+    }
+
+    public static function priceRangeLabel(string $range): string
+    {
+        return match (trim($range)) {
+            '$' => 'Budget',
+            '$$' => 'Moderate',
+            '$$$' => 'Pricey',
+            '$$$$' => 'Luxury',
+            default => $range,
+        };
     }
 
     private function formatHours(mixed $hours): string

@@ -1,7 +1,8 @@
 import { Link } from '@inertiajs/react';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import ReportListingModal, { OUTDATED_REPORT_REASON } from '@/Components/listing/ReportListingModal';
+import NyukiPhotoGallery from '@/Components/site/NyukiPhotoGallery';
 import { trackAnalyticsEvent } from '@/lib/analytics';
 import { ForwardMark, PinMark, VerifiedMark } from '@/Components/site/Mark';
 import { listingHref } from '@/data/listings';
@@ -11,7 +12,11 @@ import { subcategoryCardLabel } from '@/utils/listingSubcategories';
 /**
  * Compact listing card for Nyuki chat (cover + title + place).
  */
-export default function NyukiListingCard({ listing }) {
+export default function NyukiListingCard({ listing, showPhotos = false }) {
+    const galleryId = useId();
+    const photos = Array.isArray(listing.photos) ? listing.photos : [];
+    const [galleryOpen, setGalleryOpen] = useState(showPhotos);
+    const hasGallery = galleryOpen && photos.length > 0;
     const [reportOpen, setReportOpen] = useState(false);
     const reportButton = useRef(null);
     const closeReport = useCallback(() => {
@@ -44,7 +49,7 @@ export default function NyukiListingCard({ listing }) {
                 onClick={() => trackAnalyticsEvent('Nyuki Listing Opened')}
                 className="group flex min-w-0 flex-1 items-stretch rounded-xl p-1.5 transition hover:bg-olive-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-600"
             >
-                <div className="relative min-h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-olive-50">
+                {!hasGallery && <div className="relative min-h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-olive-50">
                     {cover ? (
                         <img
                             src={cover}
@@ -60,7 +65,7 @@ export default function NyukiListingCard({ listing }) {
                             <PinMark className="h-5 w-5" />
                         </div>
                     )}
-                </div>
+                </div>}
 
                 <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-2.5 py-1">
                     <p className="text-sm font-bold leading-snug text-olive-950">
@@ -81,6 +86,21 @@ export default function NyukiListingCard({ listing }) {
                 </div>
                 <ForwardMark className="mr-1 h-4 w-4 shrink-0 self-center text-olive-500 group-hover:text-olive-900" />
             </Link>
+            {hasGallery && (
+                <NyukiPhotoGallery id={galleryId} photos={photos} title={listing.title} />
+            )}
+            {photos.length > 0 && !showPhotos && (
+                <button
+                    type="button"
+                    aria-expanded={hasGallery}
+                    aria-controls={hasGallery ? galleryId : undefined}
+                    aria-label={`${hasGallery ? 'Hide photos' : 'View photos'} of ${listing.title}`}
+                    onClick={() => setGalleryOpen(!hasGallery)}
+                    className="mx-3 inline-flex min-h-9 w-fit items-center rounded-lg bg-olive-50 px-2.5 text-xs font-semibold text-olive-800 transition hover:bg-olive-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-600"
+                >
+                    {hasGallery ? 'Hide photos' : photos.length === 1 ? 'View photo' : `View photos (${photos.length})`}
+                </button>
+            )}
             {listing.schedule && (
                 <p className="px-3 pt-1 text-xs font-semibold leading-relaxed text-olive-800">
                     {listing.schedule}

@@ -3,7 +3,6 @@
 namespace App\Support\Nyuki;
 
 use App\Models\Listing;
-use App\Support\ListingPayload;
 use App\Support\ListingSearch;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -290,11 +289,8 @@ class NyukiSchedule
     private function card(Listing $listing, string $schedule): array
     {
         return [
-            ...ListingPayload::card($listing),
-            'href' => route('listings.show', $listing->slug, absolute: false),
+            ...NyukiListingCard::forListing($listing),
             'schedule' => $schedule,
-            'source' => 'Nanyuki Now listing',
-            'listingUpdatedAt' => $listing->updated_at?->copy()->setTimezone(self::TIMEZONE)->format('j M Y'),
         ];
     }
 }

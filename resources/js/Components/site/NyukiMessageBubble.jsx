@@ -11,6 +11,7 @@ export default function NyukiMessageBubble({
     citations = [],
     followUps = [],
     exploreCta = null,
+    lookup = null,
     pending = false,
     error = false,
     errorKind = null,
@@ -28,6 +29,7 @@ export default function NyukiMessageBubble({
     }
 
     const cards = Array.isArray(citations) ? citations.slice(0, 4) : [];
+    const showPhotos = lookup === 'photos';
     let reply = <NyukiRichText text={body} listings={citations} />;
 
     if (pending) {
@@ -55,11 +57,11 @@ export default function NyukiMessageBubble({
                 {cards.length > 0 && (
                     <ul
                         aria-label="Related listings"
-                        className={`grid min-w-0 grid-cols-1 gap-2 ${compact ? '' : 'sm:grid-cols-2'}`}
+                        className={`grid min-w-0 grid-cols-1 gap-2 ${compact || showPhotos ? '' : 'sm:grid-cols-2'}`}
                     >
                         {cards.map((listing) => (
                             <li key={listing.id || listing.slug} className="min-w-0">
-                                <NyukiListingCard listing={listing} />
+                                <NyukiListingCard listing={listing} showPhotos={showPhotos} />
                             </li>
                         ))}
                     </ul>

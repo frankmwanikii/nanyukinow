@@ -45,6 +45,114 @@ class NyukiChatTest extends TestCase
             ->assertJsonValidationErrors(['message']);
     }
 
+    public function test_chat_spells_out_price_ranges_and_preserves_actual_prices(): void
+    {
+        config(['services.gemini.api_key' => 'test-gemini-key']);
+        $this->makeListing(['price_range' => '$$']);
+        Http::preventStrayRequests();
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [['content' => ['parts' => [[
+                    'text' => "- **Price Range:** $$\n- **Price level**: **$$$**\n- **Price:** \$ 50",
+                ]]]]],
+            ]),
+        ]);
+
+        $this->postJson(route('nyuki.chat'), ['message' => 'What is the price range at Root North Cafe?'])
+            ->assertOk()
+            ->assertJsonPath('reply', "- **Price Range:** Moderate\n- **Price level**: **Pricey**\n- **Price:** \$ 50");
+
+        Http::assertSent(fn ($request): bool => str_contains(
+            data_get($request->data(), 'contents.0.parts.0.text', ''),
+            'Price range: Moderate',
+        ));
+    }
+
+    public function test_photo_request_shows_labelled_listing_photos_without_calling_gemini(): void
+    {
+        Http::fake();
+        config(['services.gemini.api_key' => '']);
+        $category = Category::query()->create(['name' => 'Stay', 'slug' => 'stay']);
+        $listing = $this->makeListing([
+            'title' => 'Razack Homestays',
+            'slug' => 'razack-homestays',
+            'category_id' => $category->id,
+            'image_url' => '/storage/listings/kitchen.webp',
+            'gallery' => [
+                ['src' => '/storage/listings/kitchen.webp', 'label' => 'Kitchen'],
+                ['label' => 'Living room', 'images' => [
+                    '/storage/listings/lounge.webp',
+                    ['url' => 'https://example.com/window.webp', 'label' => 'Window seat'],
+                ]],
+                ['src' => 'data:image/webp;base64,invalid'],
+                ['src' => '//example.com/untrusted.webp'],
+                ['src' => '/storage/'],
+            ],
+            'details' => ['room_types' => [
+                ['title' => 'Double bedroom', 'images' => ['/storage/listings/bedroom.webp']],
+            ]],
+        ]);
+
+        $this->postJson(route('nyuki.chat'), ['message' => 'Can you show photos of the bedroom at Razack Homestays?'])
+            ->assertOk()
+            ->assertJsonPath('lookup', 'photos')
+            ->assertJsonPath('citations.0.id', $listing->id)
+            ->assertJsonPath('citations.0.photos', [
+                ['src' => '/storage/listings/bedroom.webp', 'label' => 'Double bedroom'],
+                ['src' => '/storage/listings/kitchen.webp', 'label' => 'Kitchen'],
+                ['src' => '/storage/listings/lounge.webp', 'label' => 'Living room'],
+                ['src' => 'https://example.com/window.webp', 'label' => 'Window seat'],
+            ]);
+
+        Http::assertNothingSent();
+    }
+
+    public function test_photo_follow_up_uses_the_previously_shown_listing_and_handles_no_photos(): void
+    {
+        Http::fake();
+        $listing = $this->makeListing(['image_url' => null]);
+        $this->makeListing(['title' => 'Another cafe', 'slug' => 'another-cafe']);
+
+        $this->postJson(route('nyuki.chat'), [
+            'message' => 'Can I see photos of it?',
+            'history' => [
+                ['role' => 'assistant', 'content' => 'Try Root North Cafe.', 'listing_ids' => [$listing->id]],
+            ],
+        ])
+            ->assertOk()
+            ->assertJsonPath('lookup', 'photos')
+            ->assertJsonCount(1, 'citations')
+            ->assertJsonPath('citations.0.id', $listing->id)
+            ->assertJsonCount(0, 'citations.0.photos')
+            ->assertJsonPath('reply', 'The matching listing has no photos in the directory yet. You can open the listing for more details.');
+
+        Http::assertNothingSent();
+    }
+
+    public function test_photo_request_does_not_show_an_unrelated_or_unpublished_listing(): void
+    {
+        Http::fake();
+        $oldListing = $this->makeListing();
+        $this->makeListing([
+            'title' => 'Hidden Homestays',
+            'slug' => 'hidden-homestays',
+            'is_published' => false,
+        ]);
+
+        $this->postJson(route('nyuki.chat'), [
+            'message' => 'Show me photos at Hidden Homestays',
+            'history' => [
+                ['role' => 'assistant', 'content' => 'Try Root North Cafe.', 'listing_ids' => [$oldListing->id]],
+            ],
+        ])
+            ->assertOk()
+            ->assertJsonPath('lookup', 'photos')
+            ->assertJsonCount(0, 'citations')
+            ->assertJsonPath('reply', 'Which listing would you like to see? Send me its name and I’ll look for photos.');
+
+        Http::assertNothingSent();
+    }
+
     public function test_chat_returns_service_unavailable_without_gemini_key(): void
     {
         config(['services.gemini.api_key' => '']);
@@ -93,6 +201,9 @@ class NyukiChatTest extends TestCase
             ->assertJsonPath('citations.0.slug', $listing->slug)
             ->assertJsonPath('citations.0.title', $listing->title)
             ->assertJsonPath('citations.0.image', '/storage/listings/root-north-cover.jpg')
+            ->assertJsonPath('citations.0.photos', [
+                ['src' => '/storage/listings/root-north-cover.jpg', 'label' => 'Cover photo'],
+            ])
             ->assertJsonPath('follow_ups.0.label', 'Tell me more about Root North Cafe')
             ->assertJsonPath('explore_cta.label', 'Browse Eat & Drink')
             ->assertJsonPath('explore_cta.href', '/explore?category=eatDrink')
