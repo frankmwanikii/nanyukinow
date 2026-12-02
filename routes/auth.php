@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\PasskeyAvailabilityController;
 use App\Http\Controllers\Auth\PasskeyLoginOptionsController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\Auth\PhoneVerificationController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailCodeController;
 use App\Http\Controllers\Auth\VerifyEmailController;
@@ -72,6 +73,21 @@ Route::middleware('auth')->group(function () {
     Route::post('email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
         ->middleware('throttle:6,1')
         ->name('verification.send');
+
+    Route::get('verify-phone', [PhoneVerificationController::class, 'notice'])
+        ->name('phone.verification.notice');
+
+    Route::post('verify-phone/send', [PhoneVerificationController::class, 'send'])
+        ->middleware('throttle:6,1')
+        ->name('phone.verification.send');
+
+    Route::post('verify-phone', [PhoneVerificationController::class, 'confirm'])
+        ->middleware('throttle:10,1')
+        ->name('phone.verification.confirm');
+
+    Route::post('verify-phone/dismiss', [PhoneVerificationController::class, 'dismiss'])
+        ->middleware('throttle:20,1')
+        ->name('phone.verification.dismiss');
 
     Route::get('confirm-password', [ConfirmablePasswordController::class, 'show'])
         ->name('password.confirm');

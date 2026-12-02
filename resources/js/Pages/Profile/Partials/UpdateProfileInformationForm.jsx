@@ -377,6 +377,22 @@ export default function UpdateProfileInformation({
                     {errors.phone && (
                         <p className="mt-1.5 text-sm text-rose-600">{errors.phone}</p>
                     )}
+                    {user.phone_verified ? (
+                        <p className="mt-1.5 text-sm text-olive-600 dark:text-olive-400">
+                            Verified. Changing this number requires a new SMS
+                            code before you can list again.
+                        </p>
+                    ) : (
+                        <p className="mt-1.5 text-sm text-olive-600 dark:text-olive-400">
+                            Not verified yet.{' '}
+                            <Link
+                                href={route('phone.verification.notice')}
+                                className="font-semibold text-olive-950 underline underline-offset-2 dark:text-olive-50"
+                            >
+                                Verify with SMS
+                            </Link>
+                        </p>
+                    )}
                 </div>
 
                 {mustVerifyEmail && user.email_verified_at === null && (

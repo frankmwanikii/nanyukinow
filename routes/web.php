@@ -131,11 +131,13 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/account/listings', [AccountListingController::class, 'index'])->name('account.listings.index');
     Route::middleware('verified')->group(function () {
-        Route::get('/account/listings/create', [AccountListingController::class, 'create'])->name('account.listings.create');
-        Route::post('/account/listings', [AccountListingController::class, 'store'])->name('account.listings.store');
-        Route::post('/account/listings/draft', [AccountListingController::class, 'saveDraft'])
-            ->middleware('throttle:60,1')
-            ->name('account.listings.draft');
+        Route::middleware('phone.verified')->group(function () {
+            Route::get('/account/listings/create', [AccountListingController::class, 'create'])->name('account.listings.create');
+            Route::post('/account/listings', [AccountListingController::class, 'store'])->name('account.listings.store');
+            Route::post('/account/listings/draft', [AccountListingController::class, 'saveDraft'])
+                ->middleware('throttle:60,1')
+                ->name('account.listings.draft');
+        });
         Route::post('/account/listings/{listing:slug}/draft', [AccountListingController::class, 'saveDraft'])
             ->middleware('throttle:60,1')
             ->name('account.listings.draft.update');

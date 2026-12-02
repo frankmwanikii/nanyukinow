@@ -425,6 +425,30 @@ function AccountShell({ title = 'Account', children }) {
                     </header>
 
                     <div className="px-4 py-5 pb-8 sm:px-6 sm:py-6 lg:px-8 lg:pb-6">
+                        {user?.needs_phone_verification ? (
+                            <div className="mb-5 flex flex-col gap-3 border border-mustard/40 bg-mustard/15 px-4 py-3 text-sm text-earth-dusk dark:border-mustard/30 dark:bg-mustard/10 dark:text-mustard sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                                <p className="min-w-0 leading-relaxed">
+                                    Add and verify your mobile number. You need
+                                    it before you can create a listing.
+                                </p>
+                                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                                    <Link
+                                        href={route('phone.verification.notice')}
+                                        className="inline-flex items-center justify-center rounded-sm border border-olive-900 bg-olive-900 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-earth-dusk"
+                                    >
+                                        Verify mobile
+                                    </Link>
+                                    <Link
+                                        href={route('phone.verification.dismiss')}
+                                        method="post"
+                                        as="button"
+                                        className="inline-flex items-center justify-center px-2 py-1.5 text-sm font-semibold underline-offset-2 hover:underline"
+                                    >
+                                        Not now
+                                    </Link>
+                                </div>
+                            </div>
+                        ) : null}
                         {children}
                     </div>
                 </div>

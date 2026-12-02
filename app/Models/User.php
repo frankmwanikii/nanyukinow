@@ -27,6 +27,7 @@ use Laravel\Passkeys\PasskeyAuthenticatable;
     'avatar_url',
     'password',
     'email_verified_at',
+    'phone_verified_at',
     'is_admin',
     'plan',
     'plan_started_at',
@@ -54,6 +55,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         return [
             'email_verified_at' => 'datetime',
+            'phone_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_admin' => 'boolean',
             'plan_started_at' => 'datetime',
@@ -66,6 +68,11 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'plan_renewal_reminder_7d_sent_at' => 'datetime',
             'plan_renewal_reminder_3d_sent_at' => 'datetime',
         ];
+    }
+
+    public function hasVerifiedPhone(): bool
+    {
+        return $this->phone_verified_at !== null && filled($this->phone);
     }
 
     protected static function booted(): void

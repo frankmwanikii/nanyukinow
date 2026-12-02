@@ -57,6 +57,14 @@ class ListingController extends Controller
     {
         $user = $request->user();
 
+        if (! $user->hasVerifiedPhone()) {
+            $request->session()->flash('phone_verification_required', true);
+
+            return redirect()
+                ->guest(route('phone.verification.notice'))
+                ->with('error', 'Verify your mobile number before you list on Nanyuki Now.');
+        }
+
         $draft = Listing::query()
             ->where('user_id', $user->id)
             ->where('status', 'draft')
@@ -107,6 +115,13 @@ class ListingController extends Controller
         }
 
         if (! $listing) {
+            if (! $user->hasVerifiedPhone()) {
+                return response()->json([
+                    'message' => 'Verify your mobile number before you list on Nanyuki Now.',
+                    'redirect' => route('phone.verification.notice'),
+                ], 403);
+            }
+
             if (! Membership::canCreateListing($user)) {
                 return response()->json([
                     'message' => 'Listing limit reached.',
@@ -158,6 +173,14 @@ class ListingController extends Controller
     public function store(StoreListingRequest $request): RedirectResponse
     {
         $user = $request->user();
+
+        if (! $user->hasVerifiedPhone()) {
+            $request->session()->flash('phone_verification_required', true);
+
+            return redirect()
+                ->route('phone.verification.notice')
+                ->with('error', 'Verify your mobile number before you list on Nanyuki Now.');
+        }
 
         if (! Membership::canCreateListing($user)) {
             return back()->with('error', 'You have reached your listing limit. Upgrade to add more listings.');

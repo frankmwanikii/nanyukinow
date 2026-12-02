@@ -56,6 +56,10 @@ class ProfileController extends Controller
             $user->email_verified_at = null;
         }
 
+        if ($user->isDirty('phone')) {
+            $user->phone_verified_at = null;
+        }
+
         if ($request->boolean('remove_avatar')) {
             UserAvatar::delete($user->avatar_url);
             $user->avatar_url = null;

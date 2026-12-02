@@ -106,6 +106,9 @@ class HandleInertiaRequests extends Middleware
                         'email' => $user->email,
                         'email_verified' => $user->hasVerifiedEmail(),
                         'phone' => $user->phone,
+                        'phone_verified' => $user->hasVerifiedPhone(),
+                        'needs_phone_verification' => ! $user->hasVerifiedPhone()
+                            && ! $request->session()->get('phone_verification_dismissed'),
                         'avatar_url' => UserAvatar::publicUrl($user->avatar_url),
                         'is_admin' => (bool) $user->is_admin,
                         'plan' => $user->effectivePlan(),

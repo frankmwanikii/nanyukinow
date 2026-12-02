@@ -71,4 +71,12 @@ class UserFactory extends Factory
             'email_verified_at' => null,
         ]);
     }
+
+    public function withVerifiedPhone(?string $phone = '+254712345678'): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'phone' => $phone,
+            'phone_verified_at' => now(),
+        ]);
+    }
 }
