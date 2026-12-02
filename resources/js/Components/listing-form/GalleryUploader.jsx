@@ -395,6 +395,10 @@ function PosterSlot({
     onFile,
     onClear,
     onView,
+    posterUrl = '',
+    onPosterUrlChange,
+    onSubmitPosterUrl,
+    posterUrlError = null,
     error = null,
 }) {
     return (
@@ -480,6 +484,39 @@ function PosterSlot({
                     )}
                 </div>
             </DropZone>
+            <div className="mt-3">
+                <label className={label} htmlFor="event_poster_image_url">
+                    Poster image URL (optional)
+                </label>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                    <input
+                        id="event_poster_image_url"
+                        type="url"
+                        className={field}
+                        value={posterUrl}
+                        onChange={(e) => onPosterUrlChange?.(e.target.value)}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                onSubmitPosterUrl?.();
+                            }
+                        }}
+                        placeholder="https://…/poster.jpg"
+                    />
+                    <button
+                        type="button"
+                        onClick={onSubmitPosterUrl}
+                        className="inline-flex shrink-0 items-center justify-center rounded-sm bg-olive-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-olive-800"
+                    >
+                        Use URL
+                    </button>
+                </div>
+                {posterUrlError ? (
+                    <p className="mt-1.5 text-sm text-rose-600">
+                        {posterUrlError}
+                    </p>
+                ) : null}
+            </div>
             {error ? (
                 <p
                     className="mt-2 rounded-sm border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300"
@@ -545,8 +582,10 @@ export default function GalleryUploader({
     const [galleryUrlError, setGalleryUrlError] = useState(null);
     const [coverUrlDraft, setCoverUrlDraft] = useState('');
     const [logoUrlDraft, setLogoUrlDraft] = useState('');
+    const [posterUrlDraft, setPosterUrlDraft] = useState('');
     const [coverUrlError, setCoverUrlError] = useState(null);
     const [logoUrlError, setLogoUrlError] = useState(null);
+    const [posterUrlError, setPosterUrlError] = useState(null);
     const [activeSpace, setActiveSpace] = useState(
         () => spaceOptions[0]?.value || 'bedroom',
     );
@@ -982,6 +1021,13 @@ export default function GalleryUploader({
         setLogoUrlDraft('');
     };
 
+    const submitPosterUrl = () => {
+        const raw = parseImageUrl(posterUrlDraft, setPosterUrlError);
+        if (!raw) return;
+        applySlotUrl('poster', raw);
+        setPosterUrlDraft('');
+    };
+
     const handleAddUpload = () => {
         if (addTarget === 'cover') coverInput.current?.click();
         else if (addTarget === 'logo') logoInput.current?.click();
@@ -1261,13 +1307,22 @@ export default function GalleryUploader({
                             ? () => openLightboxAt(posterPreview)
                             : undefined
                     }
-                    onClear={() =>
+                    onClear={() => {
+                        setPosterUrlDraft('');
+                        setPosterUrlError(null);
                         onPosterChange?.({
                             file: null,
                             preview: null,
                             url: null,
-                        })
-                    }
+                        });
+                    }}
+                    posterUrl={posterUrlDraft}
+                    onPosterUrlChange={(value) => {
+                        setPosterUrlDraft(value);
+                        setPosterUrlError(null);
+                    }}
+                    onSubmitPosterUrl={submitPosterUrl}
+                    posterUrlError={posterUrlError}
                     error={
                         errors.event_poster ||
                         errors.event_poster_url ||
