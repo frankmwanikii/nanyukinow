@@ -20,7 +20,12 @@ import SuggestTagsPicker from './SuggestTagsPicker';
 import BookingLinkField from './BookingLinkField';
 import FieldLabel from './FieldLabel';
 import FieldError from './FieldError';
+import FieldStatus from './FieldStatus';
 import { field, fieldClass, help, label } from './fieldStyles';
+import {
+    fieldStatusState,
+    requiredTrimmed,
+} from './fieldValidators';
 import RichTextEditor from './RichTextEditor';
 import {
     canUseEatDrinkFeature,
@@ -492,6 +497,12 @@ export default function CategoryFields({
     uploadUrl = null,
 }) {
     const fields = CATEGORY_DETAIL_FIELDS[categoryKey] || [];
+    const [eventTouched, setEventTouched] = useState({});
+    const markEventTouched = (key) => {
+        setEventTouched((prev) =>
+            prev[key] ? prev : { ...prev, [key]: true },
+        );
+    };
     const isEatDrink = categoryKey === 'eatDrink';
     const isStay = categoryKey === 'stay';
     const isShopping = categoryKey === 'shopping';
@@ -576,6 +587,57 @@ export default function CategoryFields({
                             When & where
                         </h4>
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            {(() => {
+                                const startError =
+                                    errors.start_at ||
+                                    (eventTouched.start_at
+                                        ? requiredTrimmed(
+                                              eventFields.start_at,
+                                              'Starts is required for events.',
+                                          )
+                                        : null);
+                                const startStatus = fieldStatusState({
+                                    touched: eventTouched.start_at,
+                                    error: startError,
+                                    valid: Boolean(eventFields.start_at),
+                                    showSuccess: true,
+                                });
+                                const endOrderError =
+                                    eventFields.end_at &&
+                                    eventFields.start_at &&
+                                    eventFields.end_at < eventFields.start_at
+                                        ? 'Ends must be on or after Starts.'
+                                        : null;
+                                const endError =
+                                    errors.end_at ||
+                                    (eventTouched.end_at ? endOrderError : null);
+                                const endStatus = fieldStatusState({
+                                    touched: eventTouched.end_at,
+                                    error: endError,
+                                    valid:
+                                        Boolean(eventFields.end_at) &&
+                                        !endOrderError,
+                                    showSuccess: Boolean(eventFields.end_at),
+                                });
+                                const venueError =
+                                    errors.venue ||
+                                    (eventTouched.venue
+                                        ? requiredTrimmed(
+                                              eventFields.venue,
+                                              'Venue name is required for events.',
+                                          )
+                                        : null);
+                                const venueStatus = fieldStatusState({
+                                    touched: eventTouched.venue,
+                                    error: venueError,
+                                    valid: Boolean(
+                                        String(eventFields.venue || '').trim(),
+                                    ),
+                                    showSuccess: true,
+                                });
+
+                                return (
+                                    <>
                             <div className="min-w-0" data-error-field="start_at">
                                 <FieldLabel htmlFor="start_at" required>
                                     Starts
@@ -583,26 +645,30 @@ export default function CategoryFields({
                                 <input
                                     id="start_at"
                                     type="datetime-local"
-                                    className={fieldClass(Boolean(errors.start_at))}
+                                    className={fieldClass(
+                                        Boolean(startStatus.error),
+                                    )}
                                     value={eventFields.start_at || ''}
                                     onChange={(e) =>
                                         onEventChange?.({
                                             start_at: e.target.value,
                                         })
                                     }
+                                    onBlur={() => markEventTouched('start_at')}
                                     aria-invalid={
-                                        errors.start_at ? true : undefined
+                                        startStatus.error ? true : undefined
                                     }
                                     aria-describedby={
-                                        errors.start_at
-                                            ? 'start_at-error'
+                                        startStatus.error || startStatus.success
+                                            ? 'start_at-status'
                                             : undefined
                                     }
                                     required
                                 />
-                                <FieldError
-                                    id="start_at-error"
-                                    message={errors.start_at}
+                                <FieldStatus
+                                    id="start_at-status"
+                                    error={startStatus.error}
+                                    success={startStatus.success}
                                 />
                             </div>
                             <div className="min-w-0" data-error-field="end_at">
@@ -610,25 +676,29 @@ export default function CategoryFields({
                                 <input
                                     id="end_at"
                                     type="datetime-local"
-                                    className={fieldClass(Boolean(errors.end_at))}
+                                    className={fieldClass(
+                                        Boolean(endStatus.error),
+                                    )}
                                     value={eventFields.end_at || ''}
                                     onChange={(e) =>
                                         onEventChange?.({
                                             end_at: e.target.value,
                                         })
                                     }
+                                    onBlur={() => markEventTouched('end_at')}
                                     aria-invalid={
-                                        errors.end_at ? true : undefined
+                                        endStatus.error ? true : undefined
                                     }
                                     aria-describedby={
-                                        errors.end_at
-                                            ? 'end_at-error'
+                                        endStatus.error || endStatus.success
+                                            ? 'end_at-status'
                                             : undefined
                                     }
                                 />
-                                <FieldError
-                                    id="end_at-error"
-                                    message={errors.end_at}
+                                <FieldStatus
+                                    id="end_at-status"
+                                    error={endStatus.error}
+                                    success={endStatus.success}
                                 />
                             </div>
                             <div
@@ -640,27 +710,36 @@ export default function CategoryFields({
                                 </FieldLabel>
                                 <input
                                     id="venue"
-                                    className={fieldClass(Boolean(errors.venue))}
+                                    className={fieldClass(
+                                        Boolean(venueStatus.error),
+                                    )}
                                     value={eventFields.venue || ''}
                                     onChange={(e) =>
                                         onEventChange?.({
                                             venue: e.target.value,
                                         })
                                     }
+                                    onBlur={() => markEventTouched('venue')}
                                     placeholder="e.g. Town Terrace"
                                     aria-invalid={
-                                        errors.venue ? true : undefined
+                                        venueStatus.error ? true : undefined
                                     }
                                     aria-describedby={
-                                        errors.venue ? 'venue-error' : undefined
+                                        venueStatus.error || venueStatus.success
+                                            ? 'venue-status'
+                                            : undefined
                                     }
                                     required
                                 />
-                                <FieldError
-                                    id="venue-error"
-                                    message={errors.venue}
+                                <FieldStatus
+                                    id="venue-status"
+                                    error={venueStatus.error}
+                                    success={venueStatus.success}
                                 />
                             </div>
+                                    </>
+                                );
+                            })()}
                         </div>
                     </div>
 

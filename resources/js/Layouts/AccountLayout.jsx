@@ -17,9 +17,10 @@ import { FlashToast } from '@/Components/site/SuccessToast';
 import ThemeToggle from '@/Components/ThemeToggle';
 import { ThemeProvider, useTheme } from '@/hooks/useUiTheme';
 import { Link, router, usePage } from '@inertiajs/react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { registerAccountMenuOpener } from '@/lib/accountMenuBridge';
+import { celebrateConfetti } from '@/lib/celebrateConfetti';
 
 const ACCOUNT_FLASH_KEY = 'nn:account-flash';
 const ADD_PASSKEY_FLAG = 'nn_add_passkey';
@@ -61,6 +62,7 @@ function readStashedFlash() {
 function AccountFlashToast() {
     const { flash } = usePage().props;
     const [toast, setToast] = useState(null);
+    const celebratedKey = useRef(null);
 
     useEffect(() => {
         const stashed = readStashedFlash();
@@ -80,6 +82,21 @@ function AccountFlashToast() {
             tone: flash?.error ? 'error' : 'success',
         });
     }, [flash?.success, flash?.error, flash?.status]);
+
+    useEffect(() => {
+        if (!toast || toast.tone !== 'success') {
+            return;
+        }
+        if (!/submitted for review/i.test(toast.message)) {
+            return;
+        }
+        const key = `${toast.tone}:${toast.message}`;
+        if (celebratedKey.current === key) {
+            return;
+        }
+        celebratedKey.current = key;
+        celebrateConfetti();
+    }, [toast]);
 
     if (!toast) return null;
 

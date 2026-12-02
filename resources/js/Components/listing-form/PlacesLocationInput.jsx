@@ -1,5 +1,7 @@
 import FieldLabel from './FieldLabel';
-import { field, help, label } from './fieldStyles';
+import FieldStatus from './FieldStatus';
+import { field, fieldClass, help, label } from './fieldStyles';
+import { fieldStatusState } from './fieldValidators';
 import {
     getMapsApiKey,
     loadGoogleMaps,
@@ -201,6 +203,7 @@ export default function PlacesLocationInput({
     const [predictions, setPredictions] = useState([]);
     const [open, setOpen] = useState(false);
     const [areasOpen, setAreasOpen] = useState(false);
+    const [locationTouched, setLocationTouched] = useState(false);
     const [searching, setSearching] = useState(false);
     const [activeIndex, setActiveIndex] = useState(-1);
     const [mapNote, setMapNote] = useState(null);
@@ -211,11 +214,24 @@ export default function PlacesLocationInput({
     const lng = parseCoord(longitude);
 
     const toggleArea = (area) => {
+        setLocationTouched(true);
         const next = selectedAreas.includes(area)
             ? selectedAreas.filter((a) => a !== area)
             : [...selectedAreas, area];
         onChange({ location: formatAreas(next) });
     };
+
+    const locationError =
+        errors.location ||
+        (locationTouched && selectedAreas.length === 0
+            ? 'Pick at least one area (Nanyuki, Naromoru, or Timau).'
+            : null);
+    const locationStatus = fieldStatusState({
+        touched: locationTouched,
+        error: locationError,
+        valid: selectedAreas.length > 0,
+        showSuccess: true,
+    });
 
     useEffect(() => {
         if (!areasOpen) return undefined;
@@ -865,16 +881,32 @@ export default function PlacesLocationInput({
                         aria-haspopup="listbox"
                         aria-expanded={areasOpen}
                         onClick={() => setAreasOpen((value) => !value)}
-                        className={`${field} flex items-center justify-between gap-3 text-left ${
-                            errors.location
-                                ? 'border-rose-500 focus:border-rose-600 dark:border-rose-500'
-                                : ''
-                        } ${
+                        onBlur={() => {
+                            // Delay so option clicks can land first.
+                            window.setTimeout(() => {
+                                if (
+                                    areasMenuRef.current?.contains(
+                                        document.activeElement,
+                                    )
+                                ) {
+                                    return;
+                                }
+                                setLocationTouched(true);
+                            }, 0);
+                        }}
+                        className={`${fieldClass(Boolean(locationStatus.error))} flex items-center justify-between gap-3 text-left ${
                             selectedAreas.length
                                 ? ''
                                 : 'text-olive-400 dark:text-olive-500'
                         }`}
-                        aria-invalid={errors.location ? true : undefined}
+                        aria-invalid={
+                            locationStatus.error ? true : undefined
+                        }
+                        aria-describedby={
+                            locationStatus.error || locationStatus.success
+                                ? 'location-status'
+                                : undefined
+                        }
                         data-error-field="location"
                     >
                         <span className="min-w-0 flex-1 truncate">
@@ -921,11 +953,11 @@ export default function PlacesLocationInput({
                 <p className={help}>
                     Select one or more: Nanyuki, Naromoru, or Timau.
                 </p>
-                {errors.location ? (
-                    <p className="mt-1.5 text-sm text-rose-600" role="alert">
-                        {errors.location}
-                    </p>
-                ) : null}
+                <FieldStatus
+                    id="location-status"
+                    error={locationStatus.error}
+                    success={locationStatus.success}
+                />
             </div>
 
             <div>

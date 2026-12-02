@@ -16,6 +16,19 @@ import {
     compactTicketOptions,
 } from '@/Components/listing-form/TicketOptionsInput';
 import FieldLabel from '@/Components/listing-form/FieldLabel';
+import FieldStatus from '@/Components/listing-form/FieldStatus';
+import {
+    TAGLINE_MAX_LENGTH,
+    TAGLINE_MAX_WORDS,
+    clampTaglineWords,
+    countPlainWords,
+    fieldStatusState,
+    requiredTrimmed,
+    validateEmail,
+    validatePhone,
+    validateTagline,
+    validateWebsite,
+} from '@/Components/listing-form/fieldValidators';
 
 function serializeListingDetails(details) {
     const next = { ...(details || {}) };
@@ -41,7 +54,6 @@ import {
     label,
     sectionCard,
 } from '@/Components/listing-form/fieldStyles';
-import FieldError from '@/Components/listing-form/FieldError';
 import UploadProgressBar from '@/Components/site/UploadProgressBar';
 import AccountLayout from '@/Layouts/AccountLayout';
 import AdminLayout from '@/Layouts/AdminLayout';
@@ -50,20 +62,6 @@ import { PROPERTY_TYPES, mainCategories } from '@/data/categories';
 import { countWords as eatDrinkCountWords } from '@/data/eatDrinkTierFeatures';
 import { resolveListingTier } from '@/data/listingTier';
 import { slugifyTitle } from '@/data/listings';
-
-const TAGLINE_MAX_WORDS = 20;
-const TAGLINE_MAX_LENGTH = 180;
-
-function clampTaglineWords(value, maxWords = TAGLINE_MAX_WORDS) {
-    const raw = String(value ?? '');
-    const words = raw.trim().split(/\s+/).filter(Boolean);
-
-    if (words.length <= maxWords) {
-        return raw.slice(0, TAGLINE_MAX_LENGTH);
-    }
-
-    return words.slice(0, maxWords).join(' ').slice(0, TAGLINE_MAX_LENGTH);
-}
 import {
     STAY_GALLERY_SPACES,
     customSpacesFromGallery,
@@ -598,6 +596,7 @@ export default function Form({
 
     formDataRef.current = form.data;
 
+    const [mediaTouched, setMediaTouched] = useState(false);
     const [coverPreview, setCoverPreview] = useState(
         previewMediaUrl(
             listing?.image_url ||
@@ -2144,17 +2143,32 @@ export default function Form({
                                         }
                                         errors={form.errors}
                                         onCoverChange={({ file, preview, url }) => {
-                                            setCoverPreview(previewMediaUrl(preview));
+                                            setMediaTouched(true);
+                                            const nextPreview =
+                                                previewMediaUrl(preview);
+                                            setCoverPreview(nextPreview);
+                                            const nextUrl = file
+                                                ? persistedMediaUrl(
+                                                      form.data.image_url,
+                                                  )
+                                                : persistedMediaUrl(
+                                                      url || preview,
+                                                  );
                                             patch({
                                                 cover: file || null,
-                                                image_url: file
-                                                    ? persistedMediaUrl(
-                                                          form.data.image_url,
-                                                      )
-                                                    : persistedMediaUrl(
-                                                          url || preview,
-                                                      ),
+                                                image_url: nextUrl,
                                             });
+                                            if (nextPreview || nextUrl) {
+                                                form.clearErrors(
+                                                    'cover',
+                                                    'image_url',
+                                                );
+                                            } else {
+                                                form.setError(
+                                                    'cover',
+                                                    'Please add a cover image.',
+                                                );
+                                            }
                                         }}
                                         onLogoChange={({ file, preview, url }) => {
                                             setLogoPreview(previewMediaUrl(preview));
@@ -2174,6 +2188,7 @@ export default function Form({
                                             preview,
                                             url,
                                         }) => {
+                                            setMediaTouched(true);
                                             const nextPreview =
                                                 previewMediaUrl(preview);
                                             const nextUrl = file
@@ -2192,9 +2207,60 @@ export default function Form({
                                                 cover: null,
                                                 image_url: nextUrl || '',
                                             });
+                                            if (nextPreview || nextUrl) {
+                                                form.clearErrors(
+                                                    'event_poster',
+                                                    'event_poster_url',
+                                                    'cover',
+                                                    'image_url',
+                                                );
+                                            } else {
+                                                form.setError(
+                                                    'event_poster',
+                                                    'Please add an event poster.',
+                                                );
+                                            }
                                         }}
                                         onGalleryChange={setGalleryItems}
                                     />
+                                    {(() => {
+                                        const hasMedia = isEvents
+                                            ? Boolean(
+                                                  posterPreview ||
+                                                      form.data
+                                                          .event_poster_url,
+                                              )
+                                            : Boolean(
+                                                  coverPreview ||
+                                                      form.data.image_url,
+                                              );
+                                        const mediaError = isEvents
+                                            ? form.errors.event_poster ||
+                                              form.errors.event_poster_url ||
+                                              form.errors.cover ||
+                                              form.errors.image_url ||
+                                              (mediaTouched && !hasMedia
+                                                  ? 'Please add an event poster.'
+                                                  : null)
+                                            : form.errors.cover ||
+                                              form.errors.image_url ||
+                                              (mediaTouched && !hasMedia
+                                                  ? 'Please add a cover image.'
+                                                  : null);
+                                        const mediaStatus = fieldStatusState({
+                                            touched: mediaTouched,
+                                            error: mediaError,
+                                            valid: hasMedia,
+                                            showSuccess: true,
+                                        });
+                                        return (
+                                            <FieldStatus
+                                                id="media-cover-status"
+                                                error={mediaStatus.error}
+                                                success={mediaStatus.success}
+                                            />
+                                        );
+                                    })()}
                                     {galleryLocked ? (
                                         <div className="mt-4">
                                             <TierUpsell
@@ -2966,16 +3032,99 @@ function BasicsStep({
         ? form.data.subcategory
         : [];
     const availableSubs = subs.filter((s) => !selectedSubs.includes(s));
+    const [touched, setTouched] = useState({});
+
+    const markTouched = (key) => {
+        setTouched((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
+    };
+
+    const syncFieldError = (key, message) => {
+        if (message) {
+            form.setError(key, message);
+        } else if (form.errors[key]) {
+            form.clearErrors(key);
+        }
+    };
+
+    const titleError =
+        form.errors.title ||
+        (touched.title
+            ? requiredTrimmed(form.data.title, 'Name is required.')
+            : null);
+    const titleStatus = fieldStatusState({
+        touched: touched.title,
+        error: titleError,
+        valid: !requiredTrimmed(form.data.title),
+        showSuccess: true,
+    });
+
+    const categoryError =
+        form.errors.category_id ||
+        (touched.category_id
+            ? requiredTrimmed(form.data.category_id, 'Please choose a category.')
+            : null);
+    const categoryStatus = fieldStatusState({
+        touched: touched.category_id,
+        error: categoryError,
+        valid: Boolean(form.data.category_id),
+        showSuccess: true,
+    });
+
+    const subcategoryError =
+        form.errors.subcategory ||
+        (touched.subcategory && selectedSubs.length === 0
+            ? 'Please choose at least one subcategory.'
+            : null);
+    const subcategoryStatus = fieldStatusState({
+        touched: touched.subcategory,
+        error: subcategoryError,
+        valid: selectedSubs.length > 0,
+        showSuccess: true,
+    });
+
+    const propertyTypeError =
+        form.errors.property_type ||
+        (touched.property_type
+            ? requiredTrimmed(
+                  form.data.property_type,
+                  'Please choose a property type.',
+              )
+            : null);
+    const propertyTypeStatus = fieldStatusState({
+        touched: touched.property_type,
+        error: propertyTypeError,
+        valid: Boolean(form.data.property_type),
+        showSuccess: true,
+    });
+
+    const taglineError =
+        form.errors.tagline ||
+        (touched.tagline ? validateTagline(form.data.tagline) : null);
+    const taglineStatus = fieldStatusState({
+        touched: touched.tagline,
+        error: taglineError,
+        valid: !validateTagline(form.data.tagline),
+        showSuccess: false,
+    });
 
     const addSubcategory = (value) => {
         if (!value || selectedSubs.includes(value)) return;
-        patch({ subcategory: [...selectedSubs, value] });
+        markTouched('subcategory');
+        const next = [...selectedSubs, value];
+        patch({ subcategory: next });
+        syncFieldError('subcategory', null);
     };
 
     const removeSubcategory = (value) => {
-        patch({
-            subcategory: selectedSubs.filter((item) => item !== value),
-        });
+        markTouched('subcategory');
+        const next = selectedSubs.filter((item) => item !== value);
+        patch({ subcategory: next });
+        syncFieldError(
+            'subcategory',
+            next.length === 0
+                ? 'Please choose at least one subcategory.'
+                : null,
+        );
     };
 
     return (
@@ -2986,7 +3135,7 @@ function BasicsStep({
                 </FieldLabel>
                 <input
                     id="title"
-                    className={fieldClass(Boolean(form.errors.title))}
+                    className={fieldClass(Boolean(titleStatus.error))}
                     value={form.data.title}
                     onChange={(e) => {
                         const value = e.target.value;
@@ -2995,16 +3144,35 @@ function BasicsStep({
                                 ? { title: value }
                                 : { title: value, slug: slugifyTitle(value) },
                         );
+                        if (touched.title) {
+                            syncFieldError(
+                                'title',
+                                requiredTrimmed(value, 'Name is required.'),
+                            );
+                        }
                     }}
-                    aria-invalid={form.errors.title ? true : undefined}
+                    onBlur={() => {
+                        markTouched('title');
+                        syncFieldError(
+                            'title',
+                            requiredTrimmed(
+                                form.data.title,
+                                'Name is required.',
+                            ),
+                        );
+                    }}
+                    aria-invalid={titleStatus.error ? true : undefined}
                     aria-describedby={
-                        form.errors.title ? 'title-error' : undefined
+                        titleStatus.error || titleStatus.success
+                            ? 'title-status'
+                            : undefined
                     }
                     required
                 />
-                <FieldError
-                    id="title-error"
-                    message={form.errors.title}
+                <FieldStatus
+                    id="title-status"
+                    error={titleStatus.error}
+                    success={titleStatus.success}
                 />
             </div>
 
@@ -3016,7 +3184,7 @@ function BasicsStep({
                         </FieldLabel>
                         <select
                             id="category_id"
-                            className={field}
+                            className={fieldClass(Boolean(categoryStatus.error))}
                             value={form.data.category_id}
                             onChange={(e) => {
                                 const cat = categories.find(
@@ -3024,12 +3192,30 @@ function BasicsStep({
                                         String(c.id) === String(e.target.value),
                                 );
                                 const key = resolveCategoryKey(cat);
+                                markTouched('category_id');
                                 patch({
                                     category_id: e.target.value,
                                     subcategory: [],
                                     property_type: '',
                                     details: emptyDetailsFor(key),
                                 });
+                                syncFieldError(
+                                    'category_id',
+                                    requiredTrimmed(
+                                        e.target.value,
+                                        'Please choose a category.',
+                                    ),
+                                );
+                            }}
+                            onBlur={() => {
+                                markTouched('category_id');
+                                syncFieldError(
+                                    'category_id',
+                                    requiredTrimmed(
+                                        form.data.category_id,
+                                        'Please choose a category.',
+                                    ),
+                                );
                             }}
                             required
                         >
@@ -3040,6 +3226,11 @@ function BasicsStep({
                                 </option>
                             ))}
                         </select>
+                        <FieldStatus
+                            id="category-status"
+                            error={categoryStatus.error}
+                            success={categoryStatus.success}
+                        />
                     </div>
                 ) : null}
 
@@ -3052,11 +3243,20 @@ function BasicsStep({
                     </p>
                     <select
                         id="subcategory"
-                        className={field}
+                        className={fieldClass(Boolean(subcategoryStatus.error))}
                         value=""
                         onChange={(e) => {
                             addSubcategory(e.target.value);
                             e.target.value = '';
+                        }}
+                        onBlur={() => {
+                            markTouched('subcategory');
+                            syncFieldError(
+                                'subcategory',
+                                selectedSubs.length === 0
+                                    ? 'Please choose at least one subcategory.'
+                                    : null,
+                            );
                         }}
                         disabled={availableSubs.length === 0}
                         required={selectedSubs.length === 0}
@@ -3092,11 +3292,11 @@ function BasicsStep({
                             ))}
                         </div>
                     ) : null}
-                    {form.errors.subcategory ? (
-                        <p className="mt-1.5 text-sm text-rose-600">
-                            {form.errors.subcategory}
-                        </p>
-                    ) : null}
+                    <FieldStatus
+                        id="subcategory-status"
+                        error={subcategoryStatus.error}
+                        success={subcategoryStatus.success}
+                    />
                 </div>
 
                 {categoryKey === 'properties' ? (
@@ -3106,11 +3306,31 @@ function BasicsStep({
                         </FieldLabel>
                         <select
                             id="property_type"
-                            className={field}
+                            className={fieldClass(
+                                Boolean(propertyTypeStatus.error),
+                            )}
                             value={form.data.property_type}
-                            onChange={(e) =>
-                                patch({ property_type: e.target.value })
-                            }
+                            onChange={(e) => {
+                                markTouched('property_type');
+                                patch({ property_type: e.target.value });
+                                syncFieldError(
+                                    'property_type',
+                                    requiredTrimmed(
+                                        e.target.value,
+                                        'Please choose a property type.',
+                                    ),
+                                );
+                            }}
+                            onBlur={() => {
+                                markTouched('property_type');
+                                syncFieldError(
+                                    'property_type',
+                                    requiredTrimmed(
+                                        form.data.property_type,
+                                        'Please choose a property type.',
+                                    ),
+                                );
+                            }}
                             required
                         >
                             <option value="">Select type…</option>
@@ -3120,11 +3340,11 @@ function BasicsStep({
                                 </option>
                             ))}
                         </select>
-                        {form.errors.property_type ? (
-                            <p className="mt-1.5 text-sm text-rose-600">
-                                {form.errors.property_type}
-                            </p>
-                        ) : null}
+                        <FieldStatus
+                            id="property-type-status"
+                            error={propertyTypeStatus.error}
+                            success={propertyTypeStatus.success}
+                        />
                     </div>
                 ) : null}
             </div>
@@ -3134,11 +3354,25 @@ function BasicsStep({
                     <FieldLabel htmlFor="tagline">Short tagline</FieldLabel>
                     <input
                         id="tagline"
-                        className={field}
+                        className={fieldClass(Boolean(taglineStatus.error))}
                         value={form.data.tagline}
-                        onChange={(e) =>
-                            patch({ tagline: clampTaglineWords(e.target.value) })
-                        }
+                        onChange={(e) => {
+                            const next = clampTaglineWords(e.target.value);
+                            patch({ tagline: next });
+                            if (touched.tagline) {
+                                syncFieldError(
+                                    'tagline',
+                                    validateTagline(next),
+                                );
+                            }
+                        }}
+                        onBlur={() => {
+                            markTouched('tagline');
+                            syncFieldError(
+                                'tagline',
+                                validateTagline(form.data.tagline),
+                            );
+                        }}
                         placeholder="What makes this place special?"
                         maxLength={TAGLINE_MAX_LENGTH}
                         aria-describedby="tagline-help"
@@ -3147,13 +3381,14 @@ function BasicsStep({
                         id="tagline-help"
                         className="mt-1.5 text-sm text-olive-600"
                     >
-                        {eatDrinkCountWords(form.data.tagline)} /{' '}
+                        {countPlainWords(form.data.tagline)} /{' '}
                         {TAGLINE_MAX_WORDS} words · Keep it short for the hero
                         subtitle.
                     </p>
-                    <FieldError
-                        id="tagline-error"
-                        message={form.errors.tagline}
+                    <FieldStatus
+                        id="tagline-status"
+                        error={taglineStatus.error}
+                        success={false}
                     />
                 </div>
             ) : null}
@@ -3177,6 +3412,19 @@ function BasicsStep({
             />
         </>
     );
+}
+
+function contactFieldError(key, value) {
+    if (key === 'email') {
+        return validateEmail(value);
+    }
+    if (key === 'phone' || key === 'whatsapp') {
+        return validatePhone(value);
+    }
+    if (key === 'website') {
+        return validateWebsite(value);
+    }
+    return null;
 }
 
 function ContactStep({
@@ -3204,6 +3452,19 @@ function ContactStep({
     const Upsell = TierUpsell;
     const linksEndRef = useRef(null);
     const prevLinkCount = useRef(websiteLinks.length);
+    const [touched, setTouched] = useState({});
+
+    const markTouched = (key) => {
+        setTouched((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
+    };
+
+    const syncContactError = (key, message) => {
+        if (message) {
+            form.setError(key, message);
+        } else if (form.errors[key]) {
+            form.clearErrors(key);
+        }
+    };
 
     useEffect(() => {
         if (websiteLinks.length > prevLinkCount.current) {
@@ -3357,23 +3618,70 @@ function ContactStep({
                         }
                         return showExtended;
                     })
-                    .map(([key, text, type]) => (
-                        <div key={key}>
-                            <label className={label} htmlFor={key}>
-                                {text}
-                            </label>
-                            <input
-                                id={key}
-                                type={type || 'text'}
-                                className={field}
-                                value={form.data[key] || ''}
-                                onChange={(e) =>
-                                    patch({ [key]: e.target.value })
-                                }
-                                placeholder={key === 'website' ? 'https://' : ''}
-                            />
-                        </div>
-                    ))}
+                    .map(([key, text, type]) => {
+                        const value = form.data[key] || '';
+                        const clientError = touched[key]
+                            ? contactFieldError(key, value)
+                            : null;
+                        const error = form.errors[key] || clientError;
+                        const filled = Boolean(String(value).trim());
+                        const status = fieldStatusState({
+                            touched: touched[key],
+                            error,
+                            valid: filled && !contactFieldError(key, value),
+                            showSuccess: true,
+                        });
+
+                        return (
+                            <div key={key}>
+                                <label className={label} htmlFor={key}>
+                                    {text}
+                                </label>
+                                <input
+                                    id={key}
+                                    type={type || 'text'}
+                                    className={fieldClass(Boolean(status.error))}
+                                    value={value}
+                                    onChange={(e) => {
+                                        const next = e.target.value;
+                                        patch({ [key]: next });
+                                        if (touched[key]) {
+                                            syncContactError(
+                                                key,
+                                                contactFieldError(key, next),
+                                            );
+                                        }
+                                    }}
+                                    onBlur={() => {
+                                        markTouched(key);
+                                        syncContactError(
+                                            key,
+                                            contactFieldError(
+                                                key,
+                                                form.data[key],
+                                            ),
+                                        );
+                                    }}
+                                    placeholder={
+                                        key === 'website' ? 'https://' : ''
+                                    }
+                                    aria-invalid={
+                                        status.error ? true : undefined
+                                    }
+                                    aria-describedby={
+                                        status.error || status.success
+                                            ? `${key}-status`
+                                            : undefined
+                                    }
+                                />
+                                <FieldStatus
+                                    id={`${key}-status`}
+                                    error={status.error}
+                                    success={status.success}
+                                />
+                            </div>
+                        );
+                    })}
             </div>
 
             {showExtended ? (
