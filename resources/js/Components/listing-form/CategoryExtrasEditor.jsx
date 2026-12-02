@@ -220,13 +220,15 @@ function RoomTitleField({ value, onChange, options = POPULAR_ROOM_TYPES, id }) {
 }
 
 /**
- * Logo slot for event sponsors. Same pattern as product / menu images:
- * dropzone uploads directly, optional gallery button, paste URL below.
+ * One sponsor row: logo on the left, name + logo URL on the right
+ * (product-style URL row with input and Use URL side by side).
  */
-function SponsorLogoField({
-    id = 'sponsor-logo',
+function SponsorRowFields({
+    id = 'sponsor',
     image,
-    onChange,
+    name = '',
+    onChangeLogo,
+    onChangeName,
     libraryRoute = null,
     uploadUrl = null,
 }) {
@@ -239,6 +241,7 @@ function SponsorLogoField({
     const [imageUrl, setImageUrl] = useState('');
     const [imageUrlError, setImageUrlError] = useState(null);
     const fileInputId = `${id}-file`;
+    const nameInputId = `${id}-name`;
     const urlInputId = `${id}-url`;
 
     const openFilePicker = () => {
@@ -267,7 +270,7 @@ function SponsorLogoField({
                 );
                 return;
             }
-            onChange?.(url);
+            onChangeLogo?.(url);
         } finally {
             uploadingRef.current = false;
             setUploading(false);
@@ -304,163 +307,179 @@ function SponsorLogoField({
         }
         setImageUrlError(null);
         setError(null);
-        onChange?.(next);
+        onChangeLogo?.(next);
         setImageUrl('');
     };
 
-    const dropzoneClassName = `flex aspect-square w-full min-h-[7.5rem] flex-col items-center justify-center gap-3 border border-dashed border-olive-300 bg-white/80 px-3 text-center transition dark:border-olive-700 dark:bg-olive-950/80 ${
+    const dropzoneClassName = `flex aspect-square w-full flex-col items-center justify-center gap-2 border border-dashed border-olive-300 bg-white/80 px-2 text-center transition dark:border-olive-700 dark:bg-olive-950/80 ${
         uploading
             ? 'cursor-wait opacity-70'
             : 'cursor-pointer hover:border-mustard hover:bg-mustard/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-mustard dark:hover:border-mustard dark:hover:bg-mustard/10'
     }`;
 
     return (
-        <div className="min-w-0 space-y-2">
-            <p className={label}>Logo</p>
-
-            <input
-                ref={inputRef}
-                id={fileInputId}
-                type="file"
-                accept="image/*"
-                disabled={uploading}
-                className="sr-only"
-                onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    e.target.value = '';
-                    void pickFile(file);
-                }}
-            />
-
-            {image ? (
-                <div className="overflow-hidden rounded-2xl border border-olive-200 bg-white dark:border-olive-700 dark:bg-olive-950/80">
-                    <div className="relative aspect-square w-full bg-olive-50 dark:bg-olive-900">
-                        <img
-                            src={image}
-                            alt=""
-                            className="h-full w-full object-contain p-3"
-                        />
-                        <div className="absolute inset-x-0 bottom-0 flex flex-wrap gap-2 bg-gradient-to-t from-black/55 to-transparent p-3 pt-8">
-                            <button
-                                type="button"
-                                disabled={uploading}
-                                onClick={openFilePicker}
-                                className="rounded-xl border border-white/30 bg-white/95 px-3 py-1.5 text-xs font-semibold text-olive-900 shadow-sm hover:bg-white disabled:opacity-60"
-                            >
-                                {uploading
-                                    ? `Uploading ${uploadProgress}%`
-                                    : 'Replace'}
-                            </button>
-                            <button
-                                type="button"
-                                disabled={uploading}
-                                onClick={() => onChange?.('')}
-                                className="rounded-sm bg-white/90 px-3 py-1.5 text-xs font-semibold text-rose-700 shadow-sm hover:bg-white disabled:opacity-60"
-                            >
-                                Clear
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            ) : (
-                <div className="space-y-2">
-                    <button
-                        type="button"
+        <>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[9rem_minmax(0,1fr)] sm:items-start">
+                <div className="min-w-0 space-y-2">
+                    <p className={label}>Logo</p>
+                    <input
+                        ref={inputRef}
+                        id={fileInputId}
+                        type="file"
+                        accept="image/*"
                         disabled={uploading}
-                        onClick={openFilePicker}
-                        onDragOver={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
+                        className="sr-only"
+                        onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = '';
+                            void pickFile(file);
                         }}
-                        onDrop={onDropFiles}
-                        className={dropzoneClassName}
-                    >
-                        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-olive-50 ring-1 ring-olive-100 dark:bg-olive-900 dark:ring-olive-700">
-                            <ImagePlus className="h-5 w-5 text-olive-700 dark:text-olive-300" />
-                        </span>
-                        <span>
-                            <span className="block text-sm font-semibold text-olive-950 dark:text-olive-50">
-                                {uploading
-                                    ? `Uploading ${uploadProgress}%`
-                                    : 'Add logo'}
+                    />
+                    {image ? (
+                        <div className="overflow-hidden rounded-2xl border border-olive-200 bg-white dark:border-olive-700 dark:bg-olive-950/80">
+                            <div className="relative aspect-square w-full bg-olive-50 dark:bg-olive-900">
+                                <img
+                                    src={image}
+                                    alt=""
+                                    className="h-full w-full object-contain p-2.5"
+                                />
+                                <div className="absolute inset-x-0 bottom-0 flex flex-wrap gap-1.5 bg-gradient-to-t from-black/55 to-transparent p-2 pt-6">
+                                    <button
+                                        type="button"
+                                        disabled={uploading}
+                                        onClick={openFilePicker}
+                                        className="rounded-xl border border-white/30 bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-olive-900 shadow-sm hover:bg-white disabled:opacity-60"
+                                    >
+                                        {uploading
+                                            ? `${uploadProgress}%`
+                                            : 'Replace'}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        disabled={uploading}
+                                        onClick={() => onChangeLogo?.('')}
+                                        className="rounded-sm bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-rose-700 shadow-sm hover:bg-white disabled:opacity-60"
+                                    >
+                                        Clear
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    ) : (
+                        <button
+                            type="button"
+                            disabled={uploading}
+                            onClick={openFilePicker}
+                            onDragOver={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                            }}
+                            onDrop={onDropFiles}
+                            className={dropzoneClassName}
+                        >
+                            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-olive-50 ring-1 ring-olive-100 dark:bg-olive-900 dark:ring-olive-700">
+                                <ImagePlus className="h-5 w-5 text-olive-700 dark:text-olive-300" />
                             </span>
-                            <span className="mt-1 block text-xs text-olive-500 dark:text-olive-400">
-                                {uploading
-                                    ? 'Please wait'
-                                    : 'Drop here or click to upload'}
+                            <span>
+                                <span className="block text-xs font-semibold text-olive-950 dark:text-olive-50">
+                                    {uploading
+                                        ? `Uploading ${uploadProgress}%`
+                                        : 'Add logo'}
+                                </span>
+                                <span className="mt-0.5 block text-[11px] text-olive-500 dark:text-olive-400">
+                                    {uploading
+                                        ? 'Please wait'
+                                        : 'Drop or click'}
+                                </span>
                             </span>
-                        </span>
-                    </button>
+                        </button>
+                    )}
                     {libraryRoute ? (
                         <button
                             type="button"
                             disabled={uploading}
                             onClick={() => setLibraryOpen(true)}
-                            className="inline-flex w-full items-center justify-center gap-1.5 rounded-sm border border-olive-200 bg-white px-3 py-2 text-xs font-semibold text-olive-800 transition hover:border-mustard disabled:opacity-60 dark:border-olive-700 dark:bg-olive-900 dark:text-olive-100"
+                            className="inline-flex w-full items-center justify-center gap-1.5 rounded-sm border border-olive-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-olive-800 transition hover:border-mustard disabled:opacity-60 dark:border-olive-700 dark:bg-olive-900 dark:text-olive-100"
                         >
                             <Images className="h-3.5 w-3.5" />
-                            Or grab from gallery
+                            Gallery
                         </button>
                     ) : null}
                 </div>
-            )}
 
-            <div>
-                <label className={label} htmlFor={urlInputId}>
-                    Logo URL (optional)
-                </label>
-                <div className="flex flex-col gap-2">
-                    <input
-                        id={urlInputId}
-                        type="url"
-                        className={field}
-                        value={imageUrl}
-                        disabled={uploading}
-                        onChange={(e) => {
-                            setImageUrl(e.target.value);
-                            setImageUrlError(null);
-                        }}
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                                e.preventDefault();
-                                submitImageUrl();
-                            }
-                        }}
-                        placeholder="https://…/logo.png"
-                    />
-                    <button
-                        type="button"
-                        disabled={uploading}
-                        onClick={submitImageUrl}
-                        className="inline-flex items-center justify-center rounded-sm bg-olive-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-olive-800 disabled:opacity-60"
-                    >
-                        Use URL
-                    </button>
+                <div className="min-w-0 space-y-3">
+                    <div>
+                        <label className={label} htmlFor={nameInputId}>
+                            Name
+                        </label>
+                        <input
+                            id={nameInputId}
+                            className={field}
+                            value={name}
+                            onChange={(e) => onChangeName?.(e.target.value)}
+                            placeholder="Sponsor name"
+                            autoComplete="off"
+                        />
+                    </div>
+
+                    <div>
+                        <label className={label} htmlFor={urlInputId}>
+                            Logo URL (optional)
+                        </label>
+                        <div className="flex flex-col gap-2 sm:flex-row">
+                            <input
+                                id={urlInputId}
+                                type="url"
+                                className={field}
+                                value={imageUrl}
+                                disabled={uploading}
+                                onChange={(e) => {
+                                    setImageUrl(e.target.value);
+                                    setImageUrlError(null);
+                                }}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                        e.preventDefault();
+                                        submitImageUrl();
+                                    }
+                                }}
+                                placeholder="https://…/logo.png"
+                            />
+                            <button
+                                type="button"
+                                disabled={uploading}
+                                onClick={submitImageUrl}
+                                className="inline-flex shrink-0 items-center justify-center rounded-sm bg-olive-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-olive-800 disabled:opacity-60"
+                            >
+                                Use URL
+                            </button>
+                        </div>
+                        {imageUrlError ? (
+                            <p className="mt-1.5 text-sm text-rose-600">
+                                {imageUrlError}
+                            </p>
+                        ) : (
+                            <p className={help}>
+                                Paste a direct image link if you already host
+                                the logo online.
+                            </p>
+                        )}
+                    </div>
+
+                    {error ? (
+                        <p className="text-sm font-medium text-rose-700 dark:text-rose-300">
+                            {error}
+                        </p>
+                    ) : null}
+
+                    {uploading ? (
+                        <UploadProgressBar
+                            value={uploadProgress}
+                            label="Uploading logo…"
+                        />
+                    ) : null}
                 </div>
-                {imageUrlError ? (
-                    <p className="mt-1.5 text-sm text-rose-600">
-                        {imageUrlError}
-                    </p>
-                ) : (
-                    <p className={help}>
-                        Paste a direct image link if you already host the logo
-                        online.
-                    </p>
-                )}
             </div>
-
-            {error ? (
-                <p className="text-sm font-medium text-rose-700 dark:text-rose-300">
-                    {error}
-                </p>
-            ) : null}
-
-            {uploading ? (
-                <UploadProgressBar
-                    value={uploadProgress}
-                    label="Uploading logo…"
-                />
-            ) : null}
 
             {libraryOpen && libraryRoute ? (
                 <MediaAddDialog
@@ -476,13 +495,13 @@ function SponsorLogoField({
                     }}
                     onPickUrls={(urls) => {
                         if (urls?.[0]) {
-                            onChange?.(urls[0]);
+                            onChangeLogo?.(urls[0]);
                         }
                         setLibraryOpen(false);
                     }}
                 />
             ) : null}
-        </div>
+        </>
     );
 }
 
@@ -2227,47 +2246,27 @@ export default function CategoryExtrasEditor({
                                                     }
                                                 />
                                             </div>
-                                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(11rem,14rem)_minmax(0,1fr)] sm:items-start">
-                                                <SponsorLogoField
-                                                    id={`sponsor_logo_${index}`}
-                                                    image={item.logo}
-                                                    libraryRoute={libraryRoute}
-                                                    uploadUrl={uploadUrl}
-                                                    onChange={(logo) =>
-                                                        updateItem(
-                                                            'sponsors',
-                                                            index,
-                                                            { logo },
-                                                        )
-                                                    }
-                                                />
-                                                <div className="min-w-0">
-                                                    <label
-                                                        className={label}
-                                                        htmlFor={`sponsor_name_${index}`}
-                                                    >
-                                                        Name
-                                                    </label>
-                                                    <input
-                                                        id={`sponsor_name_${index}`}
-                                                        className={field}
-                                                        value={item.name || ''}
-                                                        onChange={(e) =>
-                                                            updateItem(
-                                                                'sponsors',
-                                                                index,
-                                                                {
-                                                                    name: e
-                                                                        .target
-                                                                        .value,
-                                                                },
-                                                            )
-                                                        }
-                                                        placeholder="Sponsor name"
-                                                        autoComplete="off"
-                                                    />
-                                                </div>
-                                            </div>
+                                            <SponsorRowFields
+                                                id={`sponsor_${index}`}
+                                                image={item.logo}
+                                                name={item.name || ''}
+                                                libraryRoute={libraryRoute}
+                                                uploadUrl={uploadUrl}
+                                                onChangeLogo={(logo) =>
+                                                    updateItem(
+                                                        'sponsors',
+                                                        index,
+                                                        { logo },
+                                                    )
+                                                }
+                                                onChangeName={(nextName) =>
+                                                    updateItem(
+                                                        'sponsors',
+                                                        index,
+                                                        { name: nextName },
+                                                    )
+                                                }
+                                            />
                                         </li>
                                     ))}
                                 </ul>
