@@ -16,6 +16,7 @@ const ACCEPT = 'video/mp4,video/webm,video/ogg,video/quicktime,.mp4,.webm,.ogg,.
  * Shows an embedded player preview (no poster / play-button overlay).
  */
 export default function VideoFields({
+    title = 'Video',
     videoUrl = '',
     onChange,
     disabled = false,
@@ -87,7 +88,7 @@ export default function VideoFields({
                 </span>
                 <div>
                     <h3 className="font-display text-lg font-semibold text-olive-950 dark:text-white">
-                        Video
+                        {title}
                     </h3>
                     <p className={help}>
                         Optional. Paste a YouTube, Vimeo, or direct video link,

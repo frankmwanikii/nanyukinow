@@ -345,4 +345,70 @@ class AccountListingFormTest extends TestCase
             ->assertJsonPath('listing.logo_url', null)
             ->assertJsonPath('listing.event_poster_url', null);
     }
+
+    public function test_event_draft_keeps_a_separate_card_cover_and_saves_photos_in_editor_order(): void
+    {
+        Storage::fake('public');
+        $this->seedCategories();
+        $user = User::factory()->premium()->create();
+        $category = Category::query()->where('slug', 'events')->firstOrFail();
+        $existingPhoto = '/storage/listings/gallery/venue.webp';
+
+        $response = $this->actingAs($user)->postJson(route('account.listings.draft'), [
+            'category_id' => $category->id,
+            'title' => 'Jazz in Town',
+            'tier' => 'premium',
+            'image_url' => '',
+            'cover' => UploadedFile::fake()->image('cover.jpg', 640, 480),
+            'event_poster' => UploadedFile::fake()->image('poster.jpg', 480, 640),
+            'gallery_urls' => json_encode([
+                ['file_index' => 1, 'caption' => '  On stage  '],
+                ['src' => $existingPhoto, 'caption' => 'The venue'],
+                ['file_index' => 0, 'caption' => ''],
+            ]),
+            'gallery_files' => [
+                UploadedFile::fake()->image('landscape.jpg', 720, 480),
+                UploadedFile::fake()->image('portrait.jpg', 480, 720),
+            ],
+        ]);
+
+        $response->assertOk()
+            ->assertJsonCount(3, 'listing.gallery')
+            ->assertJsonPath('listing.gallery.0.caption', 'On stage')
+            ->assertJsonPath('listing.gallery.1', ['src' => $existingPhoto, 'caption' => 'The venue']);
+        $cover = $response->json('listing.image_url');
+        $poster = $response->json('listing.event_poster_url');
+        $this->assertNotSame($cover, $poster);
+        $disk = Storage::disk('public');
+        $this->assertSame([640, 480], array_slice(getimagesize($disk->path(substr($cover, 9))), 0, 2));
+        $this->assertSame([480, 640], array_slice(getimagesize($disk->path(substr($poster, 9))), 0, 2));
+        $portrait = $response->json('listing.gallery.0.src');
+        $landscape = $response->json('listing.gallery.2');
+        $this->assertSame([480, 720], array_slice(getimagesize($disk->path(substr($portrait, 9))), 0, 2));
+        $this->assertSame([720, 480], array_slice(getimagesize($disk->path(substr($landscape, 9))), 0, 2));
+        $listing = Listing::query()->findOrFail($response->json('listing.id'));
+        $this->assertSame($response->json('listing.gallery'), $listing->gallery);
+    }
+
+    public function test_event_draft_reports_a_missing_gallery_upload_without_changing_saved_photos(): void
+    {
+        Storage::fake('public');
+        $this->seedCategories();
+        $user = User::factory()->premium()->create();
+        $category = Category::query()->where('slug', 'events')->firstOrFail();
+        $existingPhoto = '/storage/listings/gallery/venue.webp';
+        $draft = $this->actingAs($user)->postJson(route('account.listings.draft'), [
+            'category_id' => $category->id,
+            'title' => 'Jazz Draft',
+            'tier' => 'premium',
+            'gallery_urls' => json_encode([$existingPhoto]),
+        ])->assertOk();
+
+        $this->postJson(route('account.listings.draft.update', $draft->json('listing.slug')), [
+            'tier' => 'premium',
+            'gallery_urls' => json_encode([['file_index' => 0, 'caption' => 'On stage']]),
+        ])->assertUnprocessable()->assertJsonValidationErrors('gallery_files');
+
+        $this->assertSame([$existingPhoto], Listing::query()->findOrFail($draft->json('listing.id'))->gallery);
+    }
 }

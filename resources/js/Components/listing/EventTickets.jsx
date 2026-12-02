@@ -72,6 +72,7 @@ export default function EventTickets({ listing }) {
 
     return (
         <DetailSection
+            id="event-tickets"
             title="Tickets"
             action={
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-olive-50 text-olive-800">

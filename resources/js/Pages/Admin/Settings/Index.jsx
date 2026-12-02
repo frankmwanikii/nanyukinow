@@ -36,6 +36,10 @@ const groupMeta = {
         title: 'Maps',
         blurb: 'Map provider for Explore, directions, and listing location.',
     },
+    sms: {
+        title: 'SMS',
+        blurb: 'Mobitech credentials for admin SMS broadcasts.',
+    },
 };
 
 const groupOrder = [
@@ -45,6 +49,7 @@ const groupOrder = [
     'billing',
     'payments',
     'maps',
+    'sms',
 ];
 
 const byKey = (items = []) =>
@@ -588,6 +593,50 @@ function BrandingFields({ items, valueFor, updateValue }) {
     );
 }
 
+function SmsFields({ items, valueFor, updateValue }) {
+    const map = useMemo(() => byKey(items), [items]);
+
+    const field = (key, label, className) => {
+        const item = map[key];
+        if (!item) {
+            return null;
+        }
+
+        return (
+            <Field
+                key={key}
+                item={item}
+                value={valueFor(key)}
+                onChange={updateValue}
+                label={label}
+                className={className}
+            />
+        );
+    };
+
+    return (
+        <div className="space-y-4">
+            <FieldGrid>
+                {field('mobitech_api_key', 'API key', 'sm:col-span-2')}
+                {field('mobitech_sender_name', 'Sender name')}
+                {field('mobitech_service_id', 'Service ID')}
+                {field(
+                    'mobitech_base_url',
+                    'API base URL',
+                    'sm:col-span-2',
+                )}
+            </FieldGrid>
+            <p className="text-sm leading-relaxed text-olive-500 dark:text-olive-400">
+                Use the text Mobitech portal (
+                <code className="font-mono text-[12px] text-olive-800 dark:text-olive-200">
+                    text.mobitechtechnologies.com
+                </code>
+                ). Sender name must match an approved ID such as FULL-CIRCLE.
+            </p>
+        </div>
+    );
+}
+
 export default function Index({ groupedSettings }) {
     const flat = useMemo(() => {
         const rows = [];
@@ -684,6 +733,12 @@ export default function Index({ groupedSettings }) {
                             />
                         ) : activeGroup === 'branding' ? (
                             <BrandingFields
+                                items={activeItems}
+                                valueFor={valueFor}
+                                updateValue={updateValue}
+                            />
+                        ) : activeGroup === 'sms' ? (
+                            <SmsFields
                                 items={activeItems}
                                 valueFor={valueFor}
                                 updateValue={updateValue}

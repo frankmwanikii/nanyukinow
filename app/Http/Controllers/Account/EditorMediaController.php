@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Account;
 
 use App\Http\Controllers\Controller;
 use App\Models\Listing;
+use App\Support\ListingGallery;
 use App\Support\ListingMedia;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -90,8 +91,8 @@ class EditorMediaController extends Controller
                 $push($listing->image_url, 'cover');
                 $push($listing->logo_url, 'logo');
                 $push($listing->event_poster_url, 'poster');
-                foreach ($listing->gallery ?? [] as $galleryUrl) {
-                    $push(is_string($galleryUrl) ? $galleryUrl : null, 'gallery');
+                foreach ($listing->gallery ?? [] as $photo) {
+                    $push(ListingGallery::entryUrl($photo), 'gallery');
                 }
             });
 

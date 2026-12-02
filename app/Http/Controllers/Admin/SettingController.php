@@ -18,6 +18,7 @@ class SettingController extends Controller
         $this->ensureBillingDefaults();
         $this->ensurePaymentGatewayDefaults();
         $this->ensureMapsDefaults();
+        $this->ensureSmsDefaults();
         $this->ensureSocialDefaults();
         $this->ensureAccessDefaults();
 
@@ -39,7 +40,7 @@ class SettingController extends Controller
         ];
 
         $settings = SiteSetting::query()
-            ->whereIn('group', ['branding', 'pages', 'billing', 'payments', 'maps', 'access'])
+            ->whereIn('group', ['branding', 'pages', 'billing', 'payments', 'maps', 'sms', 'access'])
             ->whereNotIn('key', $hiddenKeys)
             ->orderBy('group')
             ->orderBy('sort_order')
@@ -659,6 +660,63 @@ class SettingController extends Controller
                 'type' => 'password',
                 'value' => (string) (config('services.foursquare.api_key') ?: ''),
                 'help' => 'Service key from the Foursquare Developer Console. Kept on the server. Needed when Place search is Foursquare.',
+                'sort_order' => 4,
+            ],
+        ];
+
+        foreach ($defaults as $row) {
+            $setting = SiteSetting::query()->firstOrCreate(
+                ['key' => $row['key']],
+                $row,
+            );
+
+            $setting->fill([
+                'group' => $row['group'],
+                'label' => $row['label'],
+                'type' => $row['type'],
+                'help' => $row['help'],
+                'sort_order' => $row['sort_order'],
+            ])->save();
+        }
+    }
+
+    private function ensureSmsDefaults(): void
+    {
+        $defaults = [
+            [
+                'group' => 'sms',
+                'key' => 'mobitech_api_key',
+                'label' => 'Mobitech API key',
+                'type' => 'password',
+                'value' => (string) (config('services.mobitech.api_key') ?: ''),
+                'help' => '64-character key from text.mobitechtechnologies.com → My Profile. Used for admin SMS broadcasts.',
+                'sort_order' => 1,
+            ],
+            [
+                'group' => 'sms',
+                'key' => 'mobitech_sender_name',
+                'label' => 'Sender name',
+                'type' => 'text',
+                'value' => (string) (config('services.mobitech.sender_name') ?: 'FULL-CIRCLE'),
+                'help' => 'Approved alphanumeric sender ID, for example FULL-CIRCLE. Must match the text portal exactly.',
+                'sort_order' => 2,
+            ],
+            [
+                'group' => 'sms',
+                'key' => 'mobitech_service_id',
+                'label' => 'Service ID',
+                'type' => 'text',
+                'value' => (string) ((int) config('services.mobitech.service_id', 0)),
+                'help' => 'Use 0 for bulk alphanumeric sender SMS.',
+                'sort_order' => 3,
+            ],
+            [
+                'group' => 'sms',
+                'key' => 'mobitech_base_url',
+                'label' => 'API base URL',
+                'type' => 'text',
+                'value' => (string) (config('services.mobitech.base_url') ?: 'https://textapi.mobitechtechnologies.com'),
+                'help' => 'Text portal host is https://textapi.mobitechtechnologies.com. Do not use the bulk app. host here.',
                 'sort_order' => 4,
             ],
         ];

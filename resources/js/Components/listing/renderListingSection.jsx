@@ -50,6 +50,7 @@ export function renderListingSection(key, listing) {
                 <VisualTour
                     key={key}
                     gallery={listing.gallery}
+                    photoCaptions={listing.galleryCaptions}
                     hideTabs={listing.categoryKey === 'events'}
                     title={
                         listing.categoryKey === 'thingsToDo' ||
@@ -63,7 +64,13 @@ export function renderListingSection(key, listing) {
                 />
             );
         case 'video':
-            return <VideoPreview key={key} video={listing.video} />;
+            return (
+                <VideoPreview
+                    key={listing.video?.src || key}
+                    video={listing.video}
+                    clickToPlay={listing.categoryKey === 'events'}
+                />
+            );
         case 'amenities':
             return (
                 <AmenitiesGrid

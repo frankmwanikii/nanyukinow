@@ -72,6 +72,7 @@ export default function ListingCard({
     const cover = isEvent
         ? listing.image || listing.eventPoster
         : listing.image;
+    const fitsPoster = isEvent && cover && (!listing.eventPoster || cover === listing.eventPoster);
     const dateLabel = isEvent
         ? eventCardDateLabel(listing.startDate)
         : null;
@@ -87,7 +88,6 @@ export default function ListingCard({
     const showRating = ratingValue > 0 || reviewsCount > 0;
     const ratingLabel =
         ratingValue > 0 ? ratingValue.toFixed(1) : null;
-    // Events keep the poster clear: date on top, no price ribbon on the cover.
     const priceLabel =
         listing.categoryKey === 'properties'
             ? listing.details?.price || listing.price || null
@@ -208,12 +208,12 @@ export default function ListingCard({
                     }
                 }}
             >
-                <div className="relative isolate aspect-[4/3] shrink-0 overflow-hidden bg-olive-200">
+                <div className={`relative isolate aspect-[4/3] shrink-0 overflow-hidden ${fitsPoster ? 'bg-earth-dusk' : 'bg-olive-200'}`}>
                     {cover ? (
                         <img
                             src={cover}
                             alt=""
-                            className="absolute inset-0 h-full w-full object-cover"
+                            className={`absolute inset-0 h-full w-full ${fitsPoster ? 'object-contain' : 'object-cover'}`}
                             loading="lazy"
                             decoding="async"
                             width={640}
@@ -225,15 +225,10 @@ export default function ListingCard({
                         </div>
                     )}
 
-                    {(showTierBadge || dateLabel || priceLabel) && (
+                    {!isEvent && (showTierBadge || priceLabel) && (
                         <div className="absolute left-0 top-0 z-10 flex max-w-[85%] flex-wrap gap-px">
                             {showTierBadge ? (
                                 <ListingTierBadge tier={tier} />
-                            ) : null}
-                            {dateLabel ? (
-                                <span className="bg-white px-2.5 py-1 text-xs font-semibold text-earth-dusk">
-                                    {dateLabel}
-                                </span>
                             ) : null}
                             {priceLabel ? (
                                 <span className="bg-mustard px-2.5 py-1 text-xs font-semibold text-earth-dusk">
@@ -249,6 +244,16 @@ export default function ListingCard({
                         oliveFooter ? 'bg-olive-700 text-white' : 'bg-white text-earth-dusk'
                     }`}
                 >
+                    {isEvent && (showTierBadge || dateLabel) ? (
+                        <div className="flex flex-wrap items-center gap-2">
+                            {showTierBadge ? <ListingTierBadge tier={tier} /> : null}
+                            {dateLabel ? (
+                                <span className="rounded-sm bg-olive-100 px-2 py-1 text-xs font-semibold text-olive-900">
+                                    {dateLabel}
+                                </span>
+                            ) : null}
+                        </div>
+                    ) : null}
                     <div className="flex min-w-0 items-start gap-2.5 sm:gap-3">
                         {listing.logo ? (
                             <img

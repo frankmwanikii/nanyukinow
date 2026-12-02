@@ -134,7 +134,6 @@ export const categoryLayouts = {
         subnav: listingPageTabs,
         main: [
             'about',
-            'visualTour',
             'eventWhen',
             'eventWhere',
             'eventTickets',
@@ -142,6 +141,7 @@ export const categoryLayouts = {
             'amenities',
             'sponsors',
             'agenda',
+            'visualTour',
             'video',
             'map',
         ],

@@ -10,6 +10,7 @@ use App\Models\Conversation;
 use App\Models\Listing;
 use App\Models\Message;
 use App\Models\NewsletterSubscriber;
+use App\Models\SiteSetting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
@@ -182,7 +183,17 @@ class MessagesTest extends TestCase
 
     public function test_sms_broadcast_preserves_the_message_when_mobitech_is_not_configured(): void
     {
-        config(['services.mobitech.api_key' => null]);
+        SiteSetting::query()->whereIn('key', [
+            'mobitech_api_key',
+            'mobitech_sender_name',
+            'mobitech_service_id',
+            'mobitech_base_url',
+        ])->delete();
+        SiteSetting::forgetCache();
+        config([
+            'services.mobitech.api_key' => null,
+            'services.mobitech.sender_name' => null,
+        ]);
         Http::preventStrayRequests();
         Mail::fake();
 
@@ -392,6 +403,14 @@ class MessagesTest extends TestCase
 
     private function configureMobitech(): void
     {
+        SiteSetting::query()->whereIn('key', [
+            'mobitech_api_key',
+            'mobitech_sender_name',
+            'mobitech_service_id',
+            'mobitech_base_url',
+        ])->delete();
+        SiteSetting::forgetCache();
+
         config([
             'services.mobitech.api_key' => 'fake-mobitech-key',
             'services.mobitech.sender_name' => 'FULL_CIRCLE',

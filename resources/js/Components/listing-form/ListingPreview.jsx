@@ -156,7 +156,7 @@ export default function ListingPreview({
         subcategory: formData.subcategory || null,
         propertyType: formData.property_type || null,
         rating: formData.rating ?? 5,
-        image: cover || '/images/logo.png',
+        image: cover || (isEvent ? poster : null) || '/images/logo.png',
         logo,
         eventPoster: poster,
         startDate: formData.start_at

@@ -319,6 +319,13 @@ class ListingController extends Controller
      */
     private function buildListingPayload(Request $request, array $data, ?Listing $existing = null): array
     {
+        $categoryId = $data['category_id'] ?? $existing?->category_id;
+        $categorySlug = $categoryId
+            ? Category::query()->whereKey($categoryId)->value('slug')
+            : null;
+        $categoryKey = CategoryKey::fromSlug($categorySlug);
+        $isEvent = $categoryKey === 'events';
+
         $galleryEntries = is_array($data['gallery_urls'] ?? null) ? $data['gallery_urls'] : [];
         $galleryFiles = $request->hasFile('gallery_files')
             ? array_values(array_filter($request->file('gallery_files') ?: []))
@@ -331,6 +338,7 @@ class ListingController extends Controller
             $galleryFiles,
             $galleryFileMeta,
             is_array($existing?->gallery) ? $existing->gallery : [],
+            eventPhotos: $isEvent,
         );
 
         $imageUrl = ListingMedia::persistPublicUrl(
@@ -339,7 +347,7 @@ class ListingController extends Controller
             $existing?->image_url,
         ) ?? ListingMedia::normalizePublicUrl($existing?->image_url);
         if ($request->hasFile('cover')) {
-            if ($existing?->image_url) {
+            if (! $isEvent && $existing?->image_url) {
                 ListingMedia::delete($existing->image_url);
             }
             $imageUrl = ListingMedia::storeOrFail($request->file('cover'), 'listings/covers', 'cover');
@@ -363,7 +371,7 @@ class ListingController extends Controller
             $existing?->event_poster_url,
         ) ?? ListingMedia::normalizePublicUrl($existing?->event_poster_url);
         if ($request->hasFile('event_poster')) {
-            if ($existing?->event_poster_url) {
+            if (! $isEvent && $existing?->event_poster_url) {
                 ListingMedia::delete($existing->event_poster_url);
             }
             $posterUrl = ListingMedia::storeOrFail(
@@ -377,17 +385,14 @@ class ListingController extends Controller
             array_map(fn ($a) => is_string($a) ? trim($a) : '', $data['amenities'] ?? []),
         )));
 
-        $categoryId = $data['category_id'] ?? $existing?->category_id;
-        $categorySlug = $categoryId
-            ? Category::query()->whereKey($categoryId)->value('slug')
-            : null;
-        $categoryKey = CategoryKey::fromSlug($categorySlug);
         $tier = Membership::normalize($data['tier'] ?? $existing?->tier);
 
-        if ($categoryKey === 'events') {
+        if ($isEvent) {
             [$imageUrl, $posterUrl] = ListingMedia::syncEventCoverAndPoster(
                 $imageUrl,
                 $posterUrl,
+                $existing,
+                coverCleared: ! $request->hasFile('cover') && array_key_exists('image_url', $data) && blank($data['image_url']),
             );
         }
 

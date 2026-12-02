@@ -413,12 +413,21 @@ function galleryFromListing(listing) {
                 file: null,
                 kind,
                 label: entry?.label || staySpaceLabel(kind),
+                caption: entry?.caption || '',
             };
         })
         .filter(Boolean);
 }
 
-function serializeGalleryItems(items, { categorized = false } = {}) {
+function serializeGalleryItems(items, { categorized = false, eventPhotos = false } = {}) {
+    if (eventPhotos) {
+        let fileIndex = 0;
+        return items.map((photo) => ({
+            ...(photo.file ? { file_index: fileIndex++ } : { src: photo.url }),
+            caption: photo.caption || '',
+        }));
+    }
+
     return items
         .filter((g) => g.url && !g.file)
         .map((g) => {
@@ -665,6 +674,9 @@ export default function Form({
     const isThingsToDo = categoryKey === 'thingsToDo';
     const isServices = categoryKey === 'services';
     const isEvents = categoryKey === 'events';
+    const cardCoverPreview = isEvents && coverPreview === posterPreview
+        ? null
+        : coverPreview;
     // Prefer named routes, but never crash the form if Ziggy is stale.
     const adminBase =
         typeof window !== 'undefined'
@@ -733,6 +745,7 @@ export default function Form({
         const currentGalleryItems = galleryItemsRef.current;
         const galleryUrls = serializeGalleryItems(currentGalleryItems, {
             categorized: categorizedGallery,
+            eventPhotos: isEvents,
         });
         const body = new FormData();
         const append = (key, value) => {
@@ -806,8 +819,7 @@ export default function Form({
             append('priority', data.priority ?? 0);
         }
 
-        // Events use the poster as cover; only upload poster to avoid duplicates.
-        if (data.cover && categoryKey !== 'events') {
+        if (data.cover) {
             append('cover', data.cover);
         }
         if (data.logo) append('logo', data.logo);
@@ -820,7 +832,7 @@ export default function Form({
     };
 
     const draftHasMediaUploads = (data = formDataRef.current || form.data) => {
-        if (data?.cover && categoryKey !== 'events') {
+        if (data?.cover) {
             return true;
         }
         if (data?.logo || data?.event_poster) {
@@ -832,6 +844,7 @@ export default function Form({
     const draftFingerprint = (data = formDataRef.current || form.data) => {
         const galleryUrls = serializeGalleryItems(galleryItemsRef.current, {
             categorized: categorizedGallery,
+            eventPhotos: isEvents,
         });
         return JSON.stringify({
             title: data.title || '',
@@ -864,10 +877,10 @@ export default function Form({
             ticket_options: data.ticket_options || [],
             ticket_url: data.ticket_url || '',
             gallery_urls: galleryUrls,
-            has_cover: Boolean(data.cover && categoryKey !== 'events'),
+            has_cover: Boolean(data.cover),
             has_logo: Boolean(data.logo),
             has_poster: Boolean(data.event_poster),
-            pending_gallery: galleryItems
+            pending_gallery: galleryItemsRef.current
                 .filter((g) => g.file)
                 .map((g) => g.id),
         });
@@ -903,11 +916,12 @@ export default function Form({
         draftSaving.current = true;
         draftPending.current = false;
         const uploadingMedia = draftHasMediaUploads(latest);
+        const submittedGallery = galleryItemsRef.current;
         // Snapshot pending gallery ids included in this request so a successful
         // save can drop them. Keeping them caused autosave to re-upload the same
         // File until the room hit its photo cap.
         const uploadedGalleryIds = new Set(
-            galleryItemsRef.current
+            submittedGallery
                 .filter((item) => item.file)
                 .map((item) => item.id),
         );
@@ -1025,14 +1039,16 @@ export default function Form({
                     }
                 }
                 const savedCover = persistedMediaUrl(json.listing.image_url);
-                if (savedCover) {
+                if ((savedCover || isEvents) &&
+                    formDataRef.current?.cover === latest.cover &&
+                    formDataRef.current?.image_url === latest.image_url) {
                     if (formDataRef.current?.image_url !== savedCover) {
                         form.setData('image_url', savedCover);
                     }
                     if (formDataRef.current?.cover) {
                         form.setData('cover', null);
                     }
-                    setCoverPreview(savedCover);
+                    setCoverPreview(savedCover || null);
                 }
                 const savedLogo = persistedMediaUrl(json.listing.logo_url);
                 if (savedLogo) {
@@ -1050,7 +1066,9 @@ export default function Form({
                             ? json.listing.image_url
                             : null),
                 );
-                if (savedPoster) {
+                if (savedPoster &&
+                    formDataRef.current?.event_poster === latest.event_poster &&
+                    formDataRef.current?.event_poster_url === latest.event_poster_url) {
                     if (formDataRef.current?.event_poster_url !== savedPoster) {
                         form.setData('event_poster_url', savedPoster);
                     }
@@ -1058,15 +1076,6 @@ export default function Form({
                         form.setData('event_poster', null);
                     }
                     setPosterPreview(savedPoster);
-                    if (categoryKey === 'events') {
-                        if (formDataRef.current?.image_url !== savedPoster) {
-                            form.setData('image_url', savedPoster);
-                        }
-                        if (formDataRef.current?.cover) {
-                            form.setData('cover', null);
-                        }
-                        setCoverPreview(savedPoster);
-                    }
                 }
                 if (Array.isArray(json.listing.gallery)) {
                     const savedGallery = json.listing.gallery
@@ -1092,6 +1101,7 @@ export default function Form({
                                 preview: url,
                                 file: null,
                                 kind,
+                                caption: entry?.caption || '',
                                 label:
                                     entry?.label || staySpaceLabel(kind),
                             };
@@ -1102,6 +1112,24 @@ export default function Form({
                     // the request was in flight). Cover/logo already clear their
                     // pending File after save; gallery must do the same.
                     setGalleryItems((current) => {
+                        if (isEvents) {
+                            if (current === submittedGallery && current.length !== savedGallery.length) {
+                                return savedGallery;
+                            }
+                            const savedById = new Map(submittedGallery.map(
+                                (item, index) => [item.id, savedGallery[index]],
+                            ));
+                            return current.map((item) => {
+                                const saved = savedById.get(item.id);
+                                if (!saved || (!item.file && item.url === saved.url)) return item;
+                                return {
+                                    ...item,
+                                    url: saved.url,
+                                    preview: saved.preview,
+                                    file: null,
+                                };
+                            });
+                        }
                         const pending = current.filter(
                             (item) =>
                                 item.file && !uploadedGalleryIds.has(item.id),
@@ -1334,6 +1362,10 @@ export default function Form({
         form.data.end_at,
         form.data.ticket_options,
         form.data.tier,
+        form.data.cover,
+        form.data.image_url,
+        form.data.event_poster,
+        form.data.event_poster_url,
         galleryItems,
         phase,
     ]);
@@ -1443,6 +1475,13 @@ export default function Form({
             return;
         }
 
+        if (mode !== 'draft' && isEvents && !posterPreview && !form.data.event_poster_url) {
+            form.setError('event_poster', 'Please add an event poster.');
+            pendingErrorFocus.current = 'event_poster';
+            setStepIndex(STEPS.findIndex((item) => item.id === 'media'));
+            return;
+        }
+
         if (isAdmin && mode === 'publish') {
             if (!form.data.title?.trim()) {
                 form.setError('title', 'Business / venue name is required to publish.');
@@ -1453,6 +1492,7 @@ export default function Form({
 
         const galleryUrls = serializeGalleryItems(galleryItems, {
             categorized: categorizedGallery,
+            eventPhotos: isEvents,
         });
         const galleryFiles = galleryItems
             .filter((g) => g.file)
@@ -2115,7 +2155,7 @@ export default function Form({
                                 {step.id === 'media' ? (
                                     <>
                                     <GalleryUploader
-                                        coverPreview={coverPreview}
+                                        coverPreview={cardCoverPreview}
                                         logoPreview={logoPreview}
                                         posterPreview={posterPreview}
                                         galleryItems={galleryItems}
@@ -2194,7 +2234,7 @@ export default function Form({
                                                 cover: file || null,
                                                 image_url: nextUrl,
                                             });
-                                            if (nextPreview || nextUrl) {
+                                            if (nextPreview || nextUrl || isEvents) {
                                                 form.clearErrors(
                                                     'cover',
                                                     'image_url',
@@ -2236,8 +2276,11 @@ export default function Form({
                                                       url || preview,
                                                   );
                                             setPosterPreview(nextPreview);
-                                            // Keep card cover (image_url) independent of the full poster.
+                                            if (!cardCoverPreview) {
+                                                setCoverPreview(null);
+                                            }
                                             patch({
+                                                ...(!cardCoverPreview ? { image_url: '' } : {}),
                                                 event_poster: file || null,
                                                 event_poster_url: nextUrl,
                                             });
@@ -2306,9 +2349,10 @@ export default function Form({
                                                       ? 'Free Shopping listings include a cover image only. Standard unlocks a 5-photo gallery · Premium unlocks a larger gallery.'
                                                       : isProperties
                                                         ? 'Free Property listings include a cover image only. Standard unlocks a 10-photo gallery · Premium unlocks a larger gallery.'
+                                                        : isEvents
+                                                          ? 'Event photos are optional. Standard includes 8 photos and Premium includes 30.'
                                                         : isThingsToDo ||
-                                                            isServices ||
-                                                            isEvents
+                                                            isServices
                                                           ? 'Free listings include a cover image only. Standard unlocks a photo gallery · Premium unlocks a larger gallery.'
                                                           : null}
                                             </p>
@@ -2353,11 +2397,17 @@ export default function Form({
                                                 tier={listingTier}
                                                 isAdmin={isAdmin}
                                             />
+                                            {isEvents ? (
+                                                <p className="mt-2 text-xs text-olive-500 dark:text-olive-400">
+                                                    Add an optional event video with Premium.
+                                                </p>
+                                            ) : null}
                                         </div>
                                     ) : null}
                                     {!videoLocked ? (
                                     <div className="mt-6">
                                         <VideoFields
+                                            title={isEvents ? 'Event video' : 'Video'}
                                             videoUrl={
                                                 form.data.details?.video_url ||
                                                 ''
@@ -2398,7 +2448,7 @@ export default function Form({
                                         formData={form.data}
                                         category={selectedCategory}
                                         categoryKey={categoryKey}
-                                        coverPreview={coverPreview}
+                                        coverPreview={cardCoverPreview}
                                         logoPreview={logoPreview}
                                         posterPreview={posterPreview}
                                         galleryItems={galleryItems}

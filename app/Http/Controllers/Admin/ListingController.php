@@ -529,6 +529,12 @@ class ListingController extends Controller
     private function prepareData(array $data, Request $request, ?Listing $listing = null): array
     {
         // Handle file uploads (cover, logo, event_poster, gallery_files)
+        $categorySlug = isset($data['category_id'])
+            ? Category::query()->whereKey($data['category_id'])->value('slug')
+            : $listing?->category?->slug;
+        $categoryKey = CategoryKey::fromSlug($categorySlug);
+        $isEvent = $categoryKey === 'events';
+
         $galleryEntries = is_array($data['gallery_urls'] ?? null) ? $data['gallery_urls'] : [];
         $galleryFiles = $request->hasFile('gallery_files')
             ? array_values(array_filter($request->file('gallery_files') ?: []))
@@ -541,6 +547,7 @@ class ListingController extends Controller
             $galleryFiles,
             $galleryFileMeta,
             is_array($listing?->gallery) ? $listing->gallery : [],
+            eventPhotos: $isEvent,
         );
 
         $imageUrl = ListingMedia::persistPublicUrl(
@@ -549,7 +556,7 @@ class ListingController extends Controller
             $listing?->image_url,
         ) ?? ListingMedia::normalizePublicUrl($listing?->image_url);
         if ($request->hasFile('cover')) {
-            if ($listing?->image_url) {
+            if (! $isEvent && $listing?->image_url) {
                 ListingMedia::delete($listing->image_url);
             }
             $imageUrl = ListingMedia::storeOrFail($request->file('cover'), 'listings/covers', 'cover');
@@ -573,7 +580,7 @@ class ListingController extends Controller
             $listing?->event_poster_url,
         ) ?? ListingMedia::normalizePublicUrl($listing?->event_poster_url);
         if ($request->hasFile('event_poster')) {
-            if ($listing?->event_poster_url) {
+            if (! $isEvent && $listing?->event_poster_url) {
                 ListingMedia::delete($listing->event_poster_url);
             }
             $posterUrl = ListingMedia::storeOrFail(
@@ -657,15 +664,12 @@ class ListingController extends Controller
 
         $data['logo_url'] = $logoUrl;
 
-        $categorySlug = isset($data['category_id'])
-            ? Category::query()->whereKey($data['category_id'])->value('slug')
-            : $listing?->category?->slug;
-        $categoryKey = CategoryKey::fromSlug($categorySlug);
-
-        if ($categoryKey === 'events') {
+        if ($isEvent) {
             [$imageUrl, $posterUrl] = ListingMedia::syncEventCoverAndPoster(
                 $imageUrl,
                 $posterUrl,
+                $listing,
+                coverCleared: ! $request->hasFile('cover') && array_key_exists('image_url', $data) && blank($data['image_url']),
             );
         }
 
