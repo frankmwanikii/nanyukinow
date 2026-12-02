@@ -50,6 +50,20 @@ import { PROPERTY_TYPES, mainCategories } from '@/data/categories';
 import { countWords as eatDrinkCountWords } from '@/data/eatDrinkTierFeatures';
 import { resolveListingTier } from '@/data/listingTier';
 import { slugifyTitle } from '@/data/listings';
+
+const TAGLINE_MAX_WORDS = 20;
+const TAGLINE_MAX_LENGTH = 180;
+
+function clampTaglineWords(value, maxWords = TAGLINE_MAX_WORDS) {
+    const raw = String(value ?? '');
+    const words = raw.trim().split(/\s+/).filter(Boolean);
+
+    if (words.length <= maxWords) {
+        return raw.slice(0, TAGLINE_MAX_LENGTH);
+    }
+
+    return words.slice(0, maxWords).join(' ').slice(0, TAGLINE_MAX_LENGTH);
+}
 import {
     STAY_GALLERY_SPACES,
     customSpacesFromGallery,
@@ -3122,9 +3136,24 @@ function BasicsStep({
                         id="tagline"
                         className={field}
                         value={form.data.tagline}
-                        onChange={(e) => patch({ tagline: e.target.value })}
+                        onChange={(e) =>
+                            patch({ tagline: clampTaglineWords(e.target.value) })
+                        }
                         placeholder="What makes this place special?"
-                        maxLength={180}
+                        maxLength={TAGLINE_MAX_LENGTH}
+                        aria-describedby="tagline-help"
+                    />
+                    <p
+                        id="tagline-help"
+                        className="mt-1.5 text-sm text-olive-600"
+                    >
+                        {eatDrinkCountWords(form.data.tagline)} /{' '}
+                        {TAGLINE_MAX_WORDS} words · Keep it short for the hero
+                        subtitle.
+                    </p>
+                    <FieldError
+                        id="tagline-error"
+                        message={form.errors.tagline}
                     />
                 </div>
             ) : null}

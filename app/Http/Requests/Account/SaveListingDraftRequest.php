@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Account;
 
 use App\Support\ListingSubcategories;
+use App\Support\ListingTagline;
 use App\Support\Membership;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -39,7 +40,7 @@ class SaveListingDraftRequest extends FormRequest
             'property_type' => ['nullable', 'string', 'max:80'],
             'location' => ['nullable', 'string', 'max:180'],
             'city' => ['nullable', 'string', 'max:120'],
-            'tagline' => ['nullable', 'string', 'max:180'],
+            'tagline' => ListingTagline::rules(),
             'description' => ['nullable', 'string', 'max:50000'],
             'phone' => ['nullable', 'string', 'max:40'],
             'whatsapp' => ['nullable', 'string', 'max:40'],

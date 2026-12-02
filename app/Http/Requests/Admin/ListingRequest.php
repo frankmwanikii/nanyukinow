@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Support\ListingSubcategories;
+use App\Support\ListingTagline;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -96,7 +97,7 @@ class ListingRequest extends FormRequest
             'property_type' => ['nullable', 'string', 'max:80'],
             'location' => ['nullable', 'string', 'max:255'],
             'city' => ['nullable', 'string', 'max:120'],
-            'tagline' => ['nullable', 'string', 'max:255'],
+            'tagline' => ListingTagline::rules(),
             'description' => ['nullable', 'string', 'max:50000'],
             'phone' => ['nullable', 'string', 'max:50'],
             'whatsapp' => ['nullable', 'string', 'max:50'],
