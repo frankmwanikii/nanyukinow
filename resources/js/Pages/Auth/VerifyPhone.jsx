@@ -58,8 +58,8 @@ export default function VerifyPhone({ status, phone: initialPhone = '', required
             panelTitle="Confirm your mobile"
             panelBody={
                 required
-                    ? 'Listing requires a verified Kenyan mobile. Enter your number, then the SMS code.'
-                    : 'Add a Kenyan mobile so we can reach you and unlock listing. Enter the SMS code to confirm it is yours.'
+                    ? 'Submitting a listing requires a verified Kenyan mobile. Enter your number, then the SMS code.'
+                    : 'Add a Kenyan mobile so we can reach you. You will need it before a listing goes for review.'
             }
         >
             <div className="mb-7 text-center">
@@ -183,14 +183,14 @@ export default function VerifyPhone({ status, phone: initialPhone = '', required
 
                 {required ? (
                     <p>
-                        You need a verified mobile before you can create a
-                        listing.
+                        You need a verified mobile before you submit a listing
+                        for review. You can keep drafting meanwhile.
                     </p>
                 ) : (
                     <>
                         <p>
-                            You can keep browsing. Listing unlocks after you
-                            verify.
+                            You can keep browsing and drafting. Submit for
+                            review unlocks after you verify.
                         </p>
                         <Link
                             href={route('account.index')}

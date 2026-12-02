@@ -22,17 +22,13 @@ class EnsurePhoneIsVerified
         $request->session()->flash('phone_verification_required', true);
         $request->session()->flash(
             'error',
-            'Verify your mobile number before you list on Nanyuki Now.',
+            'Verify your mobile number before you submit a listing for review.',
         );
-
-        if ($request->isMethod('GET')) {
-            return redirect()->guest(route('phone.verification.notice'));
-        }
 
         if (! $request->session()->has('url.intended')) {
             $request->session()->put(
                 'url.intended',
-                route('account.listings.create', absolute: false),
+                url()->previous() ?: route('account.listings.create', absolute: false),
             );
         }
 

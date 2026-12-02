@@ -21,7 +21,10 @@ class ListingGallery
         array $files = [],
         array $fileMeta = [],
         array $existingGallery = [],
+        bool $eventPhotos = false,
     ): array {
+        unset($eventPhotos);
+
         $gallery = [];
         $knownUrls = [];
         foreach ($existingGallery as $existing) {

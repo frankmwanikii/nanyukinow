@@ -380,7 +380,7 @@ export default function UpdateProfileInformation({
                     {user.phone_verified ? (
                         <p className="mt-1.5 text-sm text-olive-600 dark:text-olive-400">
                             Verified. Changing this number requires a new SMS
-                            code before you can list again.
+                            code before you can submit a listing again.
                         </p>
                     ) : (
                         <p className="mt-1.5 text-sm text-olive-600 dark:text-olive-400">

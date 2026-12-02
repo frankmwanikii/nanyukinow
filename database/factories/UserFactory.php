@@ -29,6 +29,8 @@ class UserFactory extends Factory
             'username' => fake()->unique()->userName(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
+            'phone' => '+2547'.fake()->unique()->numerify('########'),
+            'phone_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'plan' => 'free',
             'plan_started_at' => now(),
@@ -77,6 +79,14 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'phone' => $phone,
             'phone_verified_at' => now(),
+        ]);
+    }
+
+    public function withoutVerifiedPhone(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'phone' => null,
+            'phone_verified_at' => null,
         ]);
     }
 }

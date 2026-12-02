@@ -57,14 +57,6 @@ class ListingController extends Controller
     {
         $user = $request->user();
 
-        if (! $user->hasVerifiedPhone()) {
-            $request->session()->flash('phone_verification_required', true);
-
-            return redirect()
-                ->guest(route('phone.verification.notice'))
-                ->with('error', 'Verify your mobile number before you list on Nanyuki Now.');
-        }
-
         $draft = Listing::query()
             ->where('user_id', $user->id)
             ->where('status', 'draft')
@@ -115,13 +107,6 @@ class ListingController extends Controller
         }
 
         if (! $listing) {
-            if (! $user->hasVerifiedPhone()) {
-                return response()->json([
-                    'message' => 'Verify your mobile number before you list on Nanyuki Now.',
-                    'redirect' => route('phone.verification.notice'),
-                ], 403);
-            }
-
             if (! Membership::canCreateListing($user)) {
                 return response()->json([
                     'message' => 'Listing limit reached.',
@@ -174,12 +159,8 @@ class ListingController extends Controller
     {
         $user = $request->user();
 
-        if (! $user->hasVerifiedPhone()) {
-            $request->session()->flash('phone_verification_required', true);
-
-            return redirect()
-                ->route('phone.verification.notice')
-                ->with('error', 'Verify your mobile number before you list on Nanyuki Now.');
+        if ($redirect = $this->redirectUnlessPhoneVerified($request)) {
+            return $redirect;
         }
 
         if (! Membership::canCreateListing($user)) {
@@ -247,6 +228,13 @@ class ListingController extends Controller
 
         $payload = $this->buildListingPayload($request, $data, $listing);
         $wasDraft = $listing->status === 'draft';
+
+        if ($wasDraft) {
+            if ($redirect = $this->redirectUnlessPhoneVerified($request, $listing)) {
+                return $redirect;
+            }
+        }
+
         $nextSlug = ListingSlug::resolve(
             $data['title'],
             $listing->id,
@@ -302,6 +290,33 @@ class ListingController extends Controller
     /**
      * @return array<string, mixed>
      */
+    private function redirectUnlessPhoneVerified(Request $request, ?Listing $listing = null): ?RedirectResponse
+    {
+        $user = $request->user();
+
+        if ($user && $user->hasVerifiedPhone()) {
+            return null;
+        }
+
+        $request->session()->flash('phone_verification_required', true);
+
+        if ($listing) {
+            $request->session()->put(
+                'url.intended',
+                route('account.listings.edit', $listing, absolute: false),
+            );
+        } elseif (! $request->session()->has('url.intended')) {
+            $request->session()->put(
+                'url.intended',
+                route('account.listings.create', absolute: false),
+            );
+        }
+
+        return redirect()
+            ->route('phone.verification.notice')
+            ->with('error', 'Verify your mobile number before you submit a listing for review.');
+    }
+
     private function listingTablePayload(Listing $listing): array
     {
         $graceActive = ClaimPlanGrace::isActive($listing);

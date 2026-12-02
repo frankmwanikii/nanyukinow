@@ -429,7 +429,7 @@ function AccountShell({ title = 'Account', children }) {
                             <div className="mb-5 flex flex-col gap-3 border border-mustard/40 bg-mustard/15 px-4 py-3 text-sm text-earth-dusk dark:border-mustard/30 dark:bg-mustard/10 dark:text-mustard sm:flex-row sm:items-center sm:justify-between sm:px-5">
                                 <p className="min-w-0 leading-relaxed">
                                     Add and verify your mobile number. You need
-                                    it before you can create a listing.
+                                    it before you submit a listing for review.
                                 </p>
                                 <div className="flex shrink-0 flex-wrap items-center gap-2">
                                     <Link

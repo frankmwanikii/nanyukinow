@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
+use App\Models\Listing;
 use App\Models\User;
 use App\Support\PhoneVerificationCode;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -27,7 +29,7 @@ class PhoneVerificationTest extends TestCase
 
     public function test_phone_verification_screen_can_be_rendered(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->withoutVerifiedPhone()->create();
 
         $this->actingAs($user)
             ->get(route('phone.verification.notice'))
@@ -39,7 +41,7 @@ class PhoneVerificationTest extends TestCase
 
     public function test_auth_props_flag_unverified_phone(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->withoutVerifiedPhone()->create();
 
         $this->actingAs($user)
             ->get(route('account.index'))
@@ -70,7 +72,7 @@ class PhoneVerificationTest extends TestCase
             ], 200),
         ]);
 
-        $user = User::factory()->create();
+        $user = User::factory()->withoutVerifiedPhone()->create();
 
         $this->actingAs($user)
             ->post(route('phone.verification.send'), ['phone' => '0712345678'])
@@ -99,7 +101,7 @@ class PhoneVerificationTest extends TestCase
             ], 200),
         ]);
 
-        $user = User::factory()->create();
+        $user = User::factory()->withoutVerifiedPhone()->create();
 
         $this->actingAs($user)
             ->post(route('phone.verification.send'), ['phone' => '0712345678'])
@@ -113,27 +115,128 @@ class PhoneVerificationTest extends TestCase
         $this->assertFalse($user->fresh()->hasVerifiedPhone());
     }
 
-    public function test_unverified_users_cannot_create_listings(): void
+    public function test_unverified_users_can_open_listing_create_and_save_drafts(): void
     {
-        $user = User::factory()->create();
-
-        $this->actingAs($user)
-            ->get(route('account.listings.create'))
-            ->assertRedirect(route('phone.verification.notice'));
-    }
-
-    public function test_verified_phone_users_can_open_listing_create(): void
-    {
-        $user = User::factory()->withVerifiedPhone()->create();
+        $user = User::factory()->withoutVerifiedPhone()->create();
+        $category = Category::query()->create([
+            'name' => 'Stay',
+            'slug' => 'stay',
+            'sort_order' => 1,
+        ]);
 
         $this->actingAs($user)
             ->get(route('account.listings.create'))
             ->assertOk();
+
+        $this->actingAs($user)
+            ->postJson(route('account.listings.draft'), [
+                'title' => 'Draft cafe',
+                'category_id' => $category->id,
+                'location' => 'Nanyuki',
+                'tier' => 'free',
+            ])
+            ->assertOk();
+
+        $this->assertDatabaseHas('listings', [
+            'user_id' => $user->id,
+            'title' => 'Draft cafe',
+            'status' => 'draft',
+        ]);
     }
 
-    public function test_changing_profile_phone_clears_verification_and_blocks_listing(): void
+    public function test_unverified_users_cannot_submit_listings_for_review(): void
+    {
+        $user = User::factory()->withoutVerifiedPhone()->create();
+        $category = Category::query()->create([
+            'name' => 'Stay',
+            'slug' => 'stay',
+            'sort_order' => 1,
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('account.listings.store'), [
+                'title' => 'Highland Lodge',
+                'category_id' => $category->id,
+                'location' => 'Nanyuki',
+                'description' => 'Quiet rooms.',
+                'tier' => 'free',
+            ])
+            ->assertRedirect(route('phone.verification.notice'));
+
+        $this->assertDatabaseMissing('listings', [
+            'user_id' => $user->id,
+            'title' => 'Highland Lodge',
+        ]);
+    }
+
+    public function test_unverified_users_cannot_submit_a_draft_for_review(): void
+    {
+        $user = User::factory()->withoutVerifiedPhone()->create();
+        $category = Category::query()->create([
+            'name' => 'Stay',
+            'slug' => 'stay',
+            'sort_order' => 1,
+        ]);
+        $listing = Listing::query()->create([
+            'user_id' => $user->id,
+            'title' => 'Draft lodge',
+            'slug' => 'draft-lodge',
+            'category_id' => $category->id,
+            'location' => 'Nanyuki',
+            'description' => 'Quiet rooms.',
+            'tier' => 'free',
+            'status' => 'draft',
+            'claim_status' => 'claimed',
+            'is_published' => false,
+        ]);
+
+        $this->actingAs($user)
+            ->put(route('account.listings.update', $listing), [
+                'title' => 'Draft lodge',
+                'category_id' => $category->id,
+                'location' => 'Nanyuki',
+                'description' => 'Quiet rooms.',
+                'tier' => 'free',
+            ])
+            ->assertRedirect(route('phone.verification.notice'));
+
+        $this->assertSame('draft', $listing->fresh()->status);
+    }
+
+    public function test_verified_phone_users_can_submit_listings(): void
+    {
+        $user = User::factory()->withVerifiedPhone()->create();
+        $category = Category::query()->create([
+            'name' => 'Stay',
+            'slug' => 'stay',
+            'sort_order' => 1,
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('account.listings.store'), [
+                'title' => 'Verified Lodge',
+                'category_id' => $category->id,
+                'location' => 'Nanyuki',
+                'description' => 'Quiet rooms.',
+                'tier' => 'free',
+            ])
+            ->assertRedirect(route('account.listings.index'));
+
+        $this->assertDatabaseHas('listings', [
+            'user_id' => $user->id,
+            'title' => 'Verified Lodge',
+            'status' => 'pending',
+        ]);
+    }
+
+    public function test_changing_profile_phone_clears_verification_and_blocks_submit(): void
     {
         $user = User::factory()->withVerifiedPhone('+254712345678')->create();
+        $category = Category::query()->create([
+            'name' => 'Stay',
+            'slug' => 'stay',
+            'sort_order' => 1,
+        ]);
 
         $this->actingAs($user)
             ->from(route('profile.edit'))
@@ -152,6 +255,16 @@ class PhoneVerificationTest extends TestCase
 
         $this->actingAs($user)
             ->get(route('account.listings.create'))
+            ->assertOk();
+
+        $this->actingAs($user)
+            ->post(route('account.listings.store'), [
+                'title' => 'Needs phone again',
+                'category_id' => $category->id,
+                'location' => 'Nanyuki',
+                'description' => 'Quiet rooms.',
+                'tier' => 'free',
+            ])
             ->assertRedirect(route('phone.verification.notice'));
     }
 
@@ -165,7 +278,7 @@ class PhoneVerificationTest extends TestCase
         ]);
 
         User::factory()->withVerifiedPhone('+254712345678')->create();
-        $other = User::factory()->create();
+        $other = User::factory()->withoutVerifiedPhone()->create();
 
         $this->actingAs($other)
             ->from(route('phone.verification.notice'))
@@ -175,7 +288,7 @@ class PhoneVerificationTest extends TestCase
 
     public function test_soft_prompt_can_be_dismissed(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->withoutVerifiedPhone()->create();
 
         $this->actingAs($user)
             ->from(route('account.index'))
@@ -190,13 +303,8 @@ class PhoneVerificationTest extends TestCase
                 ->where('auth.user.phone_verified', false));
     }
 
-    /**
-     * Recover the plaintext code by re-issuing is not available; probe by checking
-     * matches against known codes after a controlled issue in this helper.
-     */
     private function latestIssuedCode(User $user): string
     {
-        // Re-issue under the same phone so tests control the code value.
         return PhoneVerificationCode::issue($user, '+254712345678');
     }
 }
