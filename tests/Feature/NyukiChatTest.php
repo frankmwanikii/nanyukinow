@@ -282,6 +282,17 @@ class NyukiChatTest extends TestCase
             ->assertJsonPath('reply', 'I couldn’t confirm any matching places are open from the hours in the directory.');
     }
 
+    public function test_open_status_finds_a_place_by_its_unambiguous_partial_name(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-05 17:00:00', 'UTC'));
+        $listing = $this->makeListing(['hours' => ['sat' => '08:00 am-09:30 pm']]);
+
+        $this->postJson(route('nyuki.chat'), ['message' => 'Is Root North open right now?'])
+            ->assertOk()
+            ->assertJsonPath('citations.0.id', $listing->id)
+            ->assertJsonPath('reply', 'According to the listed hours, Root North Cafe is due to close at 9:30 pm EAT.');
+    }
+
     public function test_weekend_events_use_the_requested_dates_and_exclude_unavailable_listings(): void
     {
         $this->travelTo(Carbon::parse('2026-12-02 08:00:00', 'UTC'));
@@ -316,6 +327,11 @@ class NyukiChatTest extends TestCase
             ->assertJsonPath('citations.0.title', 'Saturday Concert')
             ->assertJsonPath('citations.0.schedule', 'Listed start: Sat, 5 Dec · 9:00 am EAT')
             ->assertJsonPath('citations.1.title', 'Sunday Market');
+
+        $this->postJson(route('nyuki.chat'), ['message' => 'Are there any markets this weekend in Timau?'])
+            ->assertOk()
+            ->assertJsonCount(1, 'citations')
+            ->assertJsonPath('citations.0.title', 'Sunday Market');
 
         $this->travelTo(Carbon::parse('2026-12-05 09:00:00', 'UTC'));
         $this->postJson(route('nyuki.chat'), ['message' => 'Events this weekend in Timau?'])

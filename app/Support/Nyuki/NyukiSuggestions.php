@@ -142,7 +142,7 @@ class NyukiSuggestions
             str_contains($lower, 'stay') || str_contains($lower, 'hotel') || str_contains($lower, 'lodge')
                 ? null
                 : 'Quiet places to stay this weekend?',
-            "What's open in Nanyuki today?",
+            "What's open now in Nanyuki?",
         ]));
     }
 

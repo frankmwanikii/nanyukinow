@@ -8,7 +8,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 const PROMPTS = [
-    'What’s open now near town?',
+    'What’s open now in Nanyuki?',
     'Quiet places to stay this weekend',
     "What’s on this weekend?",
     'Tell me about a listing I saved',

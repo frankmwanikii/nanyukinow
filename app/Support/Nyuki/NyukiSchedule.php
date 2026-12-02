@@ -41,10 +41,16 @@ class NyukiSchedule
             ? trim($match[1])
             : null;
 
-        if ($listingIds === null && $subject !== null && ! in_array($subject, ['it', 'anything', 'anywhere', 'there'], true)) {
-            $listing = ListingSearch::nyukiResults($subject)
-                ->first(fn (Listing $listing) => ListingSearch::compact($listing->title) === ListingSearch::compact($subject)
-                    || ListingSearch::compact($listing->slug) === ListingSearch::compact($subject));
+        if ($listingIds === null && $subject !== null && ! preg_match('/^(it|anything|anywhere|there)\b/u', $subject)) {
+            $name = ListingSearch::compact($subject);
+            $matches = ListingSearch::nyukiResults($subject)
+                ->filter(fn (Listing $listing) => str_starts_with(ListingSearch::compact($listing->title), $name)
+                    || ListingSearch::compact($listing->slug) === $name);
+            $listing = $matches->first(fn (Listing $listing) => ListingSearch::compact($listing->title) === $name
+                || ListingSearch::compact($listing->slug) === $name);
+            if ($listing === null && $matches->count() === 1 && strlen($name) >= 3) {
+                $listing = $matches->first();
+            }
             if ($listing === null || $listing->category?->slug === 'events') {
                 $reply = 'I couldn’t match that place to a business listing. Try its full listing name.';
             } else {
@@ -134,6 +140,21 @@ class NyukiSchedule
                 ->orWhere('end_at', '>', $from))
             ->orderBy('start_at')
             ->orderBy('id');
+
+        $eventType = match (true) {
+            preg_match('/\b(markets?)\b/u', $question) === 1 => 'market',
+            preg_match('/\b(gigs?|concerts?)\b/u', $question) === 1 => 'music',
+            default => null,
+        };
+        if ($eventType !== null) {
+            $terms = $eventType === 'music' ? ['concert', 'gig', 'live music'] : ['market'];
+            $query->where(function (Builder $types) use ($terms): void {
+                foreach ($terms as $term) {
+                    $types->orWhereLike('title', "%{$term}%")
+                        ->orWhereLike('description', "%{$term}%");
+                }
+            });
+        }
 
         foreach ($query->lazy(100) as $listing) {
             if (! self::isScheduledEvent($listing)) {

@@ -15,7 +15,7 @@ class NyukiController extends Controller
     {
         return Inertia::render('Nyuki/Index', [
             'prompts' => [
-                'What’s open now near town?',
+                'What’s open now in Nanyuki?',
                 'Quiet places to stay this weekend',
                 'What’s on this weekend?',
                 'Tell me about a listing I saved',
