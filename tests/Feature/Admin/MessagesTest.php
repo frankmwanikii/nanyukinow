@@ -319,7 +319,7 @@ class MessagesTest extends TestCase
         ]);
         $admin = User::factory()->create(['is_admin' => true]);
 
-        $this->actingAs($admin)
+        $response = $this->actingAs($admin)
             ->post(route('admin.messages.store'), [
                 'mode' => 'single',
                 'channel' => 'sms',
@@ -327,8 +327,11 @@ class MessagesTest extends TestCase
                 'subject' => 'Internal reference',
                 'body' => 'Hello',
             ])
-            ->assertRedirect(route('admin.messages.index', ['folder' => 'sent']))
-            ->assertSessionHas('error', 'Mobitech accepted 0 of 1 SMS submissions.');
+            ->assertRedirect(route('admin.messages.index', ['folder' => 'sent']));
+
+        $error = session('error');
+        $this->assertIsString($error);
+        $this->assertStringStartsWith('Mobitech accepted 0 of 1 SMS submissions.', $error);
 
         $this->assertDatabaseHas('communication_campaigns', [
             'channel' => 'sms',

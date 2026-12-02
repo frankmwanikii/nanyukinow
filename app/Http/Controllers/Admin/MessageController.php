@@ -390,10 +390,14 @@ class MessageController extends Controller
             ? ($isSingleSms ? $request->validated('body') : SafeHtml::toPlainText($data['body']))
             : '';
         $sent = 0;
+        $lastSmsError = null;
 
         foreach ($recipients as $recipient) {
             if ($isSms) {
                 $ok = $sms->send($recipient['phone'], $smsText);
+                if (! $ok) {
+                    $lastSmsError = $sms->lastError();
+                }
             } else {
                 $ok = false;
                 try {
@@ -445,6 +449,9 @@ class MessageController extends Controller
 
         if ($isSms) {
             $message = "Mobitech accepted {$sent} of {$recipients->count()} SMS submissions.";
+            if ($sent === 0 && filled($lastSmsError)) {
+                $message .= ' '.$lastSmsError;
+            }
         }
 
         return redirect()

@@ -9,10 +9,17 @@ use Illuminate\Support\Facades\Log;
 
 class MobitechSms
 {
+    private ?string $lastError = null;
+
     public function isConfigured(): bool
     {
         return $this->apiKey() !== ''
             && $this->senderName() !== '';
+    }
+
+    public function lastError(): ?string
+    {
+        return $this->lastError;
     }
 
     public function apiKey(): string
@@ -68,6 +75,8 @@ class MobitechSms
 
     public function send(string $phone, string $message): bool
     {
+        $this->lastError = null;
+
         try {
             $response = Http::baseUrl($this->baseUrl())
                 ->acceptJson()
@@ -83,20 +92,29 @@ class MobitechSms
                     'message' => $message,
                 ]);
         } catch (ConnectionException) {
+            $this->lastError = 'Could not reach Mobitech. Check the API base URL and server network.';
             Log::warning('Could not confirm SMS submission to Mobitech.');
 
             return false;
         }
 
         $status = $response->json('0.status_code', $response->json('status_code'));
+        $statusDesc = $response->json('0.status_desc', $response->json('status_desc'));
 
         if ($response->successful() && in_array($status, [1000, '1000'], true)) {
             return true;
         }
 
+        $this->lastError = filled($statusDesc)
+            ? (string) $statusDesc
+            : 'Mobitech rejected the SMS (HTTP '.$response->status().').';
+
         Log::warning('Mobitech did not confirm SMS submission.', [
             'http_status' => $response->status(),
             'provider_status' => is_numeric($status) ? (int) $status : null,
+            'provider_desc' => is_string($statusDesc) ? $statusDesc : null,
+            'base_url' => $this->baseUrl(),
+            'sender_name' => $this->senderName(),
         ]);
 
         return false;
