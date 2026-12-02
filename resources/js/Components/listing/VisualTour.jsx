@@ -746,7 +746,6 @@ export default function VisualTour({
                             ? `Photo ${lightboxSpacePos} of ${lightboxSpaceCount} · ${lightbox + 1}/${flat.length}`
                             : `${lightbox + 1} / ${flat.length}`
                     }
-                    padBlur
                 />
             ) : null}
         </>

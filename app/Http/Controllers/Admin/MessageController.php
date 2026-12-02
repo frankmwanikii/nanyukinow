@@ -260,15 +260,21 @@ class MessageController extends Controller
         }
 
         $contacts = User::query()
-            ->whereNotNull('email')
-            ->where('email', '!=', '')
+            ->where(function ($query) {
+                $query->where(function ($inner) {
+                    $inner->whereNotNull('email')->where('email', '!=', '');
+                })->orWhere(function ($inner) {
+                    $inner->whereNotNull('phone')->where('phone', '!=', '');
+                });
+            })
             ->orderBy('name')
-            ->limit(200)
-            ->get(['id', 'name', 'email'])
+            ->limit(300)
+            ->get(['id', 'name', 'email', 'phone'])
             ->map(fn (User $user) => [
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'phone' => filled($user->phone) ? trim((string) $user->phone) : null,
             ])
             ->values();
 
@@ -326,7 +332,7 @@ class MessageController extends Controller
             $phone = MobitechSms::normalizePhone($data['to_phone']);
             $recipients = collect([[
                 'email' => '',
-                'name' => $phone,
+                'name' => trim((string) ($data['to_name'] ?? '')) ?: $phone,
                 'phone' => $phone,
             ]]);
             $audience = CommunicationCampaign::AUDIENCE_ALL_MEMBERS;

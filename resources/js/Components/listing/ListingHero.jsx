@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { ExternalLink, MessageCircle, Phone, Ticket } from '@/Components/site/LucideCompat';
 import { motion } from 'framer-motion';
 import { VerifiedMark } from '@/Components/site/Mark';
@@ -54,15 +53,7 @@ export default function ListingHero({
         }
     };
 
-    const eventMeta = useMemo(() => {
-        if (!isEvent) return '';
-        return [listing.venue, listing.location, listing.ticketPrice]
-            .map((part) => plainText(part))
-            .filter(Boolean)
-            .join(' · ');
-    }, [isEvent, listing.venue, listing.location, listing.ticketPrice]);
-
-    const subtitle = plainText(listing.tagline) || eventMeta || null;
+    const subtitle = plainText(listing.tagline) || null;
 
     return (
         <header className="relative flex min-h-[62svh] items-end overflow-hidden bg-olive-900 pt-24 sm:min-h-[78svh] sm:pt-28 lg:min-h-[82svh]">

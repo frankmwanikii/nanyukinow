@@ -150,7 +150,7 @@ function ComposeMenu({ open, onClose }) {
             mode: 'sms',
             icon: Smartphone,
             title: 'Send an SMS',
-            sub: 'Enter a Kenyan mobile number',
+            sub: 'One person, a group, or a mobile number',
         },
     ];
 
@@ -286,11 +286,86 @@ function MailSidebar({ folder, statusFilter, counts }) {
     );
 }
 
+function AudiencePicker({ counts, value, onChange, forSms = false }) {
+    const options = [
+        {
+            value: 'all_members',
+            label: 'All members',
+            hint: `${counts.members} registered`,
+        },
+        !forSms
+            ? {
+                  value: 'newsletter',
+                  label: 'Newsletter',
+                  hint: `${counts.newsletter} subscribers`,
+              }
+            : null,
+        {
+            value: 'plan_free',
+            label: 'Free plan',
+            hint: `${counts.free} people`,
+        },
+        {
+            value: 'plan_featured',
+            label: 'Standard plan',
+            hint: `${counts.featured} people`,
+        },
+        {
+            value: 'plan_premium',
+            label: 'Premium plan',
+            hint: `${counts.premium} people`,
+        },
+    ].filter(Boolean);
+
+    return (
+        <div>
+            <p className="mb-2 text-sm font-semibold text-olive-900 dark:text-olive-100">
+                Send to
+            </p>
+            {forSms ? (
+                <p className="mb-3 text-xs text-olive-500">
+                    Only members with a valid Kenyan mobile number receive the
+                    text.
+                </p>
+            ) : null}
+            <div className="grid gap-2 sm:grid-cols-2">
+                {options.map((opt) => {
+                    const active = value === opt.value;
+                    return (
+                        <button
+                            key={opt.value}
+                            type="button"
+                            onClick={() => onChange(opt.value)}
+                            className={`rounded-xl border px-4 py-3 text-left transition ${
+                                active
+                                    ? 'border-mustard bg-mustard/15 dark:border-mustard dark:bg-mustard/15'
+                                    : 'border-olive-200 bg-white hover:border-olive-300 dark:border-olive-700 dark:bg-olive-900/40'
+                            }`}
+                        >
+                            <strong className="block text-sm text-olive-950 dark:text-olive-50">
+                                {opt.label}
+                            </strong>
+                            <span className="mt-0.5 block text-xs text-olive-500">
+                                {opt.hint}
+                            </span>
+                        </button>
+                    );
+                })}
+            </div>
+        </div>
+    );
+}
+
 function ComposePanel({ composeMode, counts, contacts, prefillTo = '' }) {
     const isSms = composeMode === 'sms';
     const prefillContact = contacts.find(
         (c) => c.email?.toLowerCase() === prefillTo.toLowerCase(),
     );
+    const smsContacts = useMemo(
+        () => contacts.filter((c) => Boolean(c.phone)),
+        [contacts],
+    );
+    const [smsTarget, setSmsTarget] = useState('person');
 
     const form = useForm({
         intent: 'send',
@@ -305,20 +380,33 @@ function ComposePanel({ composeMode, counts, contacts, prefillTo = '' }) {
     });
 
     useEffect(() => {
+        if (isSms) {
+            const nextMode = smsTarget === 'group' ? 'audience' : 'single';
+            form.setData({
+                ...form.data,
+                channel: 'sms',
+                mode: nextMode,
+                to_phone: smsTarget === 'number' ? form.data.to_phone : '',
+                to_name: '',
+            });
+            return;
+        }
+
         form.setData({
             ...form.data,
+            channel: 'email',
             mode: composeMode === 'group' ? 'audience' : 'single',
             to_email: prefillTo || form.data.to_email,
             to_name: prefillContact?.name || form.data.to_name,
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [composeMode, prefillTo]);
+    }, [composeMode, prefillTo, smsTarget]);
 
     const titles = {
         group: ['Message a group', 'Send to members, plan tiers, or newsletter subscribers'],
         contact: ['Pick from contacts', 'Choose someone already registered'],
         email: ['Enter email address', 'Send to a new address manually'],
-        sms: ['Send an SMS', 'Send a text to one mobile number'],
+        sms: ['Send an SMS', 'Text people in the system, a group, or any mobile number'],
     };
     const [title, sub] = titles[composeMode] || titles.group;
 
@@ -327,6 +415,28 @@ function ComposePanel({ composeMode, counts, contacts, prefillTo = '' }) {
         form.post(route('admin.messages.store'), {
             preserveScroll: true,
             onFinish: () => form.transform((data) => data),
+        });
+    };
+
+    const setSmsTargetMode = (next) => {
+        setSmsTarget(next);
+        if (next === 'group') {
+            form.setData({
+                ...form.data,
+                mode: 'audience',
+                channel: 'sms',
+                to_phone: '',
+                to_name: '',
+                audience: form.data.audience || 'all_members',
+            });
+            return;
+        }
+        form.setData({
+            ...form.data,
+            mode: 'single',
+            channel: 'sms',
+            to_phone: '',
+            to_name: '',
         });
     };
 
@@ -358,61 +468,13 @@ function ComposePanel({ composeMode, counts, contacts, prefillTo = '' }) {
             >
                 <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
                     {composeMode === 'group' ? (
-                        <div>
-                            <p className="mb-2 text-sm font-semibold text-olive-900 dark:text-olive-100">
-                                Send to
-                            </p>
-                            <div className="grid gap-2 sm:grid-cols-2">
-                                {[
-                                    {
-                                        value: 'all_members',
-                                        label: 'All members',
-                                        hint: `${counts.members} registered`,
-                                    },
-                                    {
-                                        value: 'newsletter',
-                                        label: 'Newsletter',
-                                        hint: `${counts.newsletter} subscribers`,
-                                    },
-                                    {
-                                        value: 'plan_free',
-                                        label: 'Free plan',
-                                        hint: `${counts.free} people`,
-                                    },
-                                    {
-                                        value: 'plan_featured',
-                                        label: 'Standard plan',
-                                        hint: `${counts.featured} people`,
-                                    },
-                                    {
-                                        value: 'plan_premium',
-                                        label: 'Premium plan',
-                                        hint: `${counts.premium} people`,
-                                    },
-                                ].map((opt) => {
-                                    const active = form.data.audience === opt.value;
-                                    return (
-                                        <button
-                                            key={opt.value}
-                                            type="button"
-                                            onClick={() => form.setData('audience', opt.value)}
-                                            className={`rounded-xl border px-4 py-3 text-left transition ${
-                                                active
-                                                    ? 'border-mustard bg-mustard/15 dark:border-mustard dark:bg-mustard/15'
-                                                    : 'border-olive-200 bg-white hover:border-olive-300 dark:border-olive-700 dark:bg-olive-900/40'
-                                            }`}
-                                        >
-                                            <strong className="block text-sm text-olive-950 dark:text-olive-50">
-                                                {opt.label}
-                                            </strong>
-                                            <span className="mt-0.5 block text-xs text-olive-500">
-                                                {opt.hint}
-                                            </span>
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        </div>
+                        <AudiencePicker
+                            counts={counts}
+                            value={form.data.audience}
+                            onChange={(audience) =>
+                                form.setData('audience', audience)
+                            }
+                        />
                     ) : null}
 
                     {composeMode === 'contact' ? (
@@ -458,14 +520,121 @@ function ComposePanel({ composeMode, counts, contacts, prefillTo = '' }) {
                     ) : null}
 
                     {isSms ? (
-                        <AdminInput
-                            label="Mobile number"
-                            type="tel"
-                            value={form.data.to_phone}
-                            onChange={(e) => form.setData('to_phone', e.target.value)}
-                            error={form.errors.to_phone}
-                            placeholder="0712 345 678"
-                        />
+                        <div className="space-y-4">
+                            <div>
+                                <p className="mb-2 text-sm font-semibold text-olive-900 dark:text-olive-100">
+                                    Recipients
+                                </p>
+                                <div className="grid gap-2 sm:grid-cols-3">
+                                    {[
+                                        {
+                                            value: 'person',
+                                            label: 'Someone in the system',
+                                            hint: `${smsContacts.length} with a mobile`,
+                                        },
+                                        {
+                                            value: 'group',
+                                            label: 'A group',
+                                            hint: 'Members or plan tiers',
+                                        },
+                                        {
+                                            value: 'number',
+                                            label: 'Mobile number',
+                                            hint: 'Type any Kenyan number',
+                                        },
+                                    ].map((opt) => {
+                                        const active = smsTarget === opt.value;
+                                        return (
+                                            <button
+                                                key={opt.value}
+                                                type="button"
+                                                onClick={() =>
+                                                    setSmsTargetMode(opt.value)
+                                                }
+                                                className={`rounded-xl border px-4 py-3 text-left transition ${
+                                                    active
+                                                        ? 'border-mustard bg-mustard/15 dark:border-mustard dark:bg-mustard/15'
+                                                        : 'border-olive-200 bg-white hover:border-olive-300 dark:border-olive-700 dark:bg-olive-900/40'
+                                                }`}
+                                            >
+                                                <strong className="block text-sm text-olive-950 dark:text-olive-50">
+                                                    {opt.label}
+                                                </strong>
+                                                <span className="mt-0.5 block text-xs text-olive-500">
+                                                    {opt.hint}
+                                                </span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+
+                            {smsTarget === 'person' ? (
+                                <AdminSelect
+                                    label="Person"
+                                    value={form.data.to_phone}
+                                    onChange={(e) => {
+                                        const phone = e.target.value;
+                                        const match = smsContacts.find(
+                                            (c) => c.phone === phone,
+                                        );
+                                        form.setData({
+                                            ...form.data,
+                                            mode: 'single',
+                                            channel: 'sms',
+                                            to_phone: phone,
+                                            to_name: match?.name || '',
+                                        });
+                                    }}
+                                    error={form.errors.to_phone}
+                                >
+                                    <option value="">
+                                        Choose someone with a mobile…
+                                    </option>
+                                    {smsContacts.map((c) => (
+                                        <option key={c.id} value={c.phone}>
+                                            {c.name} — {c.phone}
+                                        </option>
+                                    ))}
+                                </AdminSelect>
+                            ) : null}
+
+                            {smsTarget === 'group' ? (
+                                <AudiencePicker
+                                    counts={counts}
+                                    value={form.data.audience}
+                                    onChange={(audience) =>
+                                        form.setData({
+                                            ...form.data,
+                                            mode: 'audience',
+                                            channel: 'sms',
+                                            audience,
+                                            to_phone: '',
+                                        })
+                                    }
+                                    forSms
+                                />
+                            ) : null}
+
+                            {smsTarget === 'number' ? (
+                                <AdminInput
+                                    label="Mobile number"
+                                    type="tel"
+                                    value={form.data.to_phone}
+                                    onChange={(e) =>
+                                        form.setData({
+                                            ...form.data,
+                                            mode: 'single',
+                                            channel: 'sms',
+                                            to_phone: e.target.value,
+                                            to_name: '',
+                                        })
+                                    }
+                                    error={form.errors.to_phone}
+                                    placeholder="0712 345 678"
+                                />
+                            ) : null}
+                        </div>
                     ) : null}
 
                     <AdminInput

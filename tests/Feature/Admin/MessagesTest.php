@@ -220,15 +220,30 @@ class MessagesTest extends TestCase
             ]),
         ]);
         $admin = User::factory()->create(['is_admin' => true]);
+        $member = User::factory()->create([
+            'name' => 'Amina Otieno',
+            'phone' => '0712 345 678',
+        ]);
 
         $this->actingAs($admin)
             ->get(route('admin.messages.index', ['folder' => 'compose', 'compose' => 'sms']))
-            ->assertInertia(fn ($page) => $page->component('Admin/Messages/Index')->where('composeMode', 'sms'));
+            ->assertInertia(fn ($page) => $page
+                ->component('Admin/Messages/Index')
+                ->where('composeMode', 'sms')
+                ->has('contacts')
+                ->where(
+                    'contacts',
+                    fn ($contacts) => collect($contacts)->contains(
+                        fn ($contact) => (int) $contact['id'] === $member->id
+                            && $contact['phone'] === '0712 345 678',
+                    ),
+                ));
 
         $this->post(route('admin.messages.store'), [
             'mode' => 'single',
             'channel' => 'sms',
             'to_phone' => '0712 345 678',
+            'to_name' => 'Amina Otieno',
             'subject' => 'Internal reference',
             'body' => "Fish & chips\nVisit https://example.com/?a=1&b=2",
         ])
@@ -248,7 +263,7 @@ class MessagesTest extends TestCase
             ]);
         $this->assertDatabaseHas('communication_logs', [
             'channel' => 'sms',
-            'recipient_name' => '+254712345678',
+            'recipient_name' => 'Amina Otieno',
             'status' => 'sent',
         ]);
         $this->assertDatabaseHas('communication_campaigns', [

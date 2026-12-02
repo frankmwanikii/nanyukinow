@@ -51,7 +51,6 @@ export function renderListingSection(key, listing) {
                     key={key}
                     gallery={listing.gallery}
                     hideTabs={listing.categoryKey === 'events'}
-                    containImages={listing.categoryKey === 'events'}
                     title={
                         listing.categoryKey === 'thingsToDo' ||
                         listing.categoryKey === 'events'
