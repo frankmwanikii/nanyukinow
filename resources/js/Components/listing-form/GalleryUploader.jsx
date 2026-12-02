@@ -23,13 +23,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 const MAX_BYTES = 15 * 1024 * 1024;
 const DEFAULT_MAX_GALLERY = 12;
 
-/** Suggested upload sizes shown in the media form. */
-const POSTER_SIZE_HINT =
-    'Best size: 1200 × 1600 px (3:4 portrait). Landscape 1600 × 1200 px (4:3) also works. Keep important text inside the center.';
-const CARD_COVER_SIZE_HINT =
-    'Best size: 1600 × 1200 px (4:3). This is the crop shown on listing cards so titles and dates stay visible.';
-const PLACE_COVER_SIZE_HINT =
-    'Best size: 1600 × 1200 px (4:3). Full-bleed photo on listing cards.';
+/** Suggested upload sizes shown in the media form. Keep these short. */
+const POSTER_SIZE_HINT = 'Recommended: 1600 × 1200 px (4:3 landscape)';
+const CARD_COVER_SIZE_HINT = 'Recommended: 1600 × 1200 px (4:3)';
+const PLACE_COVER_SIZE_HINT = 'Recommended: 1600 × 1200 px (4:3)';
 
 function revoke(url) {
     if (url?.startsWith('blob:')) URL.revokeObjectURL(url);
@@ -233,13 +230,10 @@ function CoverLogoStage({
                         ) : null}
                     </div>
                 </div>
-                <p className={`${help} mb-1.5`}>
+                <p className={`${help} mb-3`}>
                     {eventCardCover
-                        ? 'Landscape crop for directory cards. Keep titles and dates inside the frame.'
-                        : 'Full-bleed photo on listing cards. Crop and zoom before save.'}
-                </p>
-                <p className={`${help} mb-3 font-medium text-olive-700 dark:text-olive-300`}>
-                    {eventCardCover ? CARD_COVER_SIZE_HINT : PLACE_COVER_SIZE_HINT}
+                        ? `Shown on directory cards. ${CARD_COVER_SIZE_HINT}.`
+                        : `Shown on listing cards. ${PLACE_COVER_SIZE_HINT}.`}
                 </p>
                 <DropZone
                     onFiles={onFileCover}
@@ -300,8 +294,8 @@ function CoverLogoStage({
                 <div className="mt-3">
                     <label className={label} htmlFor="cover_image_url">
                         {eventCardCover
-                            ? 'Card cover URL (optional · 1600 × 1200 px)'
-                            : 'Cover image URL (optional · 1600 × 1200 px)'}
+                            ? 'Card cover URL (optional)'
+                            : 'Cover image URL (optional)'}
                     </label>
                     <div className="flex flex-col gap-2 sm:flex-row">
                         <input
@@ -478,12 +472,8 @@ function PosterSlot({
                     </button>
                 ) : null}
             </div>
-            <p className={`${help} mb-1.5`}>
-                Full flyer for the listing page. Portrait or landscape both
-                work. Tap the image to view it full size.
-            </p>
-            <p className={`${help} mb-3 font-medium text-olive-700 dark:text-olive-300`}>
-                {POSTER_SIZE_HINT}
+            <p className={`${help} mb-3`}>
+                Listing page cover. {POSTER_SIZE_HINT}. Tap to view full size.
             </p>
             <DropZone
                 onFiles={onFile}
@@ -534,7 +524,7 @@ function PosterSlot({
                                 Add event poster
                             </span>
                             <span className="text-xs text-olive-500 dark:text-olive-400">
-                                1200 × 1600 px · 3:4 · JPG, PNG, WebP
+                                1600 × 1200 px · 4:3 · JPG, PNG, WebP
                             </span>
                         </button>
                     )}
@@ -542,7 +532,7 @@ function PosterSlot({
             </DropZone>
             <div className="mt-3">
                 <label className={label} htmlFor="event_poster_image_url">
-                    Poster image URL (optional · 1200 × 1600 px)
+                    Poster image URL (optional)
                 </label>
                 <div className="flex flex-col gap-2 sm:flex-row">
                     <input
@@ -877,8 +867,8 @@ export default function GalleryUploader({
         setQueueTotal(0);
         if (kind === 'cover') openCrop(file, 'cover', 4 / 3);
         if (kind === 'logo') openCrop(file, 'logo', 1, 'round');
-        // Free crop for full flyer artwork. Card cover is a separate 4:3 step.
-        if (kind === 'poster') openCrop(file, 'poster', null);
+        // Landscape 4:3 matches the listing hero. Card cover is a separate step.
+        if (kind === 'poster') openCrop(file, 'poster', 4 / 3);
     };
 
     const handleGalleryPick = (files) => {
@@ -2080,25 +2070,23 @@ export default function GalleryUploader({
                 }
                 hint={
                     cropState?.kind === 'poster'
-                        ? POSTER_SIZE_HINT
-                        : cropState?.kind === 'cover' && showPoster
-                          ? CARD_COVER_SIZE_HINT
-                          : cropState?.kind === 'cover'
-                            ? PLACE_COVER_SIZE_HINT
-                            : null
+                        ? '1600 × 1200 · 4:3'
+                        : cropState?.kind === 'cover'
+                          ? '1600 × 1200 · 4:3'
+                          : null
                 }
                 title={
                     cropState?.kind === 'logo'
                         ? 'Crop logo'
                         : cropState?.kind === 'poster'
-                          ? 'Adjust event poster'
+                          ? 'Event poster'
                           : cropState?.kind === 'gallery'
                             ? queueTotal > 1
-                                ? `Crop gallery photo (${cropping}/${queueTotal})`
-                                : 'Crop gallery photo'
+                                ? `Gallery photo (${cropping}/${queueTotal})`
+                                : 'Gallery photo'
                             : showPoster
-                              ? 'Crop card cover (4:3)'
-                              : 'Crop cover image'
+                              ? 'Card cover'
+                              : 'Cover image'
                 }
                 onCancel={() => {
                     const wasPendingCover =

@@ -90,21 +90,18 @@ export default function ListingImageCropModal({
 
     return (
         <Modal show={show} onClose={onCancel} maxWidth="lg">
-            <div className="border-b border-olive-100 px-5 py-4">
-                <h3 className="text-base font-semibold text-olive-950">{title}</h3>
-                <p className="mt-1 text-sm text-olive-500">
-                    {freeAspect
-                        ? 'Drag to reposition, then zoom. Or skip cropping and keep the original layout.'
-                        : 'Drag to reposition, then zoom to fit the frame. Or skip cropping and keep the original layout.'}
-                </p>
-                {hint ? (
-                    <p className="mt-2 text-sm font-medium text-olive-700">
-                        {hint}
-                    </p>
-                ) : null}
+            <div className="flex items-start justify-between gap-3 border-b border-olive-100 px-5 py-4">
+                <div className="min-w-0">
+                    <h3 className="text-base font-semibold text-olive-950">
+                        {title}
+                    </h3>
+                    {hint ? (
+                        <p className="mt-1 text-sm text-olive-500">{hint}</p>
+                    ) : null}
+                </div>
             </div>
 
-            <div className="relative h-72 bg-olive-950 sm:h-80">
+            <div className="relative h-80 bg-olive-950 sm:h-96">
                 {!imageSrc ? (
                     <div className="flex h-full items-center justify-center text-sm text-olive-200">
                         Loading image…
@@ -117,10 +114,16 @@ export default function ListingImageCropModal({
                         zoom={zoom}
                         {...(freeAspect ? {} : { aspect })}
                         cropShape={cropShape}
-                        showGrid
+                        showGrid={false}
                         onCropChange={setCrop}
                         onZoomChange={setZoom}
                         onCropComplete={onCropComplete}
+                        classes={{
+                            containerClassName: 'bg-olive-950',
+                            mediaClassName: '',
+                            cropAreaClassName:
+                                'border border-white/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.55)]',
+                        }}
                     />
                 )}
             </div>
@@ -156,7 +159,7 @@ export default function ListingImageCropModal({
                         disabled={busy || (!imageSrc && !originalFile)}
                         className="rounded-sm border border-olive-200 px-4 py-2 text-sm font-semibold text-olive-800 transition hover:bg-olive-50 disabled:opacity-50"
                     >
-                        {busy ? 'Working…' : 'Don’t crop'}
+                        {busy ? 'Working…' : 'Use original'}
                     </button>
                     <div className="flex flex-wrap gap-2">
                         <button
@@ -173,7 +176,7 @@ export default function ListingImageCropModal({
                             disabled={busy || !croppedAreaPixels}
                             className="rounded-sm bg-mustard px-4 py-2 text-sm font-bold text-earth-dusk disabled:opacity-50"
                         >
-                            {busy ? 'Applying…' : 'Use cropped'}
+                            {busy ? 'Saving…' : 'Save crop'}
                         </button>
                     </div>
                 </div>
