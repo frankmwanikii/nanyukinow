@@ -426,7 +426,7 @@ export default function ListingPreview({
                                         value={formData.ticket_url}
                                     />
                                     <Row
-                                        label="Agenda"
+                                        label="Line-up"
                                         value={
                                             Array.isArray(details.agenda) &&
                                             details.agenda.length
@@ -439,7 +439,7 @@ export default function ListingPreview({
                                         }
                                     />
                                     <Row
-                                        label="Schedule"
+                                        label="Day plan"
                                         value={
                                             Array.isArray(
                                                 details.event_schedule,

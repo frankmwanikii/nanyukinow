@@ -7,7 +7,7 @@ function scheduleLabel(row) {
 
 export default function EventSchedule({
     items = [],
-    title = 'Event schedule',
+    title = 'Day plan',
 }) {
     const rows = Array.isArray(items)
         ? items.filter((i) => scheduleLabel(i) || i?.value)

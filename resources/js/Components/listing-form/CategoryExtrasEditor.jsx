@@ -20,7 +20,7 @@ import {
     stayRoomTypeImagesPerItem,
     stayRoomTypeLimit,
 } from '@/data/stayTierFeatures';
-import { POPULAR_ROOM_TYPES } from './categoryFieldConfig';
+import { PAYMENT_OPTIONS, POPULAR_ROOM_TYPES } from './categoryFieldConfig';
 import ShoppingTierUpsell from './ShoppingTierUpsell';
 import ServicesTierUpsell from './ServicesTierUpsell';
 import EventsTierUpsell from './EventsTierUpsell';
@@ -52,6 +52,9 @@ import {
 } from '@/utils/eatDrinkDetails';
 import UploadProgressBar from '@/Components/site/UploadProgressBar';
 import { uploadEditorMedia } from '@/utils/uploadEditorMedia';
+import FieldLabel from './FieldLabel';
+import FieldError from './FieldError';
+import SuggestTagsPicker from './SuggestTagsPicker';
 import { Link } from '@inertiajs/react';
 import {
     ImagePlus,
@@ -984,6 +987,7 @@ export default function CategoryExtrasEditor({
     onProductCategoryCreated,
     portfolioCategories = [],
     onPortfolioCategoryCreated,
+    errors = {},
 }) {
     const [imageTarget, setImageTarget] = useState(null); // { list, index, key } — sponsors only
     const [singleUploadProgress, setSingleUploadProgress] = useState(null);
@@ -1121,9 +1125,16 @@ export default function CategoryExtrasEditor({
     const showThingsToDoOffers =
         categoryKey === 'thingsToDo' && canUseThingsToDoFeature(tier, 'deals');
     const showEventAgenda =
-        categoryKey === 'events' && canUseEventsFeature(tier, 'agenda');
+        categoryKey === 'events' &&
+        (canUseEventsFeature(tier, 'agenda') ||
+            canUseEventsFeature(tier, 'event_schedule'));
     const showEventSponsors =
         categoryKey === 'events' && canUseEventsFeature(tier, 'sponsors');
+    const showEventPayments =
+        categoryKey === 'events' && canUseEventsFeature(tier, 'payments');
+    const setDetail = (key, value) => {
+        onDetailsChange((prev) => ({ ...(prev || {}), [key]: value }));
+    };
     const shoppingProductCap =
         categoryKey === 'shopping' ? shoppingProductLimit(tier) : null;
     const shoppingProductsRemaining =
@@ -1771,208 +1782,313 @@ export default function CategoryExtrasEditor({
                 <>
                     {showEventAgenda ? (
                         <>
-                    <Section
-                        title="Agenda / lineup"
-                        blurb="Time-ordered programme shown on the event page."
-                    >
-                        <ul className="space-y-3">
-                            {agenda.map((item, index) => (
-                                <li
-                                    key={`agenda-${index}`}
-                                    className="grid gap-2 rounded-xl border border-olive-100 bg-olive-50/40 p-3 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:items-end"
+                            <Section
+                                title="Line-up"
+                                blurb="Acts, speakers, or segments in order."
+                            >
+                                <ul className="space-y-3">
+                                    {agenda.map((item, index) => (
+                                        <li
+                                            key={`agenda-${index}`}
+                                            className="grid gap-2 rounded-xl border border-olive-100 bg-olive-50/40 p-3 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:items-end"
+                                        >
+                                            <div>
+                                                <label className={label}>
+                                                    Time
+                                                </label>
+                                                <input
+                                                    className={field}
+                                                    value={item.time || ''}
+                                                    onChange={(e) =>
+                                                        updateItem(
+                                                            'agenda',
+                                                            index,
+                                                            {
+                                                                time: e.target
+                                                                    .value,
+                                                            },
+                                                        )
+                                                    }
+                                                    placeholder="19:30"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className={label}>
+                                                    Title
+                                                </label>
+                                                <input
+                                                    className={field}
+                                                    value={item.title || ''}
+                                                    onChange={(e) =>
+                                                        updateItem(
+                                                            'agenda',
+                                                            index,
+                                                            {
+                                                                title: e.target
+                                                                    .value,
+                                                            },
+                                                        )
+                                                    }
+                                                    placeholder="Opening set"
+                                                />
+                                            </div>
+                                            <RowActions
+                                                onRemove={() =>
+                                                    removeItem('agenda', index)
+                                                }
+                                            />
+                                        </li>
+                                    ))}
+                                </ul>
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        addItem('agenda', {
+                                            time: '',
+                                            title: '',
+                                        })
+                                    }
+                                    className="inline-flex items-center gap-1.5 rounded-sm bg-olive-900 px-3.5 py-2 text-sm font-semibold text-white"
                                 >
-                                    <div>
-                                        <label className={label}>Time</label>
-                                        <input
-                                            className={field}
-                                            value={item.time || ''}
-                                            onChange={(e) =>
-                                                updateItem('agenda', index, {
-                                                    time: e.target.value,
-                                                })
-                                            }
-                                            placeholder="19:30"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className={label}>Title</label>
-                                        <input
-                                            className={field}
-                                            value={item.title || ''}
-                                            onChange={(e) =>
-                                                updateItem('agenda', index, {
-                                                    title: e.target.value,
-                                                })
-                                            }
-                                            placeholder="Opening set"
-                                        />
-                                    </div>
-                                    <RowActions
-                                        onRemove={() =>
-                                            removeItem('agenda', index)
-                                        }
-                                    />
-                                </li>
-                            ))}
-                        </ul>
-                        <button
-                            type="button"
-                            onClick={() =>
-                                addItem('agenda', { time: '', title: '' })
-                            }
-                            className="inline-flex items-center gap-1.5 rounded-sm bg-olive-900 px-3.5 py-2 text-sm font-semibold text-white"
-                        >
-                            <Plus className="h-4 w-4" />
-                            Add agenda item
-                        </button>
-                    </Section>
+                                    <Plus className="h-4 w-4" />
+                                    Add line-up item
+                                </button>
+                            </Section>
 
-                    <Section
-                        title="Event schedule"
-                        blurb="Sidebar schedule (doors, music, last entry…)."
-                    >
-                        <ul className="space-y-3">
-                            {schedule.map((item, index) => (
-                                <li
-                                    key={`sched-${index}`}
-                                    className="grid gap-2 rounded-xl border border-olive-100 bg-olive-50/40 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end"
+                            <Section
+                                title="Day plan"
+                                blurb="Short labels visitors scan (Show starts, Last entry). Not the full programme. Doors open belongs under Date & time above."
+                            >
+                                <ul className="space-y-3">
+                                    {schedule.map((item, index) => (
+                                        <li
+                                            key={`sched-${index}`}
+                                            className="grid gap-2 rounded-xl border border-olive-100 bg-olive-50/40 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end"
+                                        >
+                                            <div>
+                                                <label className={label}>
+                                                    Label
+                                                </label>
+                                                <input
+                                                    className={field}
+                                                    value={item.label || ''}
+                                                    onChange={(e) =>
+                                                        updateItem(
+                                                            'event_schedule',
+                                                            index,
+                                                            {
+                                                                label: e.target
+                                                                    .value,
+                                                            },
+                                                        )
+                                                    }
+                                                    placeholder="Last entry"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className={label}>
+                                                    Value
+                                                </label>
+                                                <input
+                                                    className={field}
+                                                    value={item.value || ''}
+                                                    onChange={(e) =>
+                                                        updateItem(
+                                                            'event_schedule',
+                                                            index,
+                                                            {
+                                                                value: e.target
+                                                                    .value,
+                                                            },
+                                                        )
+                                                    }
+                                                    placeholder="21:00"
+                                                />
+                                            </div>
+                                            <RowActions
+                                                onRemove={() =>
+                                                    removeItem(
+                                                        'event_schedule',
+                                                        index,
+                                                    )
+                                                }
+                                            />
+                                        </li>
+                                    ))}
+                                </ul>
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        addItem('event_schedule', {
+                                            label: '',
+                                            value: '',
+                                        })
+                                    }
+                                    className="inline-flex items-center gap-1.5 rounded-sm bg-olive-900 px-3.5 py-2 text-sm font-semibold text-white"
                                 >
-                                    <div>
-                                        <label className={label}>Label</label>
-                                        <input
-                                            className={field}
-                                            value={item.label || ''}
-                                            onChange={(e) =>
-                                                updateItem(
-                                                    'event_schedule',
-                                                    index,
-                                                    { label: e.target.value },
-                                                )
-                                            }
-                                            placeholder="Doors open"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className={label}>Value</label>
-                                        <input
-                                            className={field}
-                                            value={item.value || ''}
-                                            onChange={(e) =>
-                                                updateItem(
-                                                    'event_schedule',
-                                                    index,
-                                                    { value: e.target.value },
-                                                )
-                                            }
-                                            placeholder="18:30"
-                                        />
-                                    </div>
-                                    <RowActions
-                                        onRemove={() =>
-                                            removeItem('event_schedule', index)
-                                        }
-                                    />
-                                </li>
-                            ))}
-                        </ul>
-                        <button
-                            type="button"
-                            onClick={() =>
-                                addItem('event_schedule', {
-                                    label: '',
-                                    value: '',
-                                })
-                            }
-                            className="inline-flex items-center gap-1.5 rounded-sm bg-olive-900 px-3.5 py-2 text-sm font-semibold text-white"
-                        >
-                            <Plus className="h-4 w-4" />
-                            Add schedule row
-                        </button>
-                    </Section>
+                                    <Plus className="h-4 w-4" />
+                                    Add day plan row
+                                </button>
+                            </Section>
                         </>
                     ) : (
                         <EventsTierUpsell tier={tier} isAdmin={isAdmin} />
                     )}
 
-                    {showEventSponsors ? (
                     <Section
-                        title="Sponsors"
-                        blurb="Optional logos and names shown on the event page."
+                        title="Who is behind it"
+                        blurb="Organiser and optional sponsors shown on the event page."
                     >
-                        <ul className="space-y-3">
-                            {sponsors.map((item, index) => (
-                                <li
-                                    key={`sponsor-${index}`}
-                                    className="min-w-0 rounded-xl border border-olive-100 bg-olive-50/40 p-3 sm:p-4 dark:border-olive-800 dark:bg-olive-950/40"
-                                >
-                                    <div className="mb-3 flex items-center justify-between gap-2">
-                                        <span className="text-xs font-semibold text-olive-500 dark:text-olive-400">
-                                            Sponsor {index + 1}
-                                        </span>
-                                        <RowActions
-                                            onRemove={() =>
-                                                removeItem('sponsors', index)
-                                            }
-                                        />
-                                    </div>
-                                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-[9rem_minmax(0,1fr)] sm:items-start">
-                                        <SponsorLogoField
-                                            image={item.logo}
-                                            onPick={() =>
-                                                setImageTarget({
-                                                    list: 'sponsors',
-                                                    index,
-                                                    key: 'logo',
-                                                })
-                                            }
-                                            onClear={() =>
-                                                updateItem('sponsors', index, {
-                                                    logo: '',
-                                                })
-                                            }
-                                        />
-                                        <div className="min-w-0">
-                                            <label
-                                                className={label}
-                                                htmlFor={`sponsor_name_${index}`}
-                                            >
-                                                Name
-                                            </label>
-                                            <input
-                                                id={`sponsor_name_${index}`}
-                                                className={field}
-                                                value={item.name || ''}
-                                                onChange={(e) =>
-                                                    updateItem(
-                                                        'sponsors',
-                                                        index,
-                                                        {
-                                                            name: e.target
-                                                                .value,
-                                                        },
-                                                    )
-                                                }
-                                                placeholder="Sponsor name"
-                                                autoComplete="off"
-                                            />
-                                        </div>
-                                    </div>
-                                </li>
-                            ))}
-                        </ul>
-                        <button
-                            type="button"
-                            onClick={() =>
-                                addItem('sponsors', { name: '', logo: '' })
-                            }
-                            className="mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-sm bg-olive-900 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-olive-800 dark:bg-mustard dark:text-olive-950 dark:hover:bg-mustard/90"
+                        <div
+                            className="min-w-0"
+                            data-error-field="organiser"
                         >
-                            <Plus className="h-4 w-4" />
-                            Add sponsor
-                        </button>
+                            <FieldLabel htmlFor="detail_organiser" required>
+                                Organiser
+                            </FieldLabel>
+                            <input
+                                id="detail_organiser"
+                                className={field}
+                                value={details.organiser || ''}
+                                onChange={(e) =>
+                                    setDetail('organiser', e.target.value)
+                                }
+                                placeholder="Who is hosting?"
+                                required
+                                aria-invalid={
+                                    errors.organiser ? true : undefined
+                                }
+                                aria-describedby={
+                                    errors.organiser
+                                        ? 'organiser-error'
+                                        : undefined
+                                }
+                            />
+                            <FieldError
+                                id="organiser-error"
+                                message={errors.organiser}
+                            />
+                        </div>
+
+                        {showEventSponsors ? (
+                            <div className="mt-5 space-y-3">
+                                <p className="text-sm font-semibold text-olive-800 dark:text-olive-200">
+                                    Sponsors
+                                </p>
+                                <ul className="space-y-3">
+                                    {sponsors.map((item, index) => (
+                                        <li
+                                            key={`sponsor-${index}`}
+                                            className="min-w-0 rounded-xl border border-olive-100 bg-olive-50/40 p-3 sm:p-4 dark:border-olive-800 dark:bg-olive-950/40"
+                                        >
+                                            <div className="mb-3 flex items-center justify-between gap-2">
+                                                <span className="text-xs font-semibold text-olive-500 dark:text-olive-400">
+                                                    Sponsor {index + 1}
+                                                </span>
+                                                <RowActions
+                                                    onRemove={() =>
+                                                        removeItem(
+                                                            'sponsors',
+                                                            index,
+                                                        )
+                                                    }
+                                                />
+                                            </div>
+                                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-[9rem_minmax(0,1fr)] sm:items-start">
+                                                <SponsorLogoField
+                                                    image={item.logo}
+                                                    onPick={() =>
+                                                        setImageTarget({
+                                                            list: 'sponsors',
+                                                            index,
+                                                            key: 'logo',
+                                                        })
+                                                    }
+                                                    onClear={() =>
+                                                        updateItem(
+                                                            'sponsors',
+                                                            index,
+                                                            {
+                                                                logo: '',
+                                                            },
+                                                        )
+                                                    }
+                                                />
+                                                <div className="min-w-0">
+                                                    <label
+                                                        className={label}
+                                                        htmlFor={`sponsor_name_${index}`}
+                                                    >
+                                                        Name
+                                                    </label>
+                                                    <input
+                                                        id={`sponsor_name_${index}`}
+                                                        className={field}
+                                                        value={item.name || ''}
+                                                        onChange={(e) =>
+                                                            updateItem(
+                                                                'sponsors',
+                                                                index,
+                                                                {
+                                                                    name: e
+                                                                        .target
+                                                                        .value,
+                                                                },
+                                                            )
+                                                        }
+                                                        placeholder="Sponsor name"
+                                                        autoComplete="off"
+                                                    />
+                                                </div>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        addItem('sponsors', {
+                                            name: '',
+                                            logo: '',
+                                        })
+                                    }
+                                    className="mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-sm bg-olive-900 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-olive-800 dark:bg-mustard dark:text-olive-950 dark:hover:bg-mustard/90"
+                                >
+                                    <Plus className="h-4 w-4" />
+                                    Add sponsor
+                                </button>
+                            </div>
+                        ) : showEventAgenda ? (
+                            <div className="mt-5">
+                                <EventsTierUpsell
+                                    tier={tier}
+                                    isAdmin={isAdmin}
+                                />
+                            </div>
+                        ) : null}
                     </Section>
-                    ) : showEventAgenda ? (
-                        <EventsTierUpsell tier={tier} isAdmin={isAdmin} />
+
+                    {showEventPayments ? (
+                        <Section
+                            title="Ways to pay"
+                            blurb="Payment methods accepted at the gate or on site."
+                        >
+                            <SuggestTagsPicker
+                                id="event_payments"
+                                value={
+                                    Array.isArray(details.payments)
+                                        ? details.payments
+                                        : []
+                                }
+                                onChange={(next) =>
+                                    setDetail('payments', next)
+                                }
+                                options={PAYMENT_OPTIONS}
+                                labelText="Payment methods"
+                                placeholder="Search or add a payment method…"
+                                suggestionsLabel="Common options"
+                            />
+                        </Section>
                     ) : null}
                 </>
             ) : null}

@@ -267,6 +267,7 @@ const ERROR_FIELD_LABELS = {
     start_at: 'Starts',
     end_at: 'Ends',
     venue: 'Venue name',
+    organiser: 'Organiser',
     ticket_url: 'Ticket link',
     ticket_options: 'Tickets',
     ticket_price: 'Tickets',
@@ -302,8 +303,7 @@ const ERROR_STEP_BY_FIELD = {
     ticket_url: 'details',
     ticket_options: 'details',
     ticket_price: 'details',
-    early_bird_price: 'details',
-    gate_price: 'details',
+    organiser: 'details',
     amenities: 'amenities',
     hours: 'amenities',
     cover: 'media',
@@ -1384,6 +1384,14 @@ export default function Form({
                 pendingErrorFocus.current = 'venue';
                 return false;
             }
+            if (!String(form.data.details?.organiser || '').trim()) {
+                form.setError(
+                    'organiser',
+                    'Organiser is required for events.',
+                );
+                pendingErrorFocus.current = 'organiser';
+                return false;
+            }
         }
         if (step === 'media') {
             if (isEvents) {
@@ -1942,6 +1950,7 @@ export default function Form({
                                                             : detailsOrFn,
                                                 }));
                                                 form.clearErrors('details');
+                                                form.clearErrors('organiser');
                                                 scheduleAutosave();
                                             }}
                                             libraryRoute={
@@ -1952,6 +1961,17 @@ export default function Form({
                                             uploadUrl={editorMediaUploadUrl}
                                             tier={listingTier}
                                             isAdmin={isAdmin}
+                                            errors={Object.fromEntries(
+                                                Object.entries(
+                                                    form.errors,
+                                                ).map(([key, message]) => [
+                                                    key,
+                                                    friendlyErrorMessage(
+                                                        key,
+                                                        message,
+                                                    ),
+                                                ]),
+                                            )}
                                             amenityOptions={amenityOptions}
                                             onAmenityCreated={(amenity) => {
                                                 setAmenityOptions((prev) => {

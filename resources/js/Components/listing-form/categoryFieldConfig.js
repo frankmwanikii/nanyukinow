@@ -668,6 +668,9 @@ export const CATEGORY_DETAIL_FIELDS = {
         },
     ],
     events: [
+        // Rendered in dedicated Details sections (Date & time, Tickets & entry,
+        // What to wear, Who is behind it). Kept here so emptyDetailsFor still
+        // seeds the keys.
         {
             key: 'organiser',
             label: 'Organiser',

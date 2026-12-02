@@ -555,10 +555,21 @@ export default function CategoryFields({
         (isEvents && canUseEventsFeature(listingTier, 'payments')) ||
         !isTiered;
     const showEventTickets =
-        !isEvents || canUseEventsFeature(listingTier, 'tickets');
+        isEvents && canUseEventsFeature(listingTier, 'tickets');
     const showEventTicketUrl =
-        !isEvents || canUseEventsFeature(listingTier, 'ticket_url');
+        isEvents && canUseEventsFeature(listingTier, 'ticket_url');
+    const showEventDoorsOpen =
+        isEvents && canUseEventsFeature(listingTier, 'doors_open');
+    const showEventAgeLimit =
+        isEvents && canUseEventsFeature(listingTier, 'age_limit');
+    const showEventDressCode =
+        isEvents && canUseEventsFeature(listingTier, 'dress_code');
+    const showEventTicketsSection =
+        showEventTickets || showEventTicketUrl || showEventAgeLimit;
     const visibleFields = fields.filter((f) => {
+        if (isEvents) {
+            return false;
+        }
         if (isTiered) {
             return tierMeets(listingTier, f.minTier || 'free');
         }
@@ -584,7 +595,7 @@ export default function CategoryFields({
                 <div className="space-y-6">
                     <div className="space-y-4">
                         <h4 className="font-display text-base font-semibold text-olive-950 dark:text-white">
-                            When & where
+                            Date & time
                         </h4>
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             {(() => {
@@ -619,134 +630,207 @@ export default function CategoryFields({
                                         !endOrderError,
                                     showSuccess: Boolean(eventFields.end_at),
                                 });
-                                const venueError =
-                                    errors.venue ||
-                                    (eventTouched.venue
-                                        ? requiredTrimmed(
-                                              eventFields.venue,
-                                              'Venue name is required for events.',
-                                          )
-                                        : null);
-                                const venueStatus = fieldStatusState({
-                                    touched: eventTouched.venue,
-                                    error: venueError,
-                                    valid: Boolean(
-                                        String(eventFields.venue || '').trim(),
-                                    ),
-                                    showSuccess: true,
-                                });
 
                                 return (
                                     <>
-                            <div className="min-w-0" data-error-field="start_at">
-                                <FieldLabel htmlFor="start_at" required>
-                                    Starts
-                                </FieldLabel>
-                                <input
-                                    id="start_at"
-                                    type="datetime-local"
-                                    className={fieldClass(
-                                        Boolean(startStatus.error),
-                                    )}
-                                    value={eventFields.start_at || ''}
-                                    onChange={(e) =>
-                                        onEventChange?.({
-                                            start_at: e.target.value,
-                                        })
-                                    }
-                                    onBlur={() => markEventTouched('start_at')}
-                                    aria-invalid={
-                                        startStatus.error ? true : undefined
-                                    }
-                                    aria-describedby={
-                                        startStatus.error || startStatus.success
-                                            ? 'start_at-status'
-                                            : undefined
-                                    }
-                                    required
-                                />
-                                <FieldStatus
-                                    id="start_at-status"
-                                    error={startStatus.error}
-                                    success={startStatus.success}
-                                />
-                            </div>
-                            <div className="min-w-0" data-error-field="end_at">
-                                <FieldLabel htmlFor="end_at">Ends</FieldLabel>
-                                <input
-                                    id="end_at"
-                                    type="datetime-local"
-                                    className={fieldClass(
-                                        Boolean(endStatus.error),
-                                    )}
-                                    value={eventFields.end_at || ''}
-                                    onChange={(e) =>
-                                        onEventChange?.({
-                                            end_at: e.target.value,
-                                        })
-                                    }
-                                    onBlur={() => markEventTouched('end_at')}
-                                    aria-invalid={
-                                        endStatus.error ? true : undefined
-                                    }
-                                    aria-describedby={
-                                        endStatus.error || endStatus.success
-                                            ? 'end_at-status'
-                                            : undefined
-                                    }
-                                />
-                                <FieldStatus
-                                    id="end_at-status"
-                                    error={endStatus.error}
-                                    success={endStatus.success}
-                                />
-                            </div>
-                            <div
-                                className="min-w-0 sm:col-span-2"
-                                data-error-field="venue"
-                            >
-                                <FieldLabel htmlFor="venue" required>
-                                    Venue name
-                                </FieldLabel>
-                                <input
-                                    id="venue"
-                                    className={fieldClass(
-                                        Boolean(venueStatus.error),
-                                    )}
-                                    value={eventFields.venue || ''}
-                                    onChange={(e) =>
-                                        onEventChange?.({
-                                            venue: e.target.value,
-                                        })
-                                    }
-                                    onBlur={() => markEventTouched('venue')}
-                                    placeholder="e.g. Town Terrace"
-                                    aria-invalid={
-                                        venueStatus.error ? true : undefined
-                                    }
-                                    aria-describedby={
-                                        venueStatus.error || venueStatus.success
-                                            ? 'venue-status'
-                                            : undefined
-                                    }
-                                    required
-                                />
-                                <FieldStatus
-                                    id="venue-status"
-                                    error={venueStatus.error}
-                                    success={venueStatus.success}
-                                />
-                            </div>
+                                        <div
+                                            className="min-w-0"
+                                            data-error-field="start_at"
+                                        >
+                                            <FieldLabel
+                                                htmlFor="start_at"
+                                                required
+                                            >
+                                                Starts
+                                            </FieldLabel>
+                                            <input
+                                                id="start_at"
+                                                type="datetime-local"
+                                                className={fieldClass(
+                                                    Boolean(startStatus.error),
+                                                )}
+                                                value={
+                                                    eventFields.start_at || ''
+                                                }
+                                                onChange={(e) =>
+                                                    onEventChange?.({
+                                                        start_at:
+                                                            e.target.value,
+                                                    })
+                                                }
+                                                onBlur={() =>
+                                                    markEventTouched('start_at')
+                                                }
+                                                aria-invalid={
+                                                    startStatus.error
+                                                        ? true
+                                                        : undefined
+                                                }
+                                                aria-describedby={
+                                                    startStatus.error ||
+                                                    startStatus.success
+                                                        ? 'start_at-status'
+                                                        : undefined
+                                                }
+                                                required
+                                            />
+                                            <FieldStatus
+                                                id="start_at-status"
+                                                error={startStatus.error}
+                                                success={startStatus.success}
+                                            />
+                                        </div>
+                                        <div
+                                            className="min-w-0"
+                                            data-error-field="end_at"
+                                        >
+                                            <FieldLabel htmlFor="end_at">
+                                                Ends
+                                            </FieldLabel>
+                                            <input
+                                                id="end_at"
+                                                type="datetime-local"
+                                                className={fieldClass(
+                                                    Boolean(endStatus.error),
+                                                )}
+                                                value={
+                                                    eventFields.end_at || ''
+                                                }
+                                                onChange={(e) =>
+                                                    onEventChange?.({
+                                                        end_at: e.target.value,
+                                                    })
+                                                }
+                                                onBlur={() =>
+                                                    markEventTouched('end_at')
+                                                }
+                                                aria-invalid={
+                                                    endStatus.error
+                                                        ? true
+                                                        : undefined
+                                                }
+                                                aria-describedby={
+                                                    endStatus.error ||
+                                                    endStatus.success
+                                                        ? 'end_at-status'
+                                                        : undefined
+                                                }
+                                            />
+                                            <FieldStatus
+                                                id="end_at-status"
+                                                error={endStatus.error}
+                                                success={endStatus.success}
+                                            />
+                                        </div>
+                                        {showEventDoorsOpen ? (
+                                            <div className="min-w-0 sm:col-span-2">
+                                                <FieldLabel htmlFor="detail_doors_open">
+                                                    Doors open
+                                                </FieldLabel>
+                                                <input
+                                                    id="detail_doors_open"
+                                                    type="time"
+                                                    className={field}
+                                                    value={
+                                                        details.doors_open ||
+                                                        ''
+                                                    }
+                                                    onChange={(e) =>
+                                                        setDetail(
+                                                            'doors_open',
+                                                            e.target.value,
+                                                        )
+                                                    }
+                                                />
+                                                <p className={help}>
+                                                    Shown with the date and
+                                                    time. Use Day plan below for
+                                                    other timing labels.
+                                                </p>
+                                            </div>
+                                        ) : null}
                                     </>
                                 );
                             })()}
                         </div>
                     </div>
 
-                    {showEventTickets || showEventTicketUrl ? (
+                    <div className="space-y-4 border-t border-olive-900/10 pt-6 dark:border-olive-800">
+                        <h4 className="font-display text-base font-semibold text-olive-950 dark:text-white">
+                            Venue
+                        </h4>
+                        {(() => {
+                            const venueError =
+                                errors.venue ||
+                                (eventTouched.venue
+                                    ? requiredTrimmed(
+                                          eventFields.venue,
+                                          'Venue name is required for events.',
+                                      )
+                                    : null);
+                            const venueStatus = fieldStatusState({
+                                touched: eventTouched.venue,
+                                error: venueError,
+                                valid: Boolean(
+                                    String(eventFields.venue || '').trim(),
+                                ),
+                                showSuccess: true,
+                            });
+
+                            return (
+                                <div
+                                    className="min-w-0"
+                                    data-error-field="venue"
+                                >
+                                    <FieldLabel htmlFor="venue" required>
+                                        Venue name
+                                    </FieldLabel>
+                                    <input
+                                        id="venue"
+                                        className={fieldClass(
+                                            Boolean(venueStatus.error),
+                                        )}
+                                        value={eventFields.venue || ''}
+                                        onChange={(e) =>
+                                            onEventChange?.({
+                                                venue: e.target.value,
+                                            })
+                                        }
+                                        onBlur={() =>
+                                            markEventTouched('venue')
+                                        }
+                                        placeholder="e.g. Town Terrace"
+                                        aria-invalid={
+                                            venueStatus.error
+                                                ? true
+                                                : undefined
+                                        }
+                                        aria-describedby={
+                                            venueStatus.error ||
+                                            venueStatus.success
+                                                ? 'venue-status'
+                                                : undefined
+                                        }
+                                        required
+                                    />
+                                    <FieldStatus
+                                        id="venue-status"
+                                        error={venueStatus.error}
+                                        success={venueStatus.success}
+                                    />
+                                    <p className={help}>
+                                        Town and map pin stay on the Location
+                                        step.
+                                    </p>
+                                </div>
+                            );
+                        })()}
+                    </div>
+
+                    {showEventTicketsSection ? (
                         <div className="space-y-4 border-t border-olive-900/10 pt-6 dark:border-olive-800">
                             <h4 className="font-display text-base font-semibold text-olive-950 dark:text-white">
-                                Tickets
+                                Tickets & entry
                             </h4>
                             {showEventTickets ? (
                                 <TicketOptionsInput
@@ -799,24 +883,53 @@ export default function CategoryFields({
                                     />
                                 </div>
                             ) : null}
+                            {showEventAgeLimit ? (
+                                <div className="min-w-0">
+                                    <label
+                                        className={label}
+                                        htmlFor="detail_age_limit"
+                                    >
+                                        Age limit
+                                    </label>
+                                    <input
+                                        id="detail_age_limit"
+                                        type="text"
+                                        className={field}
+                                        value={details.age_limit || ''}
+                                        onChange={(e) =>
+                                            setDetail(
+                                                'age_limit',
+                                                e.target.value,
+                                            )
+                                        }
+                                        placeholder="e.g. 18+, All ages"
+                                    />
+                                </div>
+                            ) : null}
+                        </div>
+                    ) : null}
+
+                    {showEventDressCode ? (
+                        <div className="space-y-4 border-t border-olive-900/10 pt-6 dark:border-olive-800">
+                            <h4 className="font-display text-base font-semibold text-olive-950 dark:text-white">
+                                What to wear
+                            </h4>
+                            <SuggestTagsPicker
+                                id="detail_dress_code"
+                                value={details.dress_code || []}
+                                onChange={(v) => setDetail('dress_code', v)}
+                                options={POPULAR_DRESS_CODES}
+                                labelText="Dress code"
+                                placeholder="Search dress codes or type your own…"
+                                suggestionsLabel="Popular options"
+                                fieldHelp="Pick one or more, or add a custom code."
+                            />
                         </div>
                     ) : null}
                 </div>
             ) : null}
 
-            {visibleFields.length > 0 ? (
-            <div
-                className={
-                    categoryKey === 'events'
-                        ? 'space-y-4 border-t border-olive-900/10 pt-6 dark:border-olive-800'
-                        : undefined
-                }
-            >
-                {categoryKey === 'events' ? (
-                    <h4 className="font-display text-base font-semibold text-olive-950 dark:text-white">
-                        Guest info
-                    </h4>
-                ) : null}
+            {!isEvents && visibleFields.length > 0 ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {visibleFields.map((f) => {
                     const cuisineMax =
@@ -1052,7 +1165,6 @@ export default function CategoryFields({
                     );
                 })}
             </div>
-            </div>
             ) : null}
 
             {(categoryKey === 'eatDrink' ||
@@ -1079,41 +1191,28 @@ export default function CategoryFields({
                 </div>
             )}
 
-            {showPayments ? (
-                <div
-                    className={
-                        categoryKey === 'events'
-                            ? 'min-w-0 space-y-4 border-t border-olive-900/10 pt-6 dark:border-olive-800'
-                            : 'min-w-0'
-                    }
-                >
-                    {categoryKey === 'events' ? (
-                        <h4 className="font-display text-base font-semibold text-olive-950 dark:text-white">
-                            Payments
-                        </h4>
-                    ) : null}
-                    <div className="min-w-0">
-                        <label className={label} htmlFor="payments">
-                            Payment methods
-                        </label>
-                        <DropdownMultiSelect
-                            id="payments"
-                            options={
-                                isEatDrink || isStay
-                                    ? [
-                                          'M-Pesa',
-                                          'Card',
-                                          'Cash',
-                                          'Paybill',
-                                          'Bank transfer',
-                                      ]
-                                    : PAYMENT_OPTIONS
-                            }
-                            value={payments}
-                            onChange={(next) => setDetail('payments', next)}
-                            placeholder="Select a payment method…"
-                        />
-                    </div>
+            {showPayments && !isEvents ? (
+                <div className="min-w-0">
+                    <label className={label} htmlFor="payments">
+                        Payment methods
+                    </label>
+                    <DropdownMultiSelect
+                        id="payments"
+                        options={
+                            isEatDrink || isStay
+                                ? [
+                                      'M-Pesa',
+                                      'Card',
+                                      'Cash',
+                                      'Paybill',
+                                      'Bank transfer',
+                                  ]
+                                : PAYMENT_OPTIONS
+                        }
+                        value={payments}
+                        onChange={(next) => setDetail('payments', next)}
+                        placeholder="Select a payment method…"
+                    />
                 </div>
             ) : null}
         </div>

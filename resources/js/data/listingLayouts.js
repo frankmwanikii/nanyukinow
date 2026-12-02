@@ -139,7 +139,6 @@ export const categoryLayouts = {
             'eventWhere',
             'eventTickets',
             'eventDressCode',
-            'facts',
             'amenities',
             'sponsors',
             'agenda',
