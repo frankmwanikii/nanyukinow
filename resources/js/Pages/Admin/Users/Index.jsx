@@ -9,7 +9,6 @@ import {
     DataTable,
     EmptyState,
     FilterBar,
-    MediaCell,
     PageHeader,
     Pagination,
     StatusBadge,
@@ -176,6 +175,7 @@ export default function Index({ users, filters }) {
             {users.data.length === 0 ? (
                 <EmptyState title="No users found" />
             ) : (
+                <div className="overflow-hidden rounded-xl shadow-sm ring-1 ring-olive-900/5 dark:ring-white/10">
                 <DataCard
                     title={`${users.meta?.total ?? users.data.length} users`}
                     footer={
@@ -190,14 +190,13 @@ export default function Index({ users, filters }) {
                         />
                     }
                 >
-                    <DataTable>
-                        <thead>
+                    <DataTable zebra={false}>
+                        <thead className="hidden md:table-header-group">
                             <tr>
                                 <Th>User</Th>
                                 <Th>Role</Th>
                                 <Th>Plan</Th>
-                                <Th>Email</Th>
-                                <Th>Phone</Th>
+                                <Th className="hidden lg:table-cell">Phone</Th>
                                 <Th>Joined</Th>
                                 <Th align="right">Action</Th>
                             </tr>
@@ -215,15 +214,22 @@ export default function Index({ users, filters }) {
                                             openMember(user);
                                         }
                                     }}
-                                    className="cursor-pointer transition hover:bg-olive-50/80 dark:hover:bg-olive-800/40"
+                                    className="relative grid cursor-pointer grid-cols-[1fr_auto] gap-x-3 border-b border-olive-100 p-4 transition hover:bg-olive-50/80 dark:border-olive-800 dark:hover:bg-olive-800/40 md:table-row md:p-0"
                                 >
                                     <Td>
-                                        <MediaCell
-                                            image={user.avatar_url}
-                                            title={user.name}
-                                        />
+                                        <div className="flex min-w-0 items-center gap-3">
+                                            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-olive-100 text-sm font-semibold text-olive-600 dark:bg-olive-800 dark:text-olive-200">
+                                                {user.avatar_url ? (
+                                                    <img src={user.avatar_url} alt="" className="h-full w-full object-cover" />
+                                                ) : (user.name || '?').charAt(0).toUpperCase()}
+                                            </div>
+                                            <div className="min-w-0">
+                                                <span className="block font-semibold text-olive-900 dark:text-olive-50">{user.name}</span>
+                                                <span className="block break-all text-xs text-olive-500 dark:text-olive-400">{user.email || '—'}</span>
+                                            </div>
+                                        </div>
                                     </Td>
-                                    <Td>
+                                    <Td className="col-start-1 !py-1 md:!py-3">
                                         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-olive-700 dark:text-olive-200">
                                             <span
                                                 className={`h-1.5 w-1.5 rounded-full ${user.is_admin ? 'bg-olive-700' : 'bg-olive-400'}`}
@@ -231,20 +237,15 @@ export default function Index({ users, filters }) {
                                             {user.is_admin ? 'Admin' : 'Member'}
                                         </span>
                                     </Td>
-                                    <Td>
-                                        <StatusBadge status={user.plan || 'free'} />
+                                    <Td className="col-start-1 !py-1 md:!py-3">
+                                        <StatusBadge status={user.plan || 'free'} className="!rounded-full" />
                                     </Td>
-                                    <Td>
-                                        <span className="text-sm text-olive-700 dark:text-olive-200">
-                                            {user.email || '—'}
-                                        </span>
-                                    </Td>
-                                    <Td>
+                                    <Td className="hidden lg:table-cell">
                                         <span className="whitespace-nowrap text-sm text-olive-700 dark:text-olive-200">
                                             {user.phone || '—'}
                                         </span>
                                     </Td>
-                                    <Td>
+                                    <Td className="col-start-1 !py-1 md:!py-3">
                                         <span className="text-sm text-olive-500 dark:text-olive-400">
                                             {user.created_at
                                                 ? new Date(user.created_at).toLocaleDateString()
@@ -253,10 +254,12 @@ export default function Index({ users, filters }) {
                                     </Td>
                                     <Td
                                         align="right"
+                                        className="absolute right-4 top-4 md:static"
                                         onClick={(e) => e.stopPropagation()}
                                         onKeyDown={(e) => e.stopPropagation()}
                                     >
                                         <ActionMenu
+                                            label={`Actions for ${user.name}`}
                                             items={[
                                                 {
                                                     label: 'Open profile',
@@ -352,6 +355,7 @@ export default function Index({ users, filters }) {
                         </tbody>
                     </DataTable>
                 </DataCard>
+                </div>
             )}
         </AdminLayout>
     );
