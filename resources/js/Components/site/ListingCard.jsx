@@ -213,7 +213,7 @@ export default function ListingCard({
                         <img
                             src={cover}
                             alt=""
-                            className="absolute inset-0 h-full w-full object-cover"
+                            className="absolute inset-0 h-full w-full object-cover motion-safe:transition motion-safe:duration-700 motion-safe:ease-out motion-safe:group-hover:scale-[1.04]"
                             loading="lazy"
                             decoding="async"
                             width={640}
@@ -224,6 +224,19 @@ export default function ListingCard({
                             No photo
                         </div>
                     )}
+
+                    {cover ? (
+                        <>
+                            <div
+                                className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-earth-dusk/40 via-earth-dusk/10 to-transparent"
+                                aria-hidden="true"
+                            />
+                            <div
+                                className="pointer-events-none absolute inset-0 z-[1] bg-grain opacity-25 mix-blend-overlay"
+                                aria-hidden="true"
+                            />
+                        </>
+                    ) : null}
 
                     {(showTierBadge || dateLabel || priceLabel) && (
                         <div className="absolute left-0 top-0 z-10 flex max-w-[85%] flex-wrap gap-px">
