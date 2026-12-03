@@ -15,9 +15,9 @@ import { explorePath } from '@/data/categories';
 import { forceScrollTop } from '@/lib/scrollTop';
 
 const CTA_IMAGE = '/images/designed-for-you.webp';
-/** Mobile / laptop (1–3 cols): 6 cards. XL desktop (4 cols): 2 full rows = 8. */
+/** Mobile / laptop (1–3 cols): 6 cards. XL desktop (4 cols): 3 full rows = 12. */
 const GOLD_LIST_MOBILE_PAGE_SIZE = 6;
-const GOLD_LIST_DESKTOP_PAGE_SIZE = 8;
+const GOLD_LIST_DESKTOP_PAGE_SIZE = 12;
 
 /**
  * Two full rows for the shared listing grid:
@@ -169,11 +169,12 @@ function ListingSeeMore({ onClick, light = false }) {
                 onClick={onClick}
                 className={
                     light
-                        ? 'inline-flex min-h-11 items-center rounded-md bg-mustard px-8 py-3 text-[15px] font-semibold text-olive-950 transition hover:bg-white hover:text-mustard sm:px-10 sm:text-base'
-                        : 'inline-flex min-h-11 items-center rounded-md bg-olive-600 px-8 py-3 text-[15px] font-semibold text-white transition hover:bg-mustard hover:text-olive-950 sm:px-10 sm:text-base'
+                        ? 'inline-flex min-h-11 items-center gap-2 rounded-md bg-mustard px-8 py-3 text-[15px] font-semibold text-olive-950 transition hover:bg-white hover:text-mustard sm:px-10 sm:text-base'
+                        : 'inline-flex min-h-11 items-center gap-2 rounded-md bg-olive-600 px-8 py-3 text-[15px] font-semibold text-white transition hover:bg-mustard hover:text-olive-950 sm:px-10 sm:text-base'
                 }
             >
                 See more
+                <SendArrowMark className="h-4 w-4" />
             </button>
         </div>
     );
