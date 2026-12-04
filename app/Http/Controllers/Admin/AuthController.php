@@ -35,7 +35,6 @@ class AuthController extends Controller
         $credentials = $request->validate([
             'login' => ['required', 'string'],
             'password' => ['required', 'string'],
-            'remember' => ['boolean'],
         ]);
 
         $login = $credentials['login'];
@@ -43,7 +42,6 @@ class AuthController extends Controller
 
         if (! Auth::guard('admin')->attempt(
             [$field => $login, 'password' => $credentials['password']],
-            $request->boolean('remember'),
         )) {
             throw ValidationException::withMessages([
                 'login' => 'These credentials do not match our records.',

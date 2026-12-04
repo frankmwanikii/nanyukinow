@@ -1,4 +1,4 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, useForm } from '@inertiajs/react';
 import { Eye, EyeOff } from '@/Components/site/LucideCompat';
 import { useState } from 'react';
 
@@ -9,7 +9,6 @@ export default function Login({ status, loginImage = DEFAULT_LOGIN_IMAGE }) {
     const { data, setData, post, processing, errors } = useForm({
         login: '',
         password: '',
-        remember: true,
     });
     const imageSrc = String(loginImage || '').trim() || DEFAULT_LOGIN_IMAGE;
 
@@ -113,26 +112,6 @@ export default function Login({ status, loginImage = DEFAULT_LOGIN_IMAGE }) {
                                     </span>
                                 )}
                             </label>
-
-                            <div className="flex items-center justify-between gap-3 pt-0.5">
-                                <label className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 text-sm text-olive-700">
-                                    <input
-                                        type="checkbox"
-                                        checked={data.remember}
-                                        onChange={(e) =>
-                                            setData('remember', e.target.checked)
-                                        }
-                                        className="h-4 w-4 shrink-0 rounded border-olive-900/30 text-mustard transition checked:border-mustard focus:ring-0 focus:ring-offset-0"
-                                    />
-                                    Remember me
-                                </label>
-                                <Link
-                                    href={route('password.request')}
-                                    className="text-sm font-medium text-olive-700 underline underline-offset-2 hover:text-olive-950"
-                                >
-                                    Forgot password?
-                                </Link>
-                            </div>
 
                             <button
                                 type="submit"

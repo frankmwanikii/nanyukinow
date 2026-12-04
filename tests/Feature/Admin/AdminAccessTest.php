@@ -69,7 +69,6 @@ class AdminAccessTest extends TestCase
         $this->post(route('admin.login.store'), [
             'login' => 'admin@example.com',
             'password' => 'password',
-            'remember' => true,
         ])->assertRedirect(route('admin.dashboard'));
     }
 }
