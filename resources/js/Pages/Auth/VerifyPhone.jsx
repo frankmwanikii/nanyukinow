@@ -58,8 +58,8 @@ export default function VerifyPhone({ status, phone: initialPhone = '', required
             panelTitle="Confirm your mobile"
             panelBody={
                 required
-                    ? 'We send a one-time SMS code before you can submit a listing for review. Codes go to Kenya mobiles.'
-                    : 'We send a one-time SMS code so we can reach you. Codes go to Kenya mobiles, and you will need this before a listing goes for review.'
+                    ? 'We send a one-time SMS code before you can submit a listing for review.'
+                    : 'We send a one-time SMS code so we can reach you. You will need this before a listing goes for review.'
             }
         >
             <div className="mb-7 text-center">
