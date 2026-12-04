@@ -151,126 +151,140 @@ export default function Index({ plan, listings = [] }) {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {pageItems.map((listing) => (
-                                        <tr
-                                            key={listing.id}
-                                            className="transition hover:bg-olive-50/60 dark:hover:bg-olive-800/40"
-                                        >
-                                            <Td>
-                                                <Link
-                                                    href={route(
-                                                        'account.listings.edit',
-                                                        listing.slug || listing.id,
-                                                    )}
-                                                    className="flex min-w-[12rem] items-center gap-3 outline-none transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-mustard"
+                                    {pageItems.map((listing) => {
+                                        const editUrl = route(
+                                            'account.listings.edit',
+                                            listing.slug || listing.id,
+                                        );
+                                        const openEdit = () => {
+                                            router.visit(editUrl);
+                                        };
+
+                                        return (
+                                            <tr
+                                                key={listing.id}
+                                                role="link"
+                                                tabIndex={0}
+                                                onClick={openEdit}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter' || e.key === ' ') {
+                                                        e.preventDefault();
+                                                        openEdit();
+                                                    }
+                                                }}
+                                                className="cursor-pointer transition hover:bg-olive-50/80 dark:hover:bg-olive-800/40"
+                                            >
+                                                <Td>
+                                                    <div className="flex min-w-[12rem] items-center gap-3">
+                                                        <div className="h-10 w-10 shrink-0 overflow-hidden bg-olive-100 dark:bg-olive-800">
+                                                            {listing.image_url ? (
+                                                                <img
+                                                                    src={listing.image_url}
+                                                                    alt=""
+                                                                    className="h-full w-full object-cover"
+                                                                />
+                                                            ) : (
+                                                                <div className="flex h-full items-center justify-center text-[9px] font-semibold text-olive-400 dark:text-olive-500">
+                                                                    N/A
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                        <div className="min-w-0">
+                                                            <p className="truncate text-sm font-semibold text-olive-950 dark:text-olive-50">
+                                                                {listing.title || 'Untitled'}
+                                                            </p>
+                                                            {listing.is_verified ? (
+                                                                <p className="mt-0.5 truncate text-xs font-medium text-sky-700 dark:text-sky-300">
+                                                                    Verified
+                                                                </p>
+                                                            ) : listing.verification_status ===
+                                                              'pending' ? (
+                                                                <p className="mt-0.5 truncate text-xs text-amber-700 dark:text-amber-300">
+                                                                    Verification pending
+                                                                </p>
+                                                            ) : listing.claim_grace_active &&
+                                                              listing.claim_grace_ends_at ? (
+                                                                <p className="mt-0.5 truncate text-xs text-earth-dusk dark:text-mustard">
+                                                                    Plan grace until{' '}
+                                                                    {formatGraceDate(
+                                                                        listing.claim_grace_ends_at,
+                                                                    )}
+                                                                </p>
+                                                            ) : null}
+                                                        </div>
+                                                    </div>
+                                                </Td>
+                                                <Td>
+                                                    <span className="text-sm text-olive-700 dark:text-olive-200">
+                                                        {listing.category || '—'}
+                                                    </span>
+                                                </Td>
+                                                <Td>
+                                                    <span className="whitespace-nowrap text-sm text-olive-600 dark:text-olive-300">
+                                                        {formatDate(listing.updated_at)}
+                                                    </span>
+                                                </Td>
+                                                <Td>
+                                                    <ExpiryCell
+                                                        expiresAt={listing.expires_at}
+                                                        isExpired={listing.is_expired}
+                                                    />
+                                                </Td>
+                                                <Td>
+                                                    <span className="whitespace-nowrap text-sm text-olive-600 dark:text-olive-300">
+                                                        {formatDate(listing.published_at)}
+                                                    </span>
+                                                </Td>
+                                                <Td>
+                                                    <StatusBadge status={listing.status} />
+                                                </Td>
+                                                <Td
+                                                    align="right"
+                                                    onClick={(e) => e.stopPropagation()}
+                                                    onKeyDown={(e) => e.stopPropagation()}
                                                 >
-                                                    <div className="h-10 w-10 shrink-0 overflow-hidden bg-olive-100 dark:bg-olive-800">
-                                                        {listing.image_url ? (
-                                                            <img
-                                                                src={listing.image_url}
-                                                                alt=""
-                                                                className="h-full w-full object-cover"
-                                                            />
-                                                        ) : (
-                                                            <div className="flex h-full items-center justify-center text-[9px] font-semibold text-olive-400 dark:text-olive-500">
-                                                                N/A
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                    <div className="min-w-0">
-                                                        <p className="truncate text-sm font-semibold text-olive-950 underline-offset-2 hover:underline dark:text-olive-50">
-                                                            {listing.title || 'Untitled'}
-                                                        </p>
-                                                        {listing.is_verified ? (
-                                                            <p className="mt-0.5 truncate text-xs font-medium text-sky-700 dark:text-sky-300">
-                                                                Verified
-                                                            </p>
-                                                        ) : listing.verification_status ===
-                                                          'pending' ? (
-                                                            <p className="mt-0.5 truncate text-xs text-amber-700 dark:text-amber-300">
-                                                                Verification pending
-                                                            </p>
-                                                        ) : listing.claim_grace_active &&
-                                                          listing.claim_grace_ends_at ? (
-                                                            <p className="mt-0.5 truncate text-xs text-earth-dusk dark:text-mustard">
-                                                                Plan grace until{' '}
-                                                                {formatGraceDate(
-                                                                    listing.claim_grace_ends_at,
-                                                                )}
-                                                            </p>
-                                                        ) : null}
-                                                    </div>
-                                                </Link>
-                                            </Td>
-                                            <Td>
-                                                <span className="text-sm text-olive-700 dark:text-olive-200">
-                                                    {listing.category || '—'}
-                                                </span>
-                                            </Td>
-                                            <Td>
-                                                <span className="whitespace-nowrap text-sm text-olive-600 dark:text-olive-300">
-                                                    {formatDate(listing.updated_at)}
-                                                </span>
-                                            </Td>
-                                            <Td>
-                                                <ExpiryCell
-                                                    expiresAt={listing.expires_at}
-                                                    isExpired={listing.is_expired}
-                                                />
-                                            </Td>
-                                            <Td>
-                                                <span className="whitespace-nowrap text-sm text-olive-600 dark:text-olive-300">
-                                                    {formatDate(listing.published_at)}
-                                                </span>
-                                            </Td>
-                                            <Td>
-                                                <StatusBadge status={listing.status} />
-                                            </Td>
-                                            <Td align="right">
-                                                <ActionMenu
-                                                    label="Actions"
-                                                    items={[
-                                                        ...(listing.is_published &&
-                                                        listing.status === 'published'
-                                                            ? [
-                                                                  {
-                                                                      label: 'View',
-                                                                      href: route(
-                                                                          'listings.show',
-                                                                          listing.slug,
-                                                                      ),
-                                                                  },
-                                                              ]
-                                                            : []),
-                                                        {
-                                                            label: 'Edit',
-                                                            href: route(
-                                                                'account.listings.edit',
-                                                                listing.slug || listing.id,
-                                                            ),
-                                                        },
-                                                        ...(listing.can_request_verification
-                                                            ? [
-                                                                  {
-                                                                      label: 'Request verification',
-                                                                      href: route(
-                                                                          'account.listings.verification.create',
-                                                                          listing.slug ||
-                                                                              listing.id,
-                                                                      ),
-                                                                  },
-                                                              ]
-                                                            : []),
-                                                        {
-                                                            label: 'Delete',
-                                                            danger: true,
-                                                            onClick: () => remove(listing),
-                                                        },
-                                                    ]}
-                                                />
-                                            </Td>
-                                        </tr>
-                                    ))}
+                                                    <ActionMenu
+                                                        label="Actions"
+                                                        items={[
+                                                            ...(listing.is_published &&
+                                                            listing.status === 'published'
+                                                                ? [
+                                                                      {
+                                                                          label: 'View',
+                                                                          href: route(
+                                                                              'listings.show',
+                                                                              listing.slug,
+                                                                          ),
+                                                                      },
+                                                                  ]
+                                                                : []),
+                                                            {
+                                                                label: 'Edit',
+                                                                href: editUrl,
+                                                            },
+                                                            ...(listing.can_request_verification
+                                                                ? [
+                                                                      {
+                                                                          label: 'Request verification',
+                                                                          href: route(
+                                                                              'account.listings.verification.create',
+                                                                              listing.slug ||
+                                                                                  listing.id,
+                                                                          ),
+                                                                      },
+                                                                  ]
+                                                                : []),
+                                                            {
+                                                                label: 'Delete',
+                                                                danger: true,
+                                                                onClick: () => remove(listing),
+                                                            },
+                                                        ]}
+                                                    />
+                                                </Td>
+                                            </tr>
+                                        );
+                                    })}
                                 </tbody>
                             </DataTable>
                             <Pagination
