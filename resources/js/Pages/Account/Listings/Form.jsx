@@ -1699,6 +1699,19 @@ export default function Form({
                         </div>
                     ) : (
                         <>
+                    {!isAdmin && listing?.status === 'pending' ? (
+                        <div
+                            role="status"
+                            className="rounded-sm border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-100"
+                        >
+                            <p className="font-semibold">Under review</p>
+                            <p className="mt-1 text-amber-900/80 dark:text-amber-100/80">
+                                You can still edit. Your changes stay in the
+                                review queue.
+                            </p>
+                        </div>
+                    ) : null}
+
                     {!isAdmin && listing?.review_notes ? (
                         <div className="rounded-sm border border-mustard/40 bg-mustard/10 px-4 py-3 text-sm text-earth-dusk dark:border-mustard/30 dark:bg-mustard/10 dark:text-olive-50">
                             <p className="font-semibold">Changes requested</p>
