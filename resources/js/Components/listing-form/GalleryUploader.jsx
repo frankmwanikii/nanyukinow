@@ -3,6 +3,7 @@ import MediaAddDialog from './MediaAddDialog';
 import MediaLightbox from './MediaLightbox';
 import FieldLabel from './FieldLabel';
 import { field, help, label } from './fieldStyles';
+import { imageFilesFromClipboard } from '@/utils/clipboardImages';
 import { srcToDataUrl } from '@/utils/cropImage';
 import { staySpaceLabel } from '@/data/stayTierFeatures';
 import {
@@ -50,9 +51,22 @@ function DropZone({
         onFiles?.(multiple ? files : files[0]);
     };
 
+    const acceptClipboard = (clipboardData) => {
+        if (disabled) return false;
+        const files = imageFilesFromClipboard(clipboardData);
+        if (!files.length) return false;
+        onFiles?.(multiple ? files : files[0]);
+        return true;
+    };
+
     return (
         <div
-            className={`${className} ${over ? 'ring-2 ring-mustard ring-offset-2' : ''}`}
+            tabIndex={disabled ? undefined : 0}
+            role="group"
+            aria-label="Image upload area. Drop files or paste a screenshot."
+            className={`${className} ${over ? 'ring-2 ring-mustard ring-offset-2' : ''} ${
+                disabled ? '' : 'focus:outline-none focus-visible:ring-2 focus-visible:ring-mustard focus-visible:ring-offset-2'
+            }`}
             onDragEnter={(e) => {
                 e.preventDefault();
                 if (!disabled) setOver(true);
@@ -69,6 +83,12 @@ function DropZone({
                 e.preventDefault();
                 setOver(false);
                 acceptFiles(e.dataTransfer?.files);
+            }}
+            onPaste={(e) => {
+                if (acceptClipboard(e.clipboardData)) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
             }}
         >
             {children}
@@ -285,7 +305,7 @@ function CoverLogoStage({
                                         : 'Drop cover photo here'}
                                 </span>
                                 <span className="text-xs text-olive-500 dark:text-olive-400">
-                                    1600 × 1200 px · 4:3 · JPG, PNG, WebP
+                                    1600 × 1200 px · 4:3 · click, drop, or paste
                                 </span>
                             </button>
                         )}
@@ -524,7 +544,7 @@ function PosterSlot({
                                 Add event poster
                             </span>
                             <span className="text-xs text-olive-500 dark:text-olive-400">
-                                1600 × 1200 px · 4:3 · JPG, PNG, WebP
+                                1600 × 1200 px · 4:3 · click, drop, or paste
                             </span>
                         </button>
                     )}
@@ -1378,6 +1398,17 @@ export default function GalleryUploader({
                             : 1
                     }
                     onUpload={handleAddUpload}
+                    onPasteFiles={(files) => {
+                        const list = Array.from(files || []).filter((file) =>
+                            file?.type?.startsWith('image/'),
+                        );
+                        if (!list.length) return;
+                        if (addTarget === 'gallery') {
+                            handleGalleryPick(list);
+                        } else {
+                            handleSingle(list[0], addTarget);
+                        }
+                    }}
                     onPickUrls={handlePickUrls}
                 />
             ) : (
@@ -1873,7 +1904,8 @@ export default function GalleryUploader({
                                                 photos
                                             </span>
                                             <span className="mt-1 block text-xs text-olive-500">
-                                                Drop here or click to multi-select
+                                                Drop, click, or paste to
+                                                multi-select
                                                 {MAX_PER_SPACE != null
                                                     ? ` · up to ${MAX_PER_SPACE}`
                                                     : ''}
@@ -1934,7 +1966,7 @@ export default function GalleryUploader({
                                     Drop gallery photos here
                                 </span>
                                 <span className="mt-1 block text-xs text-olive-500">
-                                    Or click to multi-select · up to{' '}
+                                    Drop, click, or paste · up to{' '}
                                     {MAX_GALLERY} images
                                 </span>
                             </span>

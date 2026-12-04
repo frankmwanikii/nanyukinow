@@ -7,6 +7,7 @@ import {
     Search,
     Upload,
 } from '@/Components/site/LucideCompat';
+import { imageFilesFromClipboard } from '@/utils/clipboardImages';
 import { useEffect, useId, useState } from 'react';
 
 const TARGET_COPY = {
@@ -15,7 +16,7 @@ const TARGET_COPY = {
         library: 'Grab from gallery',
         url: 'Paste image URL',
         back: 'Back to photos',
-        uploadHint: 'Choose files from this device',
+        uploadHint: 'Choose files from this device, or paste a screenshot',
         libraryHint: 'Pick existing images from your library',
         urlHint: 'Use a direct link to an image',
     },
@@ -24,7 +25,8 @@ const TARGET_COPY = {
         library: 'Choose cover from gallery',
         url: 'Cover image URL',
         back: 'Back to photos',
-        uploadHint: 'Upload a 1600 × 1200 px (4:3) image from this device',
+        uploadHint:
+            'Upload or paste a 1600 × 1200 px (4:3) image from this device',
         libraryHint: 'Pick an existing image as the cover',
         urlHint: 'Use a direct link for the cover',
     },
@@ -33,7 +35,7 @@ const TARGET_COPY = {
         library: 'Choose sponsor logo from gallery',
         url: 'Sponsor logo URL',
         back: 'Back to sponsors',
-        uploadHint: 'Upload a logo from this device',
+        uploadHint: 'Upload or paste a logo from this device',
         libraryHint: 'Pick an existing image from your library',
         urlHint: 'Use a direct link for the sponsor logo',
     },
@@ -42,7 +44,7 @@ const TARGET_COPY = {
         library: 'Choose logo from gallery',
         url: 'Logo image URL',
         back: 'Back to photos',
-        uploadHint: 'Upload a new logo from this device',
+        uploadHint: 'Upload or paste a new logo from this device',
         libraryHint: 'Pick an existing image as the logo',
         urlHint: 'Use a direct link for the logo',
     },
@@ -51,7 +53,7 @@ const TARGET_COPY = {
         library: 'Choose poster from gallery',
         url: 'Poster image URL',
         back: 'Back to photos',
-        uploadHint: 'Upload a new poster from this device',
+        uploadHint: 'Upload or paste a new poster from this device',
         libraryHint: 'Pick an existing image as the poster',
         urlHint: 'Use a direct link for the poster',
     },
@@ -64,6 +66,7 @@ export default function MediaAddDialog({
     open,
     onClose,
     onUpload,
+    onPasteFiles = null,
     onPickUrls,
     libraryRoute = null,
     remaining = 12,
@@ -105,6 +108,29 @@ export default function MediaAddDialog({
         setLoading(false);
         return undefined;
     }, [open, target, initialPanel, libraryRoute]);
+
+    useEffect(() => {
+        if (!open || panel !== 'menu' || !onPasteFiles) {
+            return undefined;
+        }
+
+        const onPaste = (event) => {
+            const tag = event.target?.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA') {
+                return;
+            }
+            const files = imageFilesFromClipboard(event.clipboardData);
+            if (!files.length) {
+                return;
+            }
+            event.preventDefault();
+            onPasteFiles(single ? files.slice(0, 1) : files);
+            onClose?.();
+        };
+
+        document.addEventListener('paste', onPaste);
+        return () => document.removeEventListener('paste', onPaste);
+    }, [open, panel, onPasteFiles, onClose, single]);
 
     useEffect(() => {
         if (!open || panel !== 'library' || !libraryRoute) {
@@ -230,10 +256,10 @@ export default function MediaAddDialog({
                     </h2>
                     <p className="mt-1 text-sm text-olive-500 dark:text-olive-400">
                         {single
-                            ? 'Upload, grab from gallery, or paste a URL'
+                            ? 'Upload, paste a screenshot, grab from gallery, or paste a URL'
                             : unlimited
-                              ? 'Add as many as you need'
-                              : `${remaining} slot${remaining === 1 ? '' : 's'} remaining`}
+                              ? 'Add as many as you need. Paste a screenshot anytime.'
+                              : `${remaining} slot${remaining === 1 ? '' : 's'} remaining. Paste a screenshot anytime.`}
                     </p>
                 </div>
             </div>

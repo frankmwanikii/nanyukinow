@@ -52,6 +52,7 @@ import {
 } from '@/utils/eatDrinkDetails';
 import { parseHourMinute } from '@/utils/time12';
 import UploadProgressBar from '@/Components/site/UploadProgressBar';
+import { imageFilesFromClipboard } from '@/utils/clipboardImages';
 import { uploadEditorMedia } from '@/utils/uploadEditorMedia';
 import FieldLabel from './FieldLabel';
 import FieldError from './FieldError';
@@ -288,6 +289,17 @@ function SponsorRowFields({
         }
     };
 
+    const onPasteImage = (e) => {
+        if (uploadingRef.current) return;
+        const tag = e.target?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        const file = imageFilesFromClipboard(e.clipboardData)[0];
+        if (!file) return;
+        e.preventDefault();
+        e.stopPropagation();
+        void pickFile(file);
+    };
+
     const submitImageUrl = () => {
         if (uploadingRef.current) return;
         const next = String(imageUrl || '').trim();
@@ -319,7 +331,10 @@ function SponsorRowFields({
 
     return (
         <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[9rem_minmax(0,1fr)] sm:items-start">
+            <div
+                className="grid grid-cols-1 gap-4 sm:grid-cols-[9rem_minmax(0,1fr)] sm:items-start"
+                onPaste={onPasteImage}
+            >
                 <div className="min-w-0 space-y-2">
                     <p className={label}>Logo</p>
                     <input
@@ -375,6 +390,7 @@ function SponsorRowFields({
                                 e.stopPropagation();
                             }}
                             onDrop={onDropFiles}
+                            onPaste={onPasteImage}
                             className={dropzoneClassName}
                         >
                             <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-olive-50 ring-1 ring-olive-100 dark:bg-olive-900 dark:ring-olive-700">
@@ -389,7 +405,7 @@ function SponsorRowFields({
                                 <span className="mt-0.5 block text-[11px] text-olive-500 dark:text-olive-400">
                                     {uploading
                                         ? 'Please wait'
-                                        : 'Drop or click'}
+                                        : 'Drop, click, or paste'}
                                 </span>
                             </span>
                         </button>
@@ -493,6 +509,12 @@ function SponsorRowFields({
                         setLibraryOpen(false);
                         openFilePicker();
                     }}
+                    onPasteFiles={(files) => {
+                        const file = files?.[0];
+                        if (file) {
+                            void pickFile(file);
+                        }
+                    }}
                     onPickUrls={(urls) => {
                         if (urls?.[0]) {
                             onChangeLogo?.(urls[0]);
@@ -524,6 +546,17 @@ function ImageDropzonePick({
         if (files?.length) {
             onFiles?.(files);
         }
+    };
+
+    const onPasteImage = (e) => {
+        if (disabled) return;
+        const tag = e.target?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        const files = imageFilesFromClipboard(e.clipboardData);
+        if (!files.length) return;
+        e.preventDefault();
+        e.stopPropagation();
+        onFiles?.(multiple ? files : files.slice(0, 1));
     };
 
     // When onPickClick is set, the parent owns the file input (avoids dual
@@ -614,7 +647,7 @@ function ImageDropzonePick({
                 <span className="mt-1 block text-xs text-olive-500">
                     {disabled
                         ? 'Please wait'
-                        : `Or click to upload · ${remainingLabel}`}
+                        : `Click, drop, or paste · ${remainingLabel}`}
                 </span>
             </span>
         </>
@@ -631,6 +664,7 @@ function ImageDropzonePick({
                     e.stopPropagation();
                 }}
                 onDrop={onDropFiles}
+                onPaste={onPasteImage}
                 className={shellClassName}
             >
                 {body}
@@ -646,6 +680,7 @@ function ImageDropzonePick({
                 e.stopPropagation();
             }}
             onDrop={onDropFiles}
+            onPaste={onPasteImage}
             className={shellClassName}
         >
             {body}
@@ -966,6 +1001,11 @@ function MenuImagesEditor({
                     remaining={remaining}
                     target="gallery"
                     onUpload={openFilePicker}
+                    onPasteFiles={(files) => {
+                        if (files?.length) {
+                            void addFiles(files);
+                        }
+                    }}
                     onPickUrls={(urls) => {
                         addUrls(urls);
                         setLibraryOpen(false);
