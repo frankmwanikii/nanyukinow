@@ -967,6 +967,16 @@ function MenuImagesEditor({
         openFilePicker();
     };
 
+    const { hovered: pasteHovered, pasteTargetProps } = useImagePasteTarget({
+        // Empty state uses ImageDropzonePick paste. This covers "Add more".
+        disabled:
+            uploading || atLimit || libraryOpen || images.length === 0,
+        multiple: true,
+        onFiles: (files) => {
+            void addFiles(Array.isArray(files) ? files : [files]);
+        },
+    });
+
     return (
         <div className="space-y-3">
             {/* Single file input for dropzone, Add more, and MediaAddDialog. */}
@@ -1025,7 +1035,14 @@ function MenuImagesEditor({
                     ) : null}
 
                     {images.length ? (
-                        <div className="space-y-2">
+                        <div
+                            className={`space-y-2 rounded-xl ${
+                                pasteHovered
+                                    ? 'ring-2 ring-mustard ring-offset-2'
+                                    : ''
+                            }`}
+                            {...pasteTargetProps}
+                        >
                             {images.length > 1 ? (
                                 <p className={help}>
                                     Drag photos to reorder. Other photos slide
@@ -1120,6 +1137,9 @@ function MenuImagesEditor({
                                                 {unlimited
                                                     ? `${images.length} added`
                                                     : `${images.length}/${safeMax}`}
+                                            </span>
+                                            <span className="px-2 text-center text-[10px] text-olive-400">
+                                                Hover + paste, or click
                                             </span>
                                         </button>
                                     </li>
