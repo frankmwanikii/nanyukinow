@@ -247,7 +247,7 @@ function MobileFooter() {
         <div className="border-t border-white/10 lg:hidden">
             <div className="mx-auto max-w-site px-4 pb-8 pt-10 sm:px-6 sm:pb-10 sm:pt-12">
                 <div className="mx-auto flex max-w-sm flex-col items-center text-center">
-                    <Logo layout="horizontal" className="justify-center" />
+                    <Logo className="justify-center" />
                     <p className="mt-4 text-[15px] leading-relaxed text-white/65">
                         Your living guide to Laikipia’s highland town. Listings,
                         stories, and what’s happening right now.
@@ -416,7 +416,7 @@ function DesktopFooter() {
                 <div className="relative mx-auto max-w-site overflow-hidden rounded-2xl bg-[#f3f1ea] text-olive-950 shadow-[0_1px_0_rgba(255,255,255,0.06)_inset]">
                     <div className="relative z-10 grid gap-10 px-5 py-10 sm:px-8 sm:py-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1.85fr)] lg:gap-14 lg:px-10 lg:py-14">
                         <div className="space-y-5">
-                            <Logo tone="onLight" layout="horizontal" />
+                            <Logo tone="onLight" />
                             <p className="max-w-sm text-base leading-relaxed text-olive-600">
                                 Your living guide to Laikipia’s highland town.
                                 Listings, stories, and what’s happening right
