@@ -268,7 +268,7 @@ class PhoneVerificationTest extends TestCase
             ->assertRedirect(route('phone.verification.notice'));
     }
 
-    public function test_verified_phone_cannot_be_claimed_by_another_user(): void
+    public function test_same_phone_can_be_verified_on_another_account(): void
     {
         Http::fake([
             'https://sms.example.test/*' => Http::response([
@@ -281,9 +281,20 @@ class PhoneVerificationTest extends TestCase
         $other = User::factory()->withoutVerifiedPhone()->create();
 
         $this->actingAs($other)
-            ->from(route('phone.verification.notice'))
             ->post(route('phone.verification.send'), ['phone' => '0712345678'])
-            ->assertSessionHasErrors('phone');
+            ->assertRedirect()
+            ->assertSessionHas('status', 'phone-verification-code-sent');
+
+        $code = $this->latestIssuedCode($other);
+
+        $this->actingAs($other)
+            ->post(route('phone.verification.confirm'), ['code' => $code])
+            ->assertRedirect(route('account.index', absolute: false));
+
+        $other->refresh();
+
+        $this->assertSame('+254712345678', $other->phone);
+        $this->assertTrue($other->hasVerifiedPhone());
     }
 
     public function test_soft_prompt_can_be_dismissed(): void

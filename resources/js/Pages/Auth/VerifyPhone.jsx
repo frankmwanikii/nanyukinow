@@ -78,6 +78,8 @@ export default function VerifyPhone({ status, phone: initialPhone = '', required
     });
 
     const phoneIsValid = isKenyanMobile(phoneForm.data.phone);
+    const phoneError =
+        phoneFieldError(phoneForm.data.phone) || phoneForm.errors.phone || null;
 
     const sendCode = (e) => {
         e.preventDefault();
@@ -170,15 +172,9 @@ export default function VerifyPhone({ status, phone: initialPhone = '', required
                         onChange={(e) => {
                             const phone = digitsOnly(e.target.value);
                             phoneForm.setData('phone', phone);
-
-                            const liveError = phoneFieldError(phone);
-                            if (liveError) {
-                                phoneForm.setError('phone', liveError);
-                            } else {
-                                phoneForm.clearErrors('phone');
-                            }
+                            phoneForm.clearErrors('phone');
                         }}
-                        error={phoneForm.errors.phone}
+                        error={phoneError}
                         placeholder="07XX XXX XXX"
                     />
                     <button

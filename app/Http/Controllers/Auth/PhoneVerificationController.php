@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use App\Support\MobitechSms;
 use App\Support\PhoneVerificationCode;
 use Illuminate\Http\RedirectResponse;
@@ -48,12 +47,6 @@ class PhoneVerificationController extends Controller
         if ($phone === null) {
             throw ValidationException::withMessages([
                 'phone' => 'Use a valid Kenyan mobile number, for example 07XX XXX XXX.',
-            ]);
-        }
-
-        if ($this->phoneTakenByAnotherVerifiedUser($user, $phone)) {
-            throw ValidationException::withMessages([
-                'phone' => 'That mobile number is already verified on another account.',
             ]);
         }
 
@@ -110,14 +103,6 @@ class PhoneVerificationController extends Controller
             ]);
         }
 
-        if ($this->phoneTakenByAnotherVerifiedUser($user, $phone)) {
-            PhoneVerificationCode::forget($user);
-
-            throw ValidationException::withMessages([
-                'code' => 'That mobile number is already verified on another account.',
-            ]);
-        }
-
         $user->forceFill([
             'phone' => $phone,
             'phone_verified_at' => now(),
@@ -136,14 +121,5 @@ class PhoneVerificationController extends Controller
         $request->session()->put('phone_verification_dismissed', true);
 
         return back();
-    }
-
-    private function phoneTakenByAnotherVerifiedUser(User $user, string $phone): bool
-    {
-        return User::query()
-            ->where('phone', $phone)
-            ->whereNotNull('phone_verified_at')
-            ->whereKeyNot($user->id)
-            ->exists();
     }
 }
