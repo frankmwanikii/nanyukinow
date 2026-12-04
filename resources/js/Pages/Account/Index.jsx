@@ -2,6 +2,7 @@ import AccountLayout from '@/Layouts/AccountLayout';
 import {
     BookmarkMark,
     CloseMark,
+    ForwardMark,
     ListMark,
     UpgradePlansMark,
 } from '@/Components/site/Mark';
@@ -11,6 +12,72 @@ import {
     isAwaitingMpesaPrompt,
     memberFacingPaymentReference,
 } from '@/utils/paymentReference';
+
+function looksLikeHtml(value) {
+    return /<\/?[a-z][\s\S]*>/i.test(String(value || ''));
+}
+
+function VerificationNotes({ notes }) {
+    if (!notes) {
+        return null;
+    }
+
+    if (looksLikeHtml(notes)) {
+        return (
+            <div
+                className="nn-editor mt-1 text-sm leading-relaxed text-olive-800 dark:text-olive-100"
+                dangerouslySetInnerHTML={{ __html: notes }}
+            />
+        );
+    }
+
+    return (
+        <p className="mt-1 text-sm leading-relaxed text-olive-800 dark:text-olive-100">
+            {notes}
+        </p>
+    );
+}
+
+function RejectedVerificationBanner({ items = [] }) {
+    if (!items.length) {
+        return null;
+    }
+
+    const first = items[0];
+    const title = first.title || 'your listing';
+    const requestUrl = route(
+        'account.listings.verification.create',
+        first.slug || first.id,
+    );
+
+    return (
+        <section className="flex flex-col gap-3 border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-950 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-100 sm:flex-row sm:items-start sm:justify-between sm:px-5">
+            <div className="min-w-0 leading-relaxed">
+                <p className="font-semibold">Verification not approved</p>
+                <p className="mt-0.5 text-rose-800 dark:text-rose-200">
+                    {items.length === 1
+                        ? `We could not verify “${title}” with the documents you sent.`
+                        : `${items.length} listings need new documents. Start with “${title}”.`}
+                </p>
+                {first.verification_notes ? (
+                    <div className="mt-2 border border-rose-200/80 bg-white/70 px-3 py-2 dark:border-rose-900/40 dark:bg-olive-950/40">
+                        <p className="text-xs font-semibold text-rose-700 dark:text-rose-300">
+                            Reason from the team
+                        </p>
+                        <VerificationNotes notes={first.verification_notes} />
+                    </div>
+                ) : null}
+            </div>
+            <Link
+                href={requestUrl}
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-sm border border-olive-900 bg-olive-900 px-3 py-2 text-sm font-semibold text-white transition hover:bg-earth-dusk"
+            >
+                Upload new documents
+                <ForwardMark className="h-4 w-4" />
+            </Link>
+        </section>
+    );
+}
 
 function PendingPaymentSummary({ upgrade }) {
     const ref = memberFacingPaymentReference(upgrade.payment_reference);
@@ -54,6 +121,7 @@ export default function Index({
     plan,
     bookmarksCount = 0,
     pendingUpgrade = null,
+    rejectedVerifications = [],
 }) {
     const [trialBannerHidden, setTrialBannerHidden] = useState(false);
     const [trialBusy, setTrialBusy] = useState(false);
@@ -103,6 +171,8 @@ export default function Index({
             <Head title="Dashboard" />
 
             <div className="space-y-5">
+                <RejectedVerificationBanner items={rejectedVerifications} />
+
                 {trialBannerVisible ? (
                     <section className="relative overflow-hidden border border-mustard/40 bg-gradient-to-br from-mustard/90 via-mustard to-[#e0a41f] px-4 py-4 text-earth-dusk shadow-sm sm:px-5">
                         <button

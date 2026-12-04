@@ -143,4 +143,51 @@ class AccountListingsIndexTest extends TestCase
                         && $listing['can_request_verification'] === false,
                 )));
     }
+
+    public function test_listings_index_includes_rejection_reason_for_declined_verification(): void
+    {
+        $category = Category::query()->create([
+            'name' => 'Stay',
+            'slug' => 'stay',
+            'sort_order' => 1,
+        ]);
+
+        $user = User::factory()->create();
+
+        $listing = Listing::query()->create([
+            'user_id' => $user->id,
+            'category_id' => $category->id,
+            'title' => 'Declined Lodge',
+            'slug' => 'declined-lodge',
+            'location' => 'Nanyuki',
+            'tier' => 'free',
+            'status' => 'published',
+            'claim_status' => 'claimed',
+            'is_published' => true,
+            'is_verified' => false,
+        ]);
+
+        ListingVerification::query()->create([
+            'listing_id' => $listing->id,
+            'user_id' => $user->id,
+            'proof_type' => 'business_permit',
+            'documents' => [['url' => '/storage/demo.pdf', 'name' => 'demo.pdf']],
+            'status' => ListingVerification::STATUS_REJECTED,
+            'admin_notes' => '<p>License is <strong>expired</strong>.</p><script>alert(1)</script>',
+            'reviewed_at' => now(),
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('account.listings.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Account/Listings/Index')
+                ->where('listings.0.slug', 'declined-lodge')
+                ->where('listings.0.verification_status', 'rejected')
+                ->where('listings.0.can_request_verification', true)
+                ->where(
+                    'listings.0.verification_notes',
+                    '<p>License is <strong>expired</strong>.</p>',
+                ));
+    }
 }

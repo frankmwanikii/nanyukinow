@@ -48,7 +48,68 @@ function verificationCreateUrl(listing) {
     return route('account.listings.verification.create', listingKey(listing));
 }
 
-function VerificationPrompt({ requestable, pending }) {
+function looksLikeHtml(value) {
+    return /<\/?[a-z][\s\S]*>/i.test(String(value || ''));
+}
+
+function VerificationNotes({ notes, className = '' }) {
+    if (!notes) {
+        return null;
+    }
+
+    if (looksLikeHtml(notes)) {
+        return (
+            <div
+                className={`nn-editor mt-2 text-sm leading-relaxed ${className}`}
+                dangerouslySetInnerHTML={{ __html: notes }}
+            />
+        );
+    }
+
+    return (
+        <p className={`mt-2 text-sm leading-relaxed ${className}`}>{notes}</p>
+    );
+}
+
+function VerificationPrompt({ rejected, requestable, pending }) {
+    if (rejected.length > 0) {
+        const first = rejected[0];
+        const title = first.title || 'your listing';
+
+        return (
+            <div className="flex flex-col gap-3 border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-950 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-100 sm:flex-row sm:items-start sm:justify-between sm:px-5">
+                <div className="min-w-0 leading-relaxed">
+                    <p className="font-semibold">
+                        Verification not approved
+                    </p>
+                    <p className="mt-0.5 text-rose-800 dark:text-rose-200">
+                        {rejected.length === 1
+                            ? `We could not verify “${title}” with the documents you sent.`
+                            : `${rejected.length} listings need new documents. Start with “${title}”.`}
+                    </p>
+                    {first.verification_notes ? (
+                        <div className="mt-2 border border-rose-200/80 bg-white/70 px-3 py-2 dark:border-rose-900/40 dark:bg-olive-950/40">
+                            <p className="text-xs font-semibold text-rose-700 dark:text-rose-300">
+                                Reason from the team
+                            </p>
+                            <VerificationNotes
+                                notes={first.verification_notes}
+                                className="mt-1 text-olive-800 dark:text-olive-100"
+                            />
+                        </div>
+                    ) : null}
+                </div>
+                <Link
+                    href={verificationCreateUrl(first)}
+                    className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-sm border border-olive-900 bg-olive-900 px-3 py-2 text-sm font-semibold text-white transition hover:bg-earth-dusk"
+                >
+                    Upload new documents
+                    <ForwardMark className="h-4 w-4" />
+                </Link>
+            </div>
+        );
+    }
+
     if (requestable.length > 0) {
         const first = requestable[0];
         const title = first.title || 'your listing';
@@ -67,7 +128,7 @@ function VerificationPrompt({ requestable, pending }) {
                 </div>
                 <Link
                     href={verificationCreateUrl(first)}
-                    className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-sm border border-olive-900 bg-olive-900 px-3 py-2 text-sm font-semibold text-white transition hover:bg-earth-dusk"
+                    className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-sm border border-olive-900 bg-olive-900 px-3 py-2 text-sm font-semibold text-white transition hover:bg-earth-dusk"
                 >
                     Request verification
                     <ForwardMark className="h-4 w-4" />
@@ -111,24 +172,44 @@ function ListingVerificationStatus({ listing }) {
     }
 
     if (listing.can_request_verification) {
-        const label =
-            listing.verification_status === 'rejected'
-                ? 'Verification declined'
-                : 'Not verified';
+        const rejected = listing.verification_status === 'rejected';
 
         return (
-            <p className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-olive-600 dark:text-olive-400">
-                <span>{label}</span>
-                <Link
-                    href={verificationCreateUrl(listing)}
-                    onClick={(e) => e.stopPropagation()}
-                    className="font-semibold text-olive-900 underline-offset-2 hover:underline dark:text-olive-100"
-                >
-                    {listing.verification_status === 'rejected'
-                        ? 'Request again'
-                        : 'Request verification'}
-                </Link>
-            </p>
+            <div className="mt-0.5 min-w-0">
+                <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-olive-600 dark:text-olive-400">
+                    <span className={rejected ? 'text-rose-700 dark:text-rose-300' : undefined}>
+                        {rejected ? 'Verification declined' : 'Not verified'}
+                    </span>
+                    <Link
+                        href={verificationCreateUrl(listing)}
+                        onClick={(e) => e.stopPropagation()}
+                        className="font-semibold text-olive-900 underline-offset-2 hover:underline dark:text-olive-100"
+                    >
+                        {rejected ? 'Request again' : 'Request verification'}
+                    </Link>
+                </p>
+                {rejected && listing.verification_notes ? (
+                    <div
+                        className="mt-1 line-clamp-2 text-xs leading-relaxed text-olive-600 dark:text-olive-400"
+                        title={
+                            looksLikeHtml(listing.verification_notes)
+                                ? undefined
+                                : listing.verification_notes
+                        }
+                    >
+                        {looksLikeHtml(listing.verification_notes) ? (
+                            <span
+                                className="nn-editor"
+                                dangerouslySetInnerHTML={{
+                                    __html: listing.verification_notes,
+                                }}
+                            />
+                        ) : (
+                            listing.verification_notes
+                        )}
+                    </div>
+                ) : null}
+            </div>
         );
     }
 
@@ -149,8 +230,15 @@ export default function Index({ plan, listings = [] }) {
         .sort()[0];
     const graceDateLabel = formatGraceDate(graceEndsAt);
 
+    const rejectedVerificationListings = listings.filter(
+        (listing) =>
+            listing.can_request_verification &&
+            listing.verification_status === 'rejected',
+    );
     const requestableListings = listings.filter(
-        (listing) => listing.can_request_verification,
+        (listing) =>
+            listing.can_request_verification &&
+            listing.verification_status !== 'rejected',
     );
     const pendingVerificationListings = listings.filter(
         (listing) =>
@@ -192,6 +280,7 @@ export default function Index({ plan, listings = [] }) {
                 ) : null}
 
                 <VerificationPrompt
+                    rejected={rejectedVerificationListings}
                     requestable={requestableListings}
                     pending={pendingVerificationListings}
                 />
@@ -383,7 +472,11 @@ export default function Index({ plan, listings = [] }) {
                                                             ...(listing.can_request_verification
                                                                 ? [
                                                                       {
-                                                                          label: 'Request verification',
+                                                                          label:
+                                                                              listing.verification_status ===
+                                                                              'rejected'
+                                                                                  ? 'Upload new documents'
+                                                                                  : 'Request verification',
                                                                           href: verificationCreateUrl(
                                                                               listing,
                                                                           ),

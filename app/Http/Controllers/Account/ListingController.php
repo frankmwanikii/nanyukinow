@@ -24,6 +24,7 @@ use App\Support\ListingSlug;
 use App\Support\ListingSubcategories;
 use App\Support\Membership;
 use App\Support\PropertiesTierFeatures;
+use App\Support\SafeHtml;
 use App\Support\ServicesTierFeatures;
 use App\Support\ShoppingTierFeatures;
 use App\Support\StayTierFeatures;
@@ -321,11 +322,21 @@ class ListingController extends Controller
     {
         $graceActive = ClaimPlanGrace::isActive($listing);
 
-        $verificationStatus = $listing->latestVerification?->status;
+        $latestVerification = $listing->latestVerification;
+        $verificationStatus = $latestVerification?->status;
         $canRequestVerification = (bool) $listing->is_published
             && $listing->status === 'published'
             && ! $listing->is_verified
             && $verificationStatus !== ListingVerification::STATUS_PENDING;
+
+        $verificationNotes = null;
+        if (
+            $verificationStatus === ListingVerification::STATUS_REJECTED
+            && filled($latestVerification?->admin_notes)
+        ) {
+            $sanitized = SafeHtml::sanitizeMessage($latestVerification->admin_notes);
+            $verificationNotes = $sanitized !== '' ? $sanitized : null;
+        }
 
         return [
             'id' => $listing->id,
@@ -337,6 +348,7 @@ class ListingController extends Controller
             'is_published' => $listing->is_published,
             'is_verified' => (bool) $listing->is_verified,
             'verification_status' => $verificationStatus,
+            'verification_notes' => $verificationNotes,
             'can_request_verification' => $canRequestVerification,
             'category' => $listing->category?->name,
             'image_url' => $listing->image_url,

@@ -192,4 +192,32 @@ class AccountListingVerificationTest extends TestCase
             'status' => ListingVerification::STATUS_PENDING,
         ]);
     }
+
+    public function test_account_dashboard_shows_rejected_verification_reason(): void
+    {
+        $owner = User::factory()->create();
+        $listing = $this->makePublishedListing($owner);
+
+        ListingVerification::query()->create([
+            'listing_id' => $listing->id,
+            'user_id' => $owner->id,
+            'proof_type' => 'business_permit',
+            'documents' => [['url' => '/storage/demo.pdf', 'name' => 'demo.pdf']],
+            'status' => ListingVerification::STATUS_REJECTED,
+            'admin_notes' => '<p>Need a clearer permit.</p>',
+            'reviewed_at' => now(),
+        ]);
+
+        $this->actingAs($owner)
+            ->get(route('account.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Account/Index')
+                ->has('rejectedVerifications', 1)
+                ->where('rejectedVerifications.0.slug', $listing->slug)
+                ->where(
+                    'rejectedVerifications.0.verification_notes',
+                    '<p>Need a clearer permit.</p>',
+                ));
+    }
 }
