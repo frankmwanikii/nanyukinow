@@ -19,6 +19,7 @@ import {
     VerifiedMark,
 } from '@/Components/site/Mark';
 import { Head, Link, router } from '@inertiajs/react';
+import { useId, useState } from 'react';
 
 const PAGE_SIZE = 10;
 
@@ -71,6 +72,42 @@ function VerificationNotes({ notes, className = '' }) {
     );
 }
 
+function RejectedReasonDetails({ notes }) {
+    const [open, setOpen] = useState(false);
+    const panelId = useId();
+
+    if (!notes) {
+        return null;
+    }
+
+    return (
+        <div className="mt-2 border border-rose-200/80 bg-white/70 px-3 py-2 dark:border-rose-900/40 dark:bg-olive-950/40">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-semibold text-rose-700 dark:text-rose-300">
+                    Reason from the team
+                </p>
+                <button
+                    type="button"
+                    aria-expanded={open}
+                    aria-controls={panelId}
+                    onClick={() => setOpen((value) => !value)}
+                    className="inline-flex min-h-10 items-center px-2 text-sm font-semibold text-olive-900 underline-offset-2 hover:underline dark:text-olive-100"
+                >
+                    {open ? 'Hide reason' : 'See why'}
+                </button>
+            </div>
+            {open ? (
+                <div id={panelId}>
+                    <VerificationNotes
+                        notes={notes}
+                        className="mt-1 text-olive-800 dark:text-olive-100"
+                    />
+                </div>
+            ) : null}
+        </div>
+    );
+}
+
 function VerificationPrompt({ rejected, requestable, pending }) {
     if (rejected.length > 0) {
         const first = rejected[0];
@@ -87,17 +124,7 @@ function VerificationPrompt({ rejected, requestable, pending }) {
                             ? `We could not verify “${title}” with the documents you sent.`
                             : `${rejected.length} listings need new documents. Start with “${title}”.`}
                     </p>
-                    {first.verification_notes ? (
-                        <div className="mt-2 border border-rose-200/80 bg-white/70 px-3 py-2 dark:border-rose-900/40 dark:bg-olive-950/40">
-                            <p className="text-xs font-semibold text-rose-700 dark:text-rose-300">
-                                Reason from the team
-                            </p>
-                            <VerificationNotes
-                                notes={first.verification_notes}
-                                className="mt-1 text-olive-800 dark:text-olive-100"
-                            />
-                        </div>
-                    ) : null}
+                    <RejectedReasonDetails notes={first.verification_notes} />
                 </div>
                 <Link
                     href={verificationCreateUrl(first)}
@@ -175,41 +202,18 @@ function ListingVerificationStatus({ listing }) {
         const rejected = listing.verification_status === 'rejected';
 
         return (
-            <div className="mt-0.5 min-w-0">
-                <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-olive-600 dark:text-olive-400">
-                    <span className={rejected ? 'text-rose-700 dark:text-rose-300' : undefined}>
-                        {rejected ? 'Verification declined' : 'Not verified'}
-                    </span>
-                    <Link
-                        href={verificationCreateUrl(listing)}
-                        onClick={(e) => e.stopPropagation()}
-                        className="font-semibold text-olive-900 underline-offset-2 hover:underline dark:text-olive-100"
-                    >
-                        {rejected ? 'Request again' : 'Request verification'}
-                    </Link>
-                </p>
-                {rejected && listing.verification_notes ? (
-                    <div
-                        className="mt-1 line-clamp-2 text-xs leading-relaxed text-olive-600 dark:text-olive-400"
-                        title={
-                            looksLikeHtml(listing.verification_notes)
-                                ? undefined
-                                : listing.verification_notes
-                        }
-                    >
-                        {looksLikeHtml(listing.verification_notes) ? (
-                            <span
-                                className="nn-editor"
-                                dangerouslySetInnerHTML={{
-                                    __html: listing.verification_notes,
-                                }}
-                            />
-                        ) : (
-                            listing.verification_notes
-                        )}
-                    </div>
-                ) : null}
-            </div>
+            <p className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-olive-600 dark:text-olive-400">
+                <span className={rejected ? 'text-rose-700 dark:text-rose-300' : undefined}>
+                    {rejected ? 'Verification declined' : 'Not verified'}
+                </span>
+                <Link
+                    href={verificationCreateUrl(listing)}
+                    onClick={(e) => e.stopPropagation()}
+                    className="font-semibold text-olive-900 underline-offset-2 hover:underline dark:text-olive-100"
+                >
+                    {rejected ? 'Request again' : 'Request verification'}
+                </Link>
+            </p>
         );
     }
 

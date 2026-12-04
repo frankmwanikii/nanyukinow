@@ -7,7 +7,7 @@ import {
     UpgradePlansMark,
 } from '@/Components/site/Mark';
 import { Head, Link, router } from '@inertiajs/react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import {
     isAwaitingMpesaPrompt,
     memberFacingPaymentReference,
@@ -38,6 +38,39 @@ function VerificationNotes({ notes }) {
     );
 }
 
+function RejectedReasonDetails({ notes }) {
+    const [open, setOpen] = useState(false);
+    const panelId = useId();
+
+    if (!notes) {
+        return null;
+    }
+
+    return (
+        <div className="mt-2 border border-rose-200/80 bg-white/70 px-3 py-2 dark:border-rose-900/40 dark:bg-olive-950/40">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-semibold text-rose-700 dark:text-rose-300">
+                    Reason from the team
+                </p>
+                <button
+                    type="button"
+                    aria-expanded={open}
+                    aria-controls={panelId}
+                    onClick={() => setOpen((value) => !value)}
+                    className="inline-flex min-h-10 items-center px-2 text-sm font-semibold text-olive-900 underline-offset-2 hover:underline dark:text-olive-100"
+                >
+                    {open ? 'Hide reason' : 'See why'}
+                </button>
+            </div>
+            {open ? (
+                <div id={panelId}>
+                    <VerificationNotes notes={notes} />
+                </div>
+            ) : null}
+        </div>
+    );
+}
+
 function RejectedVerificationBanner({ items = [] }) {
     if (!items.length) {
         return null;
@@ -59,14 +92,7 @@ function RejectedVerificationBanner({ items = [] }) {
                         ? `We could not verify “${title}” with the documents you sent.`
                         : `${items.length} listings need new documents. Start with “${title}”.`}
                 </p>
-                {first.verification_notes ? (
-                    <div className="mt-2 border border-rose-200/80 bg-white/70 px-3 py-2 dark:border-rose-900/40 dark:bg-olive-950/40">
-                        <p className="text-xs font-semibold text-rose-700 dark:text-rose-300">
-                            Reason from the team
-                        </p>
-                        <VerificationNotes notes={first.verification_notes} />
-                    </div>
-                ) : null}
+                <RejectedReasonDetails notes={first.verification_notes} />
             </div>
             <Link
                 href={requestUrl}
