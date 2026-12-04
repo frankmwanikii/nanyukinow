@@ -117,6 +117,26 @@ export default function Index({ verifications, filters, counts }) {
         );
     };
 
+    const deleteVerification = async (verification) => {
+        const approved = verification.status === 'approved';
+        const ok = await confirm({
+            title: 'Delete verification?',
+            message: approved
+                ? `Delete the verification for “${
+                      verification.listing?.title || 'this listing'
+                  }”? The verified mark will be removed if no other approved request remains.`
+                : `Delete the verification for “${
+                      verification.listing?.title || 'this listing'
+                  }”? This cannot be undone.`,
+            confirmLabel: 'Delete',
+        });
+        if (!ok) return;
+        router.delete(route('admin.verifications.destroy', verification.id), {
+            data: { status: local.status },
+            preserveScroll: true,
+        });
+    };
+
     const emptyTitle =
         local.status === 'pending'
             ? 'No pending verifications'
@@ -323,6 +343,14 @@ export default function Index({ verifications, filters, counts }) {
                                                                   ),
                                                           }
                                                         : null,
+                                                    {
+                                                        label: 'Delete',
+                                                        danger: true,
+                                                        onClick: () =>
+                                                            deleteVerification(
+                                                                verification,
+                                                            ),
+                                                    },
                                                 ].filter(Boolean)}
                                             />
                                         </Td>

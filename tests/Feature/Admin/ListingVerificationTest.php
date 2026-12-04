@@ -354,4 +354,35 @@ class ListingVerificationTest extends TestCase
             ]))
             ->assertRedirect(route('admin.login'));
     }
+
+    public function test_admin_can_delete_verification_and_clear_verified_mark(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $owner = User::factory()->create();
+        $listing = $this->makeListing($owner, [
+            'is_verified' => true,
+            'slug' => 'verified-to-delete',
+        ]);
+
+        $verification = ListingVerification::query()->create([
+            'listing_id' => $listing->id,
+            'user_id' => $owner->id,
+            'proof_type' => 'business_permit',
+            'documents' => [['url' => '/storage/demo.pdf', 'name' => 'demo.pdf']],
+            'status' => ListingVerification::STATUS_APPROVED,
+            'reviewed_at' => now(),
+            'reviewed_by' => $admin->id,
+        ]);
+
+        $this->actingAsAdmin($admin)
+            ->delete(route('admin.verifications.destroy', $verification), [
+                'status' => 'approved',
+            ])
+            ->assertRedirect(route('admin.verifications.index', ['status' => 'approved']));
+
+        $this->assertDatabaseMissing('listing_verifications', [
+            'id' => $verification->id,
+        ]);
+        $this->assertFalse($listing->fresh()->is_verified);
+    }
 }

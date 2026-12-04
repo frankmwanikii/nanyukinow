@@ -217,6 +217,41 @@ class ListingVerificationController extends Controller
             ->with('success', 'Verification rejected.');
     }
 
+    public function destroy(Request $request, ListingVerification $verification): RedirectResponse
+    {
+        $statusFilter = $request->string('status')->toString();
+        if (! in_array($statusFilter, ['all', 'pending', 'approved', 'rejected'], true)) {
+            $statusFilter = $verification->status ?: 'pending';
+        }
+
+        DB::transaction(function () use ($verification): void {
+            $listingId = $verification->listing_id;
+            $wasApproved = $verification->status === ListingVerification::STATUS_APPROVED;
+
+            $verification->delete();
+
+            if (! $wasApproved || $listingId === null) {
+                return;
+            }
+
+            $stillApproved = ListingVerification::query()
+                ->where('listing_id', $listingId)
+                ->where('status', ListingVerification::STATUS_APPROVED)
+                ->exists();
+
+            if (! $stillApproved) {
+                Listing::query()
+                    ->whereKey($listingId)
+                    ->where('is_verified', true)
+                    ->update(['is_verified' => false]);
+            }
+        });
+
+        return redirect()
+            ->route('admin.verifications.index', ['status' => $statusFilter])
+            ->with('success', 'Verification deleted.');
+    }
+
     /**
      * @return array{all: int, pending: int, approved: int, rejected: int}
      */

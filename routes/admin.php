@@ -102,6 +102,7 @@ Route::prefix($adminPath)->name('admin.')->group(function () use ($adminPath) {
             ->name('verifications.documents.download');
         Route::post('verifications/{verification}/approve', [ListingVerificationController::class, 'approve'])->name('verifications.approve');
         Route::post('verifications/{verification}/reject', [ListingVerificationController::class, 'reject'])->name('verifications.reject');
+        Route::delete('verifications/{verification}', [ListingVerificationController::class, 'destroy'])->name('verifications.destroy');
 
         Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
         Route::get('reports/{report}', [ReportController::class, 'show'])->name('reports.show');
