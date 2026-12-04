@@ -61,16 +61,25 @@ export function validateEmail(value) {
     return null;
 }
 
+/** Keep digits only for phone / WhatsApp fields (E.164 max length). */
+export function digitsOnlyPhone(value, max = 15) {
+    return String(value ?? '')
+        .replace(/\D/g, '')
+        .slice(0, max);
+}
+
 export function validatePhone(value) {
     const text = String(value ?? '').trim();
     if (!text) {
         return null;
     }
-    if (text.length > 40) {
+    if (!/^\d+$/.test(text)) {
+        return 'Use digits only.';
+    }
+    if (text.length > 15) {
         return 'Phone number is too long.';
     }
-    const digits = text.replace(/\D/g, '');
-    if (digits.length < 7) {
+    if (text.length < 7) {
         return 'Enter a valid phone number.';
     }
     return null;

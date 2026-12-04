@@ -22,6 +22,7 @@ import {
     TAGLINE_MAX_WORDS,
     clampTaglineWords,
     countPlainWords,
+    digitsOnlyPhone,
     fieldStatusState,
     requiredTrimmed,
     validateEmail,
@@ -547,8 +548,8 @@ export default function Form({
         city: listing?.city || '',
         tagline: listing?.tagline || '',
         description: listing?.description || '',
-        phone: listing?.phone || '',
-        whatsapp: listing?.whatsapp || '',
+        phone: digitsOnlyPhone(listing?.phone || ''),
+        whatsapp: digitsOnlyPhone(listing?.whatsapp || ''),
         email: listing?.email || '',
         website: listing?.website || '',
         address: listing?.address || '',
@@ -3668,6 +3669,8 @@ function ContactStep({
                         return showExtended;
                     })
                     .map(([key, text, type]) => {
+                        const isPhoneField =
+                            key === 'phone' || key === 'whatsapp';
                         const value = form.data[key] || '';
                         const clientError = touched[key]
                             ? contactFieldError(key, value)
@@ -3688,18 +3691,32 @@ function ContactStep({
                                 </label>
                                 <input
                                     id={key}
-                                    type={type || 'text'}
+                                    type={isPhoneField ? 'tel' : type || 'text'}
+                                    inputMode={
+                                        isPhoneField ? 'numeric' : undefined
+                                    }
+                                    autoComplete={
+                                        isPhoneField
+                                            ? 'tel'
+                                            : key === 'email'
+                                              ? 'email'
+                                              : key === 'website'
+                                                ? 'url'
+                                                : undefined
+                                    }
                                     className={fieldClass(Boolean(status.error))}
                                     value={value}
                                     onChange={(e) => {
-                                        const next = e.target.value;
+                                        const raw = e.target.value;
+                                        const next = isPhoneField
+                                            ? digitsOnlyPhone(raw)
+                                            : raw;
+                                        markTouched(key);
                                         patch({ [key]: next });
-                                        if (touched[key]) {
-                                            syncContactError(
-                                                key,
-                                                contactFieldError(key, next),
-                                            );
-                                        }
+                                        syncContactError(
+                                            key,
+                                            contactFieldError(key, next),
+                                        );
                                     }}
                                     onBlur={() => {
                                         markTouched(key);
@@ -3712,7 +3729,11 @@ function ContactStep({
                                         );
                                     }}
                                     placeholder={
-                                        key === 'website' ? 'https://' : ''
+                                        key === 'website'
+                                            ? 'https://'
+                                            : isPhoneField
+                                              ? '07XXXXXXXX'
+                                              : ''
                                     }
                                     aria-invalid={
                                         status.error ? true : undefined
