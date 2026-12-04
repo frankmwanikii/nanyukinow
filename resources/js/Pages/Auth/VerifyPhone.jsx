@@ -101,27 +101,22 @@ export default function VerifyPhone({ status, phone: initialPhone = '', required
 
             {step === 'phone' ? (
                 <form onSubmit={sendCode} className="mx-auto max-w-md space-y-4">
-                    <div>
-                        <AuthField
-                            id="phone"
-                            label="Mobile number"
-                            type="tel"
-                            autoComplete="tel"
-                            value={phoneForm.data.phone}
-                            onChange={(e) => {
-                                phoneForm.clearErrors('phone');
-                                phoneForm.setData(
-                                    'phone',
-                                    e.target.value.replace(/[^\d]/g, '').slice(0, 12),
-                                );
-                            }}
-                            error={phoneForm.errors.phone}
-                            placeholder="07XX XXX XXX"
-                        />
-                        <p className="mt-2 text-xs leading-relaxed text-olive-500">
-                            Kenya mobiles only for now, starting with 07 or 254.
-                        </p>
-                    </div>
+                    <AuthField
+                        id="phone"
+                        label="Mobile number"
+                        type="tel"
+                        autoComplete="tel"
+                        value={phoneForm.data.phone}
+                        onChange={(e) => {
+                            phoneForm.clearErrors('phone');
+                            phoneForm.setData(
+                                'phone',
+                                e.target.value.replace(/[^\d]/g, '').slice(0, 12),
+                            );
+                        }}
+                        error={phoneForm.errors.phone}
+                        placeholder="07XX XXX XXX"
+                    />
                     <button
                         type="submit"
                         disabled={phoneForm.processing || !phoneForm.data.phone.trim()}
