@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\StaffRole;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -35,6 +36,7 @@ class UserFactory extends Factory
             'plan' => 'free',
             'plan_started_at' => now(),
             'is_admin' => false,
+            'staff_role' => null,
             'remember_token' => Str::random(10),
         ];
     }
@@ -43,6 +45,15 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'is_admin' => true,
+            'staff_role' => StaffRole::Admin,
+        ]);
+    }
+
+    public function storiesEditor(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_admin' => false,
+            'staff_role' => StaffRole::StoriesEditor,
         ]);
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\StaffRole;
 use App\Notifications\ResetPasswordNotification;
 use App\Notifications\VerifyEmailCodeNotification;
 use App\Support\EmailVerificationCode;
@@ -29,6 +30,7 @@ use Laravel\Passkeys\PasskeyAuthenticatable;
     'email_verified_at',
     'phone_verified_at',
     'is_admin',
+    'staff_role',
     'plan',
     'plan_started_at',
     'plan_expires_at',
@@ -58,6 +60,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'phone_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_admin' => 'boolean',
+            'staff_role' => StaffRole::class,
             'plan_started_at' => 'datetime',
             'plan_expires_at' => 'datetime',
             'plan_is_trial' => 'boolean',
@@ -129,6 +132,39 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function isAdmin(): bool
     {
         return (bool) $this->is_admin;
+    }
+
+    public function isStoriesEditor(): bool
+    {
+        return $this->staff_role === StaffRole::StoriesEditor;
+    }
+
+    public function canAccessAdmin(): bool
+    {
+        return $this->isAdmin() || $this->isStoriesEditor();
+    }
+
+    public function canManageStories(): bool
+    {
+        return $this->isAdmin() || $this->isStoriesEditor();
+    }
+
+    public function staffRoleValue(): ?string
+    {
+        return $this->staff_role?->value;
+    }
+
+    public function staffRoleLabel(): string
+    {
+        if ($this->isStoriesEditor()) {
+            return StaffRole::StoriesEditor->label();
+        }
+
+        if ($this->isAdmin()) {
+            return StaffRole::Admin->label();
+        }
+
+        return 'Member';
     }
 
     public function getRouteKeyName(): string

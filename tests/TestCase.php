@@ -33,9 +33,11 @@ abstract class TestCase extends BaseTestCase
 
     protected function adminUser(array $attributes = []): User
     {
-        return User::factory()->create([
-            'is_admin' => true,
-            ...$attributes,
-        ]);
+        return User::factory()->admin()->create($attributes);
+    }
+
+    protected function storiesEditorUser(array $attributes = []): User
+    {
+        return User::factory()->storiesEditor()->create($attributes);
     }
 }

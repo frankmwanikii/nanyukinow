@@ -113,6 +113,8 @@ class HandleInertiaRequests extends Middleware
                             && ! $request->session()->get('phone_verification_dismissed'),
                         'avatar_url' => UserAvatar::publicUrl($user->avatar_url),
                         'is_admin' => (bool) $user->is_admin,
+                        'staff_role' => $user->staffRoleValue(),
+                        'can_manage_stories' => $user->canManageStories(),
                         'plan' => $user->effectivePlan(),
                         'plan_label' => Membership::label($user->effectivePlan()),
                         'listings_remaining' => $isAdminArea

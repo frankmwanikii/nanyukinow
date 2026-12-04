@@ -15,7 +15,7 @@ class EnsureUserIsAdmin
     {
         $user = $request->user('admin');
 
-        if (! $user || ! $user->isAdmin()) {
+        if (! $user || ! $user->canAccessAdmin()) {
             if ($request->expectsJson()) {
                 abort(403, 'Unauthorized.');
             }

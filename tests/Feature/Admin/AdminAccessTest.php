@@ -61,10 +61,9 @@ class AdminAccessTest extends TestCase
 
     public function test_admin_can_sign_in(): void
     {
-        User::factory()->create([
+        User::factory()->admin()->create([
             'email' => 'admin@example.com',
             'password' => 'password',
-            'is_admin' => true,
         ]);
 
         $this->post(route('admin.login.store'), [

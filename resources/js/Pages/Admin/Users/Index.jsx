@@ -2,7 +2,6 @@ import AdminLayout from '@/Layouts/AdminLayout';
 import {
     ActionMenu,
     AdminButton,
-    AdminCheckbox,
     AdminInput,
     AdminSelect,
     DataCard,
@@ -34,7 +33,7 @@ export default function Index({ users, filters }) {
         email: '',
         phone: '',
         password: '',
-        is_admin: false,
+        staff_role: 'member',
     });
 
     const pushFilters = (next) => {
@@ -101,6 +100,7 @@ export default function Index({ users, filters }) {
                 >
                     <option value="">All</option>
                     <option value="admin">Admins</option>
+                    <option value="stories_editor">Stories editors</option>
                     <option value="user">Members</option>
                 </AdminSelect>
             </FilterBar>
@@ -151,12 +151,17 @@ export default function Index({ users, filters }) {
                         onChange={(e) => createForm.setData('password', e.target.value)}
                         error={createForm.errors.password}
                     />
+                    <AdminSelect
+                        label="Access"
+                        value={createForm.data.staff_role}
+                        onChange={(e) => createForm.setData('staff_role', e.target.value)}
+                        error={createForm.errors.staff_role}
+                    >
+                        <option value="member">Member</option>
+                        <option value="admin">Admin</option>
+                        <option value="stories_editor">Stories editor</option>
+                    </AdminSelect>
                     <div className="flex items-end gap-3">
-                        <AdminCheckbox
-                            label="Admin access"
-                            checked={createForm.data.is_admin}
-                            onChange={(e) => createForm.setData('is_admin', e.target.checked)}
-                        />
                         <AdminButton type="submit" size="sm" disabled={createForm.processing}>
                             Create
                         </AdminButton>
@@ -232,9 +237,13 @@ export default function Index({ users, filters }) {
                                     <Td className="col-start-1 !py-1 md:!py-3">
                                         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-olive-700 dark:text-olive-200">
                                             <span
-                                                className={`h-1.5 w-1.5 rounded-full ${user.is_admin ? 'bg-olive-700' : 'bg-olive-400'}`}
+                                                className={`h-1.5 w-1.5 rounded-full ${
+                                                    user.is_admin || user.staff_role === 'stories_editor'
+                                                        ? 'bg-olive-700'
+                                                        : 'bg-olive-400'
+                                                }`}
                                             />
-                                            {user.is_admin ? 'Admin' : 'Member'}
+                                            {user.role_label || (user.is_admin ? 'Admin' : 'Member')}
                                         </span>
                                     </Td>
                                     <Td className="col-start-1 !py-1 md:!py-3">

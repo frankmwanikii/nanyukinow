@@ -3,9 +3,9 @@ import ImageCropModal from '@/Components/Admin/ImageCropModal';
 import {
     ActionMenu,
     AdminButton,
-    AdminCheckbox,
     AdminInput,
     AdminPasswordInput,
+    AdminSelect,
     AdminTabs,
     DataCard,
     DataTable,
@@ -248,26 +248,38 @@ function ProfileEditor({ user }) {
     const [dragOver, setDragOver] = useState(false);
     const [localError, setLocalError] = useState(null);
 
+    const accessRole = user.is_admin
+        ? 'admin'
+        : user.staff_role === 'stories_editor'
+          ? 'stories_editor'
+          : 'member';
+
     const { data, setData, post, processing, progress, errors } = useForm({
         name: user.name || '',
         username: user.username || '',
         email: user.email || '',
         phone: user.phone || '',
         password: '',
-        is_admin: Boolean(user.is_admin),
+        staff_role: accessRole,
         avatar: null,
         remove_avatar: false,
         _method: 'put',
     });
 
     useEffect(() => {
+        const nextRole = user.is_admin
+            ? 'admin'
+            : user.staff_role === 'stories_editor'
+              ? 'stories_editor'
+              : 'member';
+
         setData({
             name: user.name || '',
             username: user.username || '',
             email: user.email || '',
             phone: user.phone || '',
             password: '',
-            is_admin: Boolean(user.is_admin),
+            staff_role: nextRole,
             avatar: null,
             remove_avatar: false,
             _method: 'put',
@@ -275,7 +287,7 @@ function ProfileEditor({ user }) {
         setPreview(null);
         setLocalError(null);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [user.id, user.name, user.username, user.email, user.phone, user.avatar_url, user.is_admin]);
+    }, [user.id, user.name, user.username, user.email, user.phone, user.avatar_url, user.is_admin, user.staff_role]);
 
     useEffect(() => {
         if (!data.avatar) {
@@ -542,13 +554,16 @@ function ProfileEditor({ user }) {
                             placeholder="Leave blank to keep current"
                             autoComplete="new-password"
                         />
-                        <div className="flex items-end pb-1">
-                            <AdminCheckbox
-                                label="Admin access"
-                                checked={data.is_admin}
-                                onChange={(e) => setData('is_admin', e.target.checked)}
-                            />
-                        </div>
+                        <AdminSelect
+                            label="Access"
+                            value={data.staff_role}
+                            onChange={(e) => setData('staff_role', e.target.value)}
+                            error={errors.staff_role}
+                        >
+                            <option value="member">Member</option>
+                            <option value="admin">Admin</option>
+                            <option value="stories_editor">Stories editor</option>
+                        </AdminSelect>
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-olive-100 pt-5 dark:border-olive-800">
@@ -883,10 +898,10 @@ export default function Show({
                                     {initials}
                                 </div>
                             )}
-                            {user.is_admin ? (
+                            {user.is_admin || user.staff_role === 'stories_editor' ? (
                                 <span className="absolute -bottom-1.5 -right-1.5 inline-flex items-center gap-1 rounded-sm border border-olive-200 bg-white px-1.5 py-0.5 text-[10px] font-bold text-olive-900 dark:border-olive-700 dark:bg-olive-950 dark:text-olive-50">
                                     <Shield className="h-3 w-3" strokeWidth={1.5} />
-                                    Admin
+                                    {user.role_label || (user.is_admin ? 'Admin' : 'Stories editor')}
                                 </span>
                             ) : null}
                         </div>

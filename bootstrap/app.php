@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsurePhoneIsVerified;
 use App\Http\Middleware\EnsureSitePreviewAccess;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\EnsureUserIsFullAdmin;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RedirectWwwToCanonicalHost;
 use App\Http\Middleware\SetAuthGuardForArea;
@@ -34,6 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
+            'admin.full' => EnsureUserIsFullAdmin::class,
             'phone.verified' => EnsurePhoneIsVerified::class,
         ]);
 

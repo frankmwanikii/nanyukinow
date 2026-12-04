@@ -73,7 +73,7 @@ class StoryController extends Controller
             'story' => null,
             'categories' => $this->categories(),
             'uploadUrl' => route('admin.stories.upload'),
-            'editorUploadUrl' => route('admin.listings.editor-media'),
+            'editorUploadUrl' => route('admin.stories.upload'),
         ]);
     }
 
@@ -109,7 +109,7 @@ class StoryController extends Controller
             ],
             'categories' => $this->categories(),
             'uploadUrl' => route('admin.stories.upload'),
-            'editorUploadUrl' => route('admin.listings.editor-media'),
+            'editorUploadUrl' => route('admin.stories.upload'),
         ]);
     }
 

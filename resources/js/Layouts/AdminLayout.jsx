@@ -461,10 +461,10 @@ function UserMenu({ user }) {
     );
 }
 
-function BrandMark({ className = '' }) {
+function BrandMark({ className = '', homeHref = 'admin.dashboard' }) {
     return (
         <Link
-            href={route('admin.dashboard')}
+            href={route(homeHref)}
             className={`inline-flex min-w-0 items-center ${className}`}
             aria-label="Nanyuki Now admin home"
         >
@@ -524,6 +524,28 @@ function AdminShell({ children }) {
     const [collapsed, setCollapsed] = useState(false);
     const { isDark } = useAdminTheme();
     const user = auth?.user;
+    const isStoriesEditorOnly =
+        Boolean(user) && !user.is_admin && user.staff_role === 'stories_editor';
+    const homeHref = isStoriesEditorOnly
+        ? 'admin.stories.index'
+        : 'admin.dashboard';
+    const visibleNavSections = useMemo(() => {
+        if (!isStoriesEditorOnly) {
+            return navSections;
+        }
+
+        const storyHrefs = new Set([
+            'admin.stories.index',
+            'admin.story-categories.index',
+        ]);
+
+        return navSections
+            .map((section) => ({
+                ...section,
+                items: section.items.filter((item) => storyHrefs.has(item.href)),
+            }))
+            .filter((section) => section.items.length > 0);
+    }, [isStoriesEditorOnly]);
 
     useEffect(() => {
         try {
@@ -591,25 +613,32 @@ function AdminShell({ children }) {
                             >
                                 <PanelLeftMark className="h-5 w-5" />
                             </button>
-                            <BrandMark className="[&_img]:!mix-blend-lighten" />
+                            <BrandMark
+                                homeHref={homeHref}
+                                className="[&_img]:!mix-blend-lighten"
+                            />
                         </div>
 
                         <div className="hidden w-full justify-self-center sm:flex">
-                            <TopbarSearch />
+                            {!isStoriesEditorOnly ? <TopbarSearch /> : null}
                         </div>
 
                         <div className="flex items-center justify-end gap-1.5 justify-self-end sm:gap-2">
                             <ThemeToggleControl />
 
-                            <AdminNotificationsBell tone="onGreen" />
+                            {!isStoriesEditorOnly ? (
+                                <AdminNotificationsBell tone="onGreen" />
+                            ) : null}
 
                             <UserMenu user={user} />
                         </div>
                     </div>
 
-                    <div className="border-t border-white/10 px-3 pb-3 pt-0 sm:hidden dark:border-olive-800">
-                        <TopbarSearch />
-                    </div>
+                    {!isStoriesEditorOnly ? (
+                        <div className="border-t border-white/10 px-3 pb-3 pt-0 sm:hidden dark:border-olive-800">
+                            <TopbarSearch />
+                        </div>
+                    ) : null}
                 </header>
 
                 <div className="flex min-h-0 flex-1">
@@ -624,11 +653,14 @@ function AdminShell({ children }) {
                         }`}
                     >
                         <div className="flex h-14 shrink-0 items-center border-b border-olive-900/15 px-4 dark:border-olive-800 lg:hidden">
-                            <BrandMark className="dark:[&_img]:!mix-blend-lighten" />
+                            <BrandMark
+                                homeHref={homeHref}
+                                className="dark:[&_img]:!mix-blend-lighten"
+                            />
                         </div>
 
                         <nav className="flex-1 overflow-y-auto px-2 py-3" aria-label="Admin">
-                            {navSections.map((section) => (
+                            {visibleNavSections.map((section) => (
                                 <div key={section.label} className="mb-4 last:mb-0">
                                     <p className="px-3 pb-1.5 pt-1 text-xs font-medium text-olive-500 dark:text-olive-400">
                                         {section.label}

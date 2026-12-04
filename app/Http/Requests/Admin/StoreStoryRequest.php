@@ -9,7 +9,7 @@ class StoreStoryRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->is_admin;
+        return (bool) $this->user()?->canManageStories();
     }
 
     /**

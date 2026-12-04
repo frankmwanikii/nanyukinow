@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\StaffRole;
 use App\Http\Controllers\Controller;
 use App\Models\Listing;
 use App\Models\PlanUpgrade;
@@ -36,7 +37,14 @@ class UserController extends Controller
                 });
             })
             ->when($request->string('role')->toString() === 'admin', fn ($q) => $q->where('is_admin', true))
-            ->when($request->string('role')->toString() === 'user', fn ($q) => $q->where('is_admin', false))
+            ->when(
+                $request->string('role')->toString() === 'stories_editor',
+                fn ($q) => $q->where('staff_role', StaffRole::StoriesEditor->value)->where('is_admin', false),
+            )
+            ->when(
+                $request->string('role')->toString() === 'user',
+                fn ($q) => $q->where('is_admin', false)->whereNull('staff_role'),
+            )
             ->latest()
             ->paginate($perPage)
             ->withQueryString()
@@ -48,6 +56,8 @@ class UserController extends Controller
                 'phone' => $user->phone,
                 'avatar_url' => UserAvatar::normalize($user->avatar_url),
                 'is_admin' => $user->is_admin,
+                'staff_role' => $user->staffRoleValue(),
+                'role_label' => $user->staffRoleLabel(),
                 'plan' => $user->effectivePlan(),
                 'plan_label' => Membership::label($user->effectivePlan()),
                 'plan_expires_at' => $user->plan_expires_at?->toIso8601String(),
@@ -141,13 +151,19 @@ class UserController extends Controller
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'phone' => ['nullable', 'string', 'max:40'],
             'password' => ['required', Password::defaults()],
-            'is_admin' => ['boolean'],
+            'staff_role' => ['nullable', 'string', Rule::in(['member', StaffRole::Admin->value, StaffRole::StoriesEditor->value])],
         ]);
 
+        [$isAdmin, $staffRole] = $this->resolveStaffAccess($data['staff_role'] ?? 'member');
+
         User::query()->create([
-            ...$data,
+            'name' => $data['name'],
+            'username' => $data['username'] ?? null,
+            'email' => $data['email'],
+            'phone' => $data['phone'] ?? null,
             'password' => $data['password'],
-            'is_admin' => (bool) ($data['is_admin'] ?? false),
+            'is_admin' => $isAdmin,
+            'staff_role' => $staffRole,
             'email_verified_at' => now(),
         ]);
 
@@ -162,12 +178,14 @@ class UserController extends Controller
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'phone' => ['nullable', 'string', 'max:40'],
             'password' => ['nullable', Password::defaults()],
-            'is_admin' => ['boolean'],
+            'staff_role' => ['nullable', 'string', Rule::in(['member', StaffRole::Admin->value, StaffRole::StoriesEditor->value])],
             'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:15360'],
             'remove_avatar' => ['sometimes', 'boolean'],
         ]);
 
-        if ($user->id === $request->user()->id && ! ($data['is_admin'] ?? $user->is_admin)) {
+        [$isAdmin, $staffRole] = $this->resolveStaffAccess($data['staff_role'] ?? 'member');
+
+        if ($user->id === $request->user()->id && $user->isAdmin() && ! $isAdmin) {
             return back()->with('error', 'You cannot remove your own admin access.');
         }
 
@@ -176,7 +194,8 @@ class UserController extends Controller
             'username' => filled($data['username'] ?? null) ? $data['username'] : $user->username,
             'email' => $data['email'],
             'phone' => $data['phone'] ?? null,
-            'is_admin' => (bool) ($data['is_admin'] ?? false),
+            'is_admin' => $isAdmin,
+            'staff_role' => $staffRole,
         ];
 
         if (! empty($data['password'])) {
@@ -231,6 +250,8 @@ class UserController extends Controller
             'phone' => $user->phone,
             'avatar_url' => UserAvatar::normalize($user->avatar_url),
             'is_admin' => $user->is_admin,
+            'staff_role' => $user->staffRoleValue(),
+            'role_label' => $user->staffRoleLabel(),
             'plan' => $user->plan,
             'plan_started_at' => $user->plan_started_at?->toIso8601String(),
             'plan_expires_at' => $user->plan_expires_at?->toIso8601String(),
@@ -240,5 +261,17 @@ class UserController extends Controller
             'listings_count' => $user->listings_count,
             'payments_count' => $user->plan_upgrades_count,
         ];
+    }
+
+    /**
+     * @return array{0: bool, 1: ?StaffRole}
+     */
+    private function resolveStaffAccess(?string $role): array
+    {
+        return match ($role) {
+            StaffRole::Admin->value => [true, StaffRole::Admin],
+            StaffRole::StoriesEditor->value => [false, StaffRole::StoriesEditor],
+            default => [false, null],
+        };
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Support\AdminArea;
 use App\Support\AuthSession;
 use Illuminate\Http\RedirectResponse;
@@ -16,8 +17,10 @@ class AuthController extends Controller
 {
     public function create(): Response|RedirectResponse
     {
-        if (Auth::guard('admin')->check() && Auth::guard('admin')->user()?->isAdmin()) {
-            return redirect()->route('admin.dashboard');
+        $user = Auth::guard('admin')->user();
+
+        if (Auth::guard('admin')->check() && $user?->canAccessAdmin()) {
+            return redirect()->to($this->homeUrl($user));
         }
 
         return Inertia::render('Admin/Login', [
@@ -45,7 +48,9 @@ class AuthController extends Controller
             ]);
         }
 
-        if (! Auth::guard('admin')->user()?->isAdmin()) {
+        $user = Auth::guard('admin')->user();
+
+        if (! $user?->canAccessAdmin()) {
             Auth::guard('admin')->logout();
 
             throw ValidationException::withMessages([
@@ -72,7 +77,7 @@ class AuthController extends Controller
             }
         }
 
-        return redirect()->route('admin.dashboard');
+        return redirect()->to($this->homeUrl($user));
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -80,5 +85,14 @@ class AuthController extends Controller
         AuthSession::logout($request, 'admin');
 
         return redirect()->route('admin.login');
+    }
+
+    private function homeUrl(User $user): string
+    {
+        if ($user->isStoriesEditor() && ! $user->isAdmin()) {
+            return route('admin.stories.index');
+        }
+
+        return route('admin.dashboard');
     }
 }
