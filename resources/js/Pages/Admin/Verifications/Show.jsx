@@ -6,6 +6,7 @@ import {
     PageHeader,
     StatusBadge,
 } from '@/Components/Admin/ui';
+import RichTextEditor from '@/Components/listing-form/RichTextEditor';
 import Modal from '@/Components/Modal';
 import CloseButton from '@/Components/site/CloseButton';
 import { Head, Link, useForm } from '@inertiajs/react';
@@ -292,6 +293,41 @@ function DocumentList({ documents }) {
     );
 }
 
+function plainReasonText(value) {
+    return String(value || '')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function looksLikeHtml(value) {
+    return /<\/?[a-z][\s\S]*>/i.test(String(value || ''));
+}
+
+function AdminNotes({ value, className = '' }) {
+    if (!value) {
+        return null;
+    }
+
+    if (looksLikeHtml(value)) {
+        return (
+            <div
+                className={`nn-editor text-sm leading-relaxed text-olive-800 dark:text-olive-200 ${className}`}
+                dangerouslySetInnerHTML={{ __html: value }}
+            />
+        );
+    }
+
+    return (
+        <span
+            className={`whitespace-pre-wrap text-sm font-normal leading-relaxed text-olive-800 dark:text-olive-200 ${className}`}
+        >
+            {value}
+        </span>
+    );
+}
+
 function ApprovePanel({ open, form, onSubmit, onCancel }) {
     if (!open) {
         return null;
@@ -340,16 +376,16 @@ function ApprovePanel({ open, form, onSubmit, onCancel }) {
 
 function RejectReasonModal({ open, form, onClose, onSubmit }) {
     const titleId = useId();
-    const reason = String(form.data.admin_notes || '').trim();
-    const canSubmit = reason.length > 0 && !form.processing;
+    const reasonText = plainReasonText(form.data.admin_notes);
+    const canSubmit = reasonText.length > 0 && !form.processing;
 
     const applyPreset = (preset) => {
-        form.setData('admin_notes', preset);
+        form.setData('admin_notes', `<p>${preset}</p>`);
         form.clearErrors('admin_notes');
     };
 
     return (
-        <Modal show={open} onClose={onClose} maxWidth="md">
+        <Modal show={open} onClose={onClose} maxWidth="2xl">
             <form
                 onSubmit={onSubmit}
                 className="flex flex-col"
@@ -376,7 +412,7 @@ function RejectReasonModal({ open, form, onClose, onSubmit }) {
                         <p className="text-sm text-olive-500">Common reasons</p>
                         <div className="mt-2 flex flex-wrap gap-2">
                             {REJECT_REASON_PRESETS.map((preset) => {
-                                const selected = reason === preset;
+                                const selected = reasonText === preset;
                                 return (
                                     <button
                                         key={preset}
@@ -395,17 +431,16 @@ function RejectReasonModal({ open, form, onClose, onSubmit }) {
                         </div>
                     </div>
 
-                    <AdminTextarea
+                    <RichTextEditor
+                        id="verification-reject-reason"
                         label="Reason for rejection"
                         value={form.data.admin_notes}
-                        onChange={(e) =>
-                            form.setData('admin_notes', e.target.value)
-                        }
-                        rows={4}
+                        onChange={(html) => form.setData('admin_notes', html)}
                         error={form.errors.admin_notes}
                         required
                         placeholder="Explain what is missing or wrong…"
-                        autoFocus
+                        allowImages={false}
+                        help="Owners see this note when you notify them."
                     />
 
                     <AdminCheckbox
@@ -474,7 +509,7 @@ export default function Show({ verification }) {
         e.preventDefault();
         if (!action) return;
 
-        if (action === 'reject' && !String(form.data.admin_notes || '').trim()) {
+        if (action === 'reject' && plainReasonText(form.data.admin_notes) === '') {
             form.setError(
                 'admin_notes',
                 'Add a reason so the owner knows what to fix.',
@@ -644,9 +679,9 @@ export default function Show({ verification }) {
                                                     : 'Admin notes'
                                             }
                                         >
-                                            <span className="whitespace-pre-wrap font-normal text-olive-800 dark:text-olive-200">
-                                                {verification.admin_notes}
-                                            </span>
+                                            <AdminNotes
+                                                value={verification.admin_notes}
+                                            />
                                         </Field>
                                     </div>
                                 ) : null}
@@ -730,9 +765,12 @@ export default function Show({ verification }) {
                                 <StatusBadge status={verification.status} />
                             </div>
                             {verification.admin_notes ? (
-                                <p className="mt-3 text-sm leading-relaxed text-olive-700 dark:text-olive-200">
-                                    {verification.admin_notes}
-                                </p>
+                                <div className="mt-3">
+                                    <AdminNotes
+                                        value={verification.admin_notes}
+                                        className="text-olive-700 dark:text-olive-200"
+                                    />
+                                </div>
                             ) : null}
                         </section>
                     )}

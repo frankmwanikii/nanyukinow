@@ -5,6 +5,7 @@ namespace App\Mail;
 use App\Models\Listing;
 use App\Models\ListingVerification;
 use App\Support\MailBranding;
+use App\Support\SafeHtml;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
@@ -44,6 +45,23 @@ class ListingVerificationReviewedMail extends Mailable
         $brand = MailBranding::context();
         $approved = $this->outcome === 'approved';
         $greetingName = trim($this->userName) !== '' ? trim($this->userName) : 'there';
+        $adminNotesHtml = null;
+        $adminNotesPlain = null;
+
+        if (! $approved && filled($this->verification->admin_notes)) {
+            $adminNotesHtml = SafeHtml::sanitizeMessage($this->verification->admin_notes);
+            $adminNotesPlain = SafeHtml::toPlainText(
+                $adminNotesHtml !== ''
+                    ? $adminNotesHtml
+                    : $this->verification->admin_notes,
+            );
+            if ($adminNotesHtml === '') {
+                $adminNotesHtml = null;
+            }
+            if ($adminNotesPlain === '') {
+                $adminNotesPlain = null;
+            }
+        }
 
         return new Content(
             html: 'mail.listing-verification-reviewed',
@@ -56,7 +74,8 @@ class ListingVerificationReviewedMail extends Mailable
                     ? 'your listing now shows the verified blue tick on Nanyuki Now.'
                     : 'we could not verify your listing with the documents provided.',
                 'listingTitle' => $this->listing->title,
-                'adminNotes' => $approved ? null : $this->verification->admin_notes,
+                'adminNotesHtml' => $adminNotesHtml,
+                'adminNotesPlain' => $adminNotesPlain,
                 'supportLine' => $approved
                     ? 'Thanks for helping keep the directory trustworthy.'
                     : 'You can upload clearer proof and request verification again.',

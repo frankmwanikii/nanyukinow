@@ -150,4 +150,46 @@ class AccountListingVerificationTest extends TestCase
 
         $this->assertDatabaseCount('listing_verifications', 1);
     }
+
+    public function test_owner_can_resubmit_after_rejection(): void
+    {
+        Storage::fake('public');
+        $owner = User::factory()->create();
+        $listing = $this->makePublishedListing($owner);
+
+        ListingVerification::query()->create([
+            'listing_id' => $listing->id,
+            'user_id' => $owner->id,
+            'proof_type' => 'utility_bill',
+            'documents' => [['url' => '/storage/old.pdf', 'name' => 'old.pdf']],
+            'status' => ListingVerification::STATUS_REJECTED,
+            'admin_notes' => 'Need a clearer permit.',
+            'reviewed_at' => now(),
+        ]);
+
+        $this->actingAs($owner)
+            ->get(route('account.listings.verification.create', $listing->slug))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Account/Listings/RequestVerification')
+                ->etc());
+
+        $this->actingAs($owner)
+            ->post(route('account.listings.verification.store', $listing->slug), [
+                'proof_type' => 'business_permit',
+                'notes' => 'Fresh permit attached.',
+                'confirmed' => '1',
+                'documents' => [
+                    UploadedFile::fake()->image('permit.jpg'),
+                ],
+            ])
+            ->assertRedirect(route('account.listings.index'));
+
+        $this->assertDatabaseCount('listing_verifications', 2);
+        $this->assertDatabaseHas('listing_verifications', [
+            'listing_id' => $listing->id,
+            'proof_type' => 'business_permit',
+            'status' => ListingVerification::STATUS_PENDING,
+        ]);
+    }
 }

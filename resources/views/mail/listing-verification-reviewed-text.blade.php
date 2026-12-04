@@ -5,8 +5,8 @@ Hi {{ $greetingName }},
 {{ $intro }}
 
 Listing: {{ $listingTitle }}
-@if ($adminNotes)
-Note from the team: {{ $adminNotes }}
+@if ($adminNotesPlain)
+Note from the team: {{ $adminNotesPlain }}
 @endif
 
 {{ $supportLine }}

@@ -6,10 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Listing;
 use App\Models\ListingVerification;
 use App\Notifications\ListingVerificationReviewedNotification;
+use App\Support\SafeHtml;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -173,13 +175,28 @@ class ListingVerificationController extends Controller
         abort_unless($verification->status === ListingVerification::STATUS_PENDING, 422);
 
         $data = $request->validate([
-            'admin_notes' => ['required', 'string', 'max:1000'],
+            'admin_notes' => ['required', 'string', 'max:10000'],
             'notify_owner' => ['nullable', 'boolean'],
         ]);
 
+        $adminNotes = SafeHtml::sanitizeMessage($data['admin_notes']);
+        $notesLength = SafeHtml::plainTextLength($adminNotes);
+
+        if ($notesLength < 1) {
+            throw ValidationException::withMessages([
+                'admin_notes' => 'Add a reason so the owner knows what to fix.',
+            ]);
+        }
+
+        if ($notesLength > 1000) {
+            throw ValidationException::withMessages([
+                'admin_notes' => 'Keep the rejection reason under 1000 characters.',
+            ]);
+        }
+
         $verification->update([
             'status' => ListingVerification::STATUS_REJECTED,
-            'admin_notes' => $data['admin_notes'],
+            'admin_notes' => $adminNotes,
             'reviewed_by' => $request->user()->id,
             'reviewed_at' => now(),
         ]);

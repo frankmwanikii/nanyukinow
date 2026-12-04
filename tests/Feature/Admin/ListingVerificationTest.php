@@ -160,6 +160,47 @@ class ListingVerificationTest extends TestCase
         );
     }
 
+    public function test_reject_sanitizes_rich_text_admin_notes(): void
+    {
+        Notification::fake();
+
+        $admin = User::factory()->admin()->create();
+        $owner = User::factory()->create();
+        $listing = $this->makeListing($owner);
+        $verification = $this->makePendingVerification($listing, $owner);
+
+        $this->actingAsAdmin($admin)
+            ->post(route('admin.verifications.reject', $verification), [
+                'admin_notes' => '<p>License is <strong>expired</strong>.</p><script>alert(1)</script>',
+                'notify_owner' => true,
+            ])
+            ->assertRedirect(route('admin.verifications.index', ['status' => 'pending']));
+
+        $this->assertSame(
+            '<p>License is <strong>expired</strong>.</p>',
+            $verification->fresh()->admin_notes,
+        );
+    }
+
+    public function test_reject_rejects_empty_rich_text_admin_notes(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $owner = User::factory()->create();
+        $listing = $this->makeListing($owner);
+        $verification = $this->makePendingVerification($listing, $owner);
+
+        $this->actingAsAdmin($admin)
+            ->post(route('admin.verifications.reject', $verification), [
+                'admin_notes' => '<p><br></p>',
+            ])
+            ->assertSessionHasErrors('admin_notes');
+
+        $this->assertSame(
+            ListingVerification::STATUS_PENDING,
+            $verification->fresh()->status,
+        );
+    }
+
     public function test_approving_one_request_closes_other_pending_requests(): void
     {
         Notification::fake();
