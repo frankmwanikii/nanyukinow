@@ -1220,6 +1220,8 @@ export default function CategoryExtrasEditor({
     onDetailsChange,
     libraryRoute = null,
     uploadUrl = null,
+    amenityStoreUrl = null,
+    productCategoryStoreUrl = null,
     tier = 'free',
     isAdmin = false,
     amenityOptions = [],
@@ -1901,6 +1903,7 @@ export default function CategoryExtrasEditor({
                                             : []
                                     }
                                     categoryKey={categoryKey}
+                                    storeUrl={amenityStoreUrl}
                                     inputId={`room-type-amenities-${index}`}
                                     labelText="Room amenities"
                                     helpText="Only extras unique to this room type: AC, ensuite, kitchenette, balcony, TV. Shared facilities belong under Property amenities."
@@ -2427,6 +2430,7 @@ export default function CategoryExtrasEditor({
                                         id={`product-category-${index}`}
                                         value={item.category || ''}
                                         options={productCategories}
+                                        storeUrl={productCategoryStoreUrl}
                                         onChange={(category) =>
                                             updateItem('products', index, {
                                                 category,
@@ -2811,6 +2815,7 @@ export default function CategoryExtrasEditor({
                                         id={`portfolio-category-${index}`}
                                         value={item.category || ''}
                                         options={portfolioCategories}
+                                        storeUrl={productCategoryStoreUrl}
                                         maxLength={80}
                                         categoryType="services_portfolio"
                                         onChange={(category) =>

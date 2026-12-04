@@ -12,6 +12,7 @@ export default function AmenitiesPicker({
     categoryKey,
     onChange,
     onCreated,
+    storeUrl = null,
     inputId = 'amenity_search',
     labelText = 'Amenities & features',
     helpText = 'Click to browse popular amenities, or type to search / add your own.',
@@ -87,8 +88,16 @@ export default function AmenitiesPicker({
         if (!name || creating) return;
         setCreating(true);
         setError(null);
+        let endpoint = storeUrl;
+        if (!endpoint) {
+            try {
+                endpoint = route('account.amenities.store');
+            } catch {
+                endpoint = '/account/amenities';
+            }
+        }
         try {
-            const res = await window.axios.post(route('account.amenities.store'), {
+            const res = await window.axios.post(endpoint, {
                 name,
                 category_key: categoryKey || null,
             });

@@ -17,6 +17,35 @@ class StayGallerySpaceTest extends TestCase
         ])->assertUnauthorized();
     }
 
+    public function test_web_user_cannot_create_stay_gallery_spaces_via_admin_route(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->postJson(route('admin.stay-gallery-spaces.store'), [
+                'name' => 'Conference room',
+            ])
+            ->assertUnauthorized();
+    }
+
+    public function test_admin_can_create_stay_gallery_space(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAsAdmin($admin)
+            ->postJson(route('admin.stay-gallery-spaces.store'), [
+                'name' => 'Conference room',
+            ])
+            ->assertCreated()
+            ->assertJsonPath('space.name', 'Conference room')
+            ->assertJsonPath('space.slug', 'conference-room');
+
+        $this->assertDatabaseHas('stay_gallery_spaces', [
+            'name' => 'Conference room',
+            'slug' => 'conference-room',
+        ]);
+    }
+
     public function test_user_can_create_stay_gallery_space_with_title(): void
     {
         $user = User::factory()->create();

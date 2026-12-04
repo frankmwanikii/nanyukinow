@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\Account\AmenityController;
 use App\Http\Controllers\Account\EditorMediaController;
+use App\Http\Controllers\Account\ProductCategoryController;
+use App\Http\Controllers\Account\StayGallerySpaceController;
 use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CategoryController;
@@ -87,6 +90,15 @@ Route::prefix($adminPath)->name('admin.')->group(function () use ($adminPath) {
         Route::post('listings/editor-video', [EditorMediaController::class, 'storeVideo'])
             ->middleware('throttle:20,1')
             ->name('listings.editor-video');
+        Route::post('amenities', [AmenityController::class, 'store'])
+            ->middleware('throttle:30,1')
+            ->name('amenities.store');
+        Route::post('product-categories', [ProductCategoryController::class, 'store'])
+            ->middleware('throttle:30,1')
+            ->name('product-categories.store');
+        Route::post('stay-gallery-spaces', [StayGallerySpaceController::class, 'store'])
+            ->middleware('throttle:30,1')
+            ->name('stay-gallery-spaces.store');
 
         Route::get('claims', [ClaimController::class, 'index'])->name('claims.index');
         Route::get('claims/{claim}', [ClaimController::class, 'show'])->name('claims.show');

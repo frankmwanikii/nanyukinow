@@ -600,6 +600,7 @@ export default function GalleryUploader({
     spaceLibrary = [],
     allowCustomSpaces = false,
     onSpaceAdded,
+    spaceStoreUrl = null,
     hideGallery = false,
     hideLogo = false,
 }) {
@@ -762,11 +763,16 @@ export default function GalleryUploader({
         if (!name || creatingRoom) return;
         setCreatingRoom(true);
         setRoomError(null);
+        let endpoint = spaceStoreUrl;
+        if (!endpoint) {
+            try {
+                endpoint = route('account.stay-gallery-spaces.store');
+            } catch {
+                endpoint = '/account/stay-gallery-spaces';
+            }
+        }
         try {
-            const res = await window.axios.post(
-                route('account.stay-gallery-spaces.store'),
-                { name },
-            );
+            const res = await window.axios.post(endpoint, { name });
             const space = res.data?.space;
             if (space) {
                 activateSpace(space);

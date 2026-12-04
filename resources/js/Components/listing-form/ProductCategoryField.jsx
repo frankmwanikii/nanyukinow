@@ -10,6 +10,7 @@ export default function ProductCategoryField({
     onChange,
     options = [],
     onCreated,
+    storeUrl = null,
     id = 'product-category',
     maxLength = 80,
     categoryType = 'shopping',
@@ -78,11 +79,19 @@ export default function ProductCategoryField({
         if (!name || creating) return;
         setCreating(true);
         setError(null);
+        let endpoint = storeUrl;
+        if (!endpoint) {
+            try {
+                endpoint = route('account.product-categories.store');
+            } catch {
+                endpoint = '/account/product-categories';
+            }
+        }
         try {
-            const res = await window.axios.post(
-                route('account.product-categories.store'),
-                { name, category_type: categoryType },
-            );
+            const res = await window.axios.post(endpoint, {
+                name,
+                category_type: categoryType,
+            });
             const category = res.data?.category;
             if (category?.name) {
                 onCreated?.(category);

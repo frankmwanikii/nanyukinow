@@ -697,6 +697,40 @@ export default function Form({
     } catch {
         // keep path fallback
     }
+    let amenityStoreUrl = isAdmin
+        ? `${adminBase}/amenities`
+        : '/account/amenities';
+    try {
+        amenityStoreUrl = route(
+            isAdmin ? 'admin.amenities.store' : 'account.amenities.store',
+        );
+    } catch {
+        // keep path fallback
+    }
+    let productCategoryStoreUrl = isAdmin
+        ? `${adminBase}/product-categories`
+        : '/account/product-categories';
+    try {
+        productCategoryStoreUrl = route(
+            isAdmin
+                ? 'admin.product-categories.store'
+                : 'account.product-categories.store',
+        );
+    } catch {
+        // keep path fallback
+    }
+    let stayGallerySpaceStoreUrl = isAdmin
+        ? `${adminBase}/stay-gallery-spaces`
+        : '/account/stay-gallery-spaces';
+    try {
+        stayGallerySpaceStoreUrl = route(
+            isAdmin
+                ? 'admin.stay-gallery-spaces.store'
+                : 'account.stay-gallery-spaces.store',
+        );
+    } catch {
+        // keep path fallback
+    }
     // Path-only so axios stays on the current host (Ziggy defaults to APP_URL).
     let adminGalleryBrowseUrl = `${adminBase}/gallery/browse`;
     if (isAdmin) {
@@ -1975,6 +2009,10 @@ export default function Form({
                                                     : null
                                             }
                                             uploadUrl={editorMediaUploadUrl}
+                                            amenityStoreUrl={amenityStoreUrl}
+                                            productCategoryStoreUrl={
+                                                productCategoryStoreUrl
+                                            }
                                             tier={listingTier}
                                             isAdmin={isAdmin}
                                             errors={Object.fromEntries(
@@ -2097,6 +2135,7 @@ export default function Form({
                                         amenities={amenityOptions}
                                         selected={form.data.amenities}
                                         categoryKey={categoryKey}
+                                        storeUrl={amenityStoreUrl}
                                         labelText={
                                             isStay
                                                 ? 'Property amenities'
@@ -2145,6 +2184,7 @@ export default function Form({
                                         spaceOptions={stayGallerySpaceOptions}
                                         spaceLibrary={stayGallerySpaceLibrary}
                                         allowCustomSpaces
+                                        spaceStoreUrl={stayGallerySpaceStoreUrl}
                                         onSpaceAdded={(space) => {
                                             const next = {
                                                 value: space.slug || space.value,

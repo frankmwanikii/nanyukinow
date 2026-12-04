@@ -197,6 +197,25 @@ class AccountListingFormTest extends TestCase
         ]);
     }
 
+    public function test_admin_can_create_custom_amenity(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAsAdmin($admin)
+            ->postJson(route('admin.amenities.store'), [
+                'name' => 'Ensuite bathroom',
+                'category_key' => 'stay',
+            ])
+            ->assertCreated()
+            ->assertJsonPath('amenity.name', 'Ensuite bathroom')
+            ->assertJsonPath('amenity.category_key', 'stay');
+
+        $this->assertDatabaseHas('amenities', [
+            'name' => 'Ensuite bathroom',
+            'category_key' => 'stay',
+        ]);
+    }
+
     public function test_user_can_upload_editor_image(): void
     {
         Storage::fake('public');
