@@ -114,21 +114,21 @@ export default function Login({ status, loginImage = DEFAULT_LOGIN_IMAGE }) {
                                 )}
                             </label>
 
-                            <div className="flex items-center justify-between gap-3 pt-1 text-sm">
-                                <label className="inline-flex items-center gap-2 text-olive-700">
+                            <div className="flex items-center justify-between gap-3 pt-0.5">
+                                <label className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 text-sm text-olive-700">
                                     <input
                                         type="checkbox"
                                         checked={data.remember}
                                         onChange={(e) =>
                                             setData('remember', e.target.checked)
                                         }
-                                        className="rounded border-olive-300 text-mustard focus:ring-mustard"
+                                        className="h-4 w-4 shrink-0 rounded border-olive-900/30 text-mustard transition checked:border-mustard focus:ring-0 focus:ring-offset-0"
                                     />
-                                    Keep me signed in
+                                    Remember me
                                 </label>
                                 <Link
                                     href={route('password.request')}
-                                    className="font-medium text-olive-700 underline-offset-2 hover:text-olive-950 hover:underline"
+                                    className="text-sm font-medium text-olive-700 underline underline-offset-2 hover:text-olive-950"
                                 >
                                     Forgot password?
                                 </Link>
