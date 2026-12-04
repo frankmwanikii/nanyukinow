@@ -18,7 +18,7 @@ export default function VerifyPhone({ status, phone: initialPhone = '', required
         flash?.status === 'phone-verification-code-sent';
 
     const phoneForm = useForm({
-        phone: initialPhone || '',
+        phone: String(initialPhone || '').replace(/[^\d]/g, ''),
         required: required ? 1 : 0,
     });
 
@@ -58,8 +58,8 @@ export default function VerifyPhone({ status, phone: initialPhone = '', required
             panelTitle="Confirm your mobile"
             panelBody={
                 required
-                    ? 'Submitting a listing requires a verified Kenyan mobile. Enter your number, then the SMS code.'
-                    : 'Add a Kenyan mobile so we can reach you. You will need it before a listing goes for review.'
+                    ? 'We send a one-time SMS code before you can submit a listing for review. Codes go to Kenya mobiles.'
+                    : 'We send a one-time SMS code so we can reach you. Codes go to Kenya mobiles, and you will need this before a listing goes for review.'
             }
         >
             <div className="mb-7 text-center">
@@ -82,7 +82,7 @@ export default function VerifyPhone({ status, phone: initialPhone = '', required
                             .
                         </>
                     ) : (
-                        'Use a Safaricom, Airtel, or Telkom number in Kenya.'
+                        'We will text a code to this number.'
                     )}
                 </p>
             </div>
@@ -101,24 +101,31 @@ export default function VerifyPhone({ status, phone: initialPhone = '', required
 
             {step === 'phone' ? (
                 <form onSubmit={sendCode} className="mx-auto max-w-md space-y-4">
-                    <AuthField
-                        id="phone"
-                        label="Mobile number"
-                        type="tel"
-                        autoComplete="tel"
-                        value={phoneForm.data.phone}
-                        onChange={(e) => {
-                            phoneForm.clearErrors('phone');
-                            phoneForm.setData('phone', e.target.value);
-                        }}
-                        error={phoneForm.errors.phone}
-                        placeholder="07XX XXX XXX"
-                        hint="Example: 0712 345 678 or +254712345678"
-                    />
+                    <div>
+                        <AuthField
+                            id="phone"
+                            label="Mobile number"
+                            type="tel"
+                            autoComplete="tel"
+                            value={phoneForm.data.phone}
+                            onChange={(e) => {
+                                phoneForm.clearErrors('phone');
+                                phoneForm.setData(
+                                    'phone',
+                                    e.target.value.replace(/[^\d]/g, '').slice(0, 12),
+                                );
+                            }}
+                            error={phoneForm.errors.phone}
+                            placeholder="07XX XXX XXX"
+                        />
+                        <p className="mt-2 text-xs leading-relaxed text-olive-500">
+                            Kenya mobiles only for now, starting with 07 or 254.
+                        </p>
+                    </div>
                     <button
                         type="submit"
                         disabled={phoneForm.processing || !phoneForm.data.phone.trim()}
-                        className="inline-flex w-full items-center justify-center gap-2 border border-mustard bg-mustard px-4 py-3.5 text-[15px] font-semibold text-earth-dusk transition hover:border-olive-900 hover:bg-olive-900 hover:text-white disabled:cursor-not-allowed disabled:opacity-55"
+                        className="inline-flex w-full items-center justify-center gap-2 border border-olive-800 bg-olive-800 px-4 py-3.5 text-[15px] font-semibold text-white transition hover:border-mustard hover:bg-mustard hover:text-olive-950 disabled:cursor-not-allowed disabled:opacity-55"
                     >
                         {phoneForm.processing ? 'Sending…' : 'Send code'}
                         {!phoneForm.processing ? (
@@ -143,12 +150,11 @@ export default function VerifyPhone({ status, phone: initialPhone = '', required
                         }}
                         error={codeForm.errors.code}
                         placeholder="6-digit code"
-                        hint="Enter the 6-digit code from your SMS."
                     />
                     <button
                         type="submit"
                         disabled={codeForm.processing || codeForm.data.code.length < 6}
-                        className="inline-flex w-full items-center justify-center gap-2 border border-mustard bg-mustard px-4 py-3.5 text-[15px] font-semibold text-earth-dusk transition hover:border-olive-900 hover:bg-olive-900 hover:text-white disabled:cursor-not-allowed disabled:opacity-55"
+                        className="inline-flex w-full items-center justify-center gap-2 border border-olive-800 bg-olive-800 px-4 py-3.5 text-[15px] font-semibold text-white transition hover:border-mustard hover:bg-mustard hover:text-olive-950 disabled:cursor-not-allowed disabled:opacity-55"
                     >
                         {codeForm.processing ? 'Verifying…' : 'Verify mobile'}
                         {!codeForm.processing ? (
