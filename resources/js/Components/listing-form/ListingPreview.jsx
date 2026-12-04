@@ -49,10 +49,15 @@ function Row({ label, value }) {
 function formatHours(hours) {
     if (!Array.isArray(hours) || !hours.length) return [];
     return hours
-        .filter((h) => h && (h.open || h.close || h.day || h.label || h.closed))
+        .filter((h) => {
+            if (!h) return false;
+            if (h.closed === true) return true;
+            if (h.closed === false) return Boolean(h.open || h.close);
+            return Boolean(h.open || h.close);
+        })
         .map((h) => {
             const day = h.day || h.label || 'Day';
-            if (h.closed) return `${day}: Closed`;
+            if (h.closed === true) return `${day}: Closed`;
             const open = formatTime12(h.open) || h.open || '—';
             const close = formatTime12(h.close) || h.close || '—';
             return `${day}: ${open} to ${close}`;

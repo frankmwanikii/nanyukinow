@@ -31,8 +31,8 @@ export const DAYS = [
 export function defaultHours() {
     return DAYS.map((day) => ({
         day,
-        open: '08:00',
-        close: '18:00',
-        closed: day === 'Sunday',
+        open: '',
+        close: '',
+        closed: null,
     }));
 }

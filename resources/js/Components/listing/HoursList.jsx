@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import DetailSection from './DetailSection';
+import { dayHoursStatus } from '@/utils/dayHoursStatus';
 import { formatTime12, parseHourMinute } from '@/utils/time12';
 
 const DAY_NAMES = [
@@ -41,13 +42,13 @@ function findTodayRow(hours, date) {
 }
 
 function todayHoursLabel(row) {
-    if (!row) return 'Hours not listed for today';
+    if (!row || dayHoursStatus(row) === 'unset') {
+        return 'Hours not listed for today';
+    }
 
-    const closed =
-        row.closed === true ||
-        !row.close ||
-        String(row.open).toLowerCase() === 'closed';
-    if (closed) return 'Closed today';
+    if (dayHoursStatus(row) === 'closed') {
+        return 'Closed today';
+    }
 
     const open = formatTime12(row.open);
     const close = formatTime12(row.close);
@@ -67,12 +68,10 @@ function toMinutes(parsed) {
  * Supports overnight windows (e.g. 10:00 pm – 2:00 am).
  */
 function isOpenNow(row, date) {
-    if (!row) return false;
-    if (
-        row.closed === true ||
-        !row.close ||
-        String(row.open).toLowerCase() === 'closed'
-    ) {
+    if (!row || dayHoursStatus(row) !== 'open') {
+        return false;
+    }
+    if (!row.close) {
         return false;
     }
 
@@ -106,12 +105,23 @@ export default function HoursList({ hours, title = 'Working hours' }) {
         return () => window.clearInterval(id);
     }, []);
 
+    const listedHours = useMemo(
+        () =>
+            Array.isArray(hours)
+                ? hours.filter((row) => dayHoursStatus(row) !== 'unset')
+                : [],
+        [hours],
+    );
     const todayRow = useMemo(() => findTodayRow(hours || [], now), [hours, now]);
     const localTimeLabel = useMemo(() => formatLocalNow(now), [now]);
     const todayLabel = useMemo(() => todayHoursLabel(todayRow), [todayRow]);
     const isOpen = useMemo(() => isOpenNow(todayRow, now), [todayRow, now]);
+    const todayStatus = useMemo(
+        () => dayHoursStatus(todayRow),
+        [todayRow],
+    );
 
-    if (!Array.isArray(hours) || !hours.length) return null;
+    if (!listedHours.length) return null;
 
     const todayName = DAY_NAMES[now.getDay()];
 
@@ -119,15 +129,17 @@ export default function HoursList({ hours, title = 'Working hours' }) {
         <DetailSection
             title={title}
             action={
-                <span
-                    className={`rounded-full px-2.5 py-1 text-xs font-bold uppercase tracking-wide ${
-                        isOpen
-                            ? 'bg-mint/30 text-olive-900'
-                            : 'bg-red-100 text-red-700'
-                    }`}
-                >
-                    {isOpen ? 'Open' : 'Closed'}
-                </span>
+                todayStatus === 'unset' ? null : (
+                    <span
+                        className={`rounded-full px-2.5 py-1 text-xs font-bold uppercase tracking-wide ${
+                            isOpen
+                                ? 'bg-mint/30 text-olive-900'
+                                : 'bg-red-100 text-red-700'
+                        }`}
+                    >
+                        {isOpen ? 'Open' : 'Closed'}
+                    </span>
+                )
             }
         >
             <div className="mb-4 space-y-1 border-b border-olive-100 pb-4">
@@ -140,11 +152,8 @@ export default function HoursList({ hours, title = 'Working hours' }) {
             </div>
 
             <ul className="divide-y divide-olive-100">
-                {hours.map((row) => {
-                    const closed =
-                        row.closed === true ||
-                        !row.close ||
-                        String(row.open).toLowerCase() === 'closed';
+                {listedHours.map((row) => {
+                    const closed = dayHoursStatus(row) === 'closed';
                     const isToday =
                         String(row.day || '').toLowerCase() ===
                         todayName.toLowerCase();

@@ -1,5 +1,6 @@
 import { DAYS, defaultHours, label } from './fieldStyles';
-import { Check, Copy, Moon } from '@/Components/site/LucideCompat';
+import { Copy } from '@/Components/site/LucideCompat';
+import { dayHoursStatus } from '@/utils/dayHoursStatus';
 import { joinTime12, splitTime12 } from '@/utils/time12';
 
 const HOUR_OPTIONS = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -14,35 +15,39 @@ function formatDay(day) {
     };
 }
 
-function StatusToggle({ closed, onChange }) {
+function StatusChoice({ status, onChange }) {
     return (
-        <button
-            type="button"
-            role="switch"
-            aria-checked={!closed}
-            aria-label={closed ? 'Marked closed' : 'Marked open'}
-            onClick={() => onChange(!closed)}
-            className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-1.5 text-xs font-semibold transition ${
-                closed
-                    ? 'bg-olive-100 text-olive-600 ring-1 ring-olive-200 dark:bg-olive-800 dark:text-olive-300 dark:ring-olive-700'
-                    : 'bg-olive-900 text-white dark:bg-mustard dark:text-earth-dusk'
-            }`}
+        <div
+            role="group"
+            aria-label="Day status"
+            className="inline-flex h-9 shrink-0 overflow-hidden rounded-full border border-olive-200 dark:border-olive-700"
         >
-            <span
-                className={`flex h-6 w-6 items-center justify-center rounded-full transition ${
-                    closed
-                        ? 'bg-white text-olive-500 shadow-sm dark:bg-olive-950 dark:text-olive-400'
-                        : 'bg-mustard text-olive-950'
-                }`}
-            >
-                {closed ? (
-                    <Moon className="h-3.5 w-3.5" strokeWidth={2} />
-                ) : (
-                    <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
-                )}
-            </span>
-            <span className="pr-2.5">{closed ? 'Closed' : 'Open'}</span>
-        </button>
+            {[
+                { value: 'open', label: 'Open' },
+                { value: 'closed', label: 'Closed' },
+            ].map((option) => {
+                const active = status === option.value;
+                return (
+                    <button
+                        key={option.value}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() =>
+                            onChange(active ? 'unset' : option.value)
+                        }
+                        className={`min-w-[4.25rem] px-3 text-xs font-semibold transition ${
+                            active
+                                ? option.value === 'open'
+                                    ? 'bg-olive-900 text-white dark:bg-mustard dark:text-earth-dusk'
+                                    : 'bg-olive-200 text-olive-800 dark:bg-olive-700 dark:text-olive-100'
+                                : 'bg-white text-olive-500 hover:bg-olive-50 dark:bg-olive-950 dark:text-olive-400 dark:hover:bg-olive-900'
+                        }`}
+                    >
+                        {option.label}
+                    </button>
+                );
+            })}
+        </div>
     );
 }
 
@@ -151,11 +156,47 @@ function TimeField({ value, disabled, onChange, ariaLabel }) {
     );
 }
 
+function applyStatus(row, status) {
+    if (status === 'unset') {
+        return {
+            ...row,
+            closed: null,
+            open: '',
+            close: '',
+        };
+    }
+    if (status === 'closed') {
+        return {
+            ...row,
+            closed: true,
+        };
+    }
+    return {
+        ...row,
+        closed: false,
+        open: row.open || '08:00',
+        close: row.close || '18:00',
+    };
+}
+
+function copyHoursFrom(source) {
+    return {
+        open: source.open || '',
+        close: source.close || '',
+        closed:
+            source.closed === true
+                ? true
+                : source.closed === false
+                  ? false
+                  : null,
+    };
+}
+
 export default function HoursEditor({
     hours,
     onChange,
     title = 'Opening hours',
-    helpText = 'Times use am and pm. Set Monday, then copy across the week.',
+    helpText = 'Choose Open or Closed for each day. Times use am and pm.',
 }) {
     const rows = hours?.length ? hours : defaultHours();
 
@@ -169,31 +210,21 @@ export default function HoursEditor({
     const copyToAll = (sourceIndex) => {
         const source = rows[sourceIndex];
         if (!source) return;
-        onChange(
-            rows.map((row) => ({
-                ...row,
-                open: source.open || '08:00',
-                close: source.close || '18:00',
-                closed: Boolean(source.closed),
-            })),
-        );
+        const copied = copyHoursFrom(source);
+        onChange(rows.map((row) => ({ ...row, ...copied })));
     };
 
     const copyWeekdays = (sourceIndex) => {
         const source = rows[sourceIndex];
         if (!source) return;
+        const copied = copyHoursFrom(source);
         onChange(
             rows.map((row, i) => {
                 const day = row.day || DAYS[i];
                 if (day === 'Sunday') {
                     return { ...row, closed: true };
                 }
-                return {
-                    ...row,
-                    open: source.open || '08:00',
-                    close: source.close || '18:00',
-                    closed: Boolean(source.closed),
-                };
+                return { ...row, ...copied };
             }),
         );
     };
@@ -227,7 +258,7 @@ export default function HoursEditor({
             </div>
 
             <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-olive-200/80 dark:bg-olive-950 dark:shadow-none dark:ring-olive-800">
-                <div className="hidden items-center gap-3 border-b border-olive-100 bg-olive-50/70 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-olive-500 dark:border-olive-800 dark:bg-olive-900/70 dark:text-olive-400 lg:grid lg:grid-cols-[6.5rem_minmax(0,1fr)_7.5rem_2.25rem]">
+                <div className="hidden items-center gap-3 border-b border-olive-100 bg-olive-50/70 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-olive-500 dark:border-olive-800 dark:bg-olive-900/70 dark:text-olive-400 lg:grid lg:grid-cols-[6.5rem_minmax(0,1fr)_8.75rem_2.25rem]">
                     <span>Day</span>
                     <span>Hours</span>
                     <span className="text-center">Status</span>
@@ -237,18 +268,19 @@ export default function HoursEditor({
                 <ul className="divide-y divide-olive-100 dark:divide-olive-800">
                     {rows.map((row, index) => {
                         const day = formatDay(row.day || DAYS[index]);
-                        const closed = Boolean(row.closed);
+                        const status = dayHoursStatus(row);
+                        const timesDisabled = status !== 'open';
 
                         return (
                             <li
                                 key={day.full}
                                 className={`px-3 py-3.5 transition md:px-4 ${
-                                    closed
-                                        ? 'bg-olive-50/50 dark:bg-olive-900/40'
-                                        : 'bg-white dark:bg-olive-950'
+                                    status === 'open'
+                                        ? 'bg-white dark:bg-olive-950'
+                                        : 'bg-olive-50/50 dark:bg-olive-900/40'
                                 }`}
                             >
-                                <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[6.5rem_minmax(0,1fr)_7.5rem_2.25rem] lg:items-center lg:gap-3">
+                                <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[6.5rem_minmax(0,1fr)_8.75rem_2.25rem] lg:items-center lg:gap-3">
                                     <div className="flex items-center justify-between gap-3 lg:block">
                                         <p className="text-sm font-semibold text-olive-950 dark:text-olive-50">
                                             <span className="lg:hidden">
@@ -259,12 +291,19 @@ export default function HoursEditor({
                                             </span>
                                         </p>
                                         <div className="lg:hidden">
-                                            <StatusToggle
-                                                closed={closed}
-                                                onChange={(nextClosed) =>
-                                                    update(index, {
-                                                        closed: nextClosed,
-                                                    })
+                                            <StatusChoice
+                                                status={status}
+                                                onChange={(nextStatus) =>
+                                                    onChange(
+                                                        rows.map((item, i) =>
+                                                            i === index
+                                                                ? applyStatus(
+                                                                      item,
+                                                                      nextStatus,
+                                                                  )
+                                                                : item,
+                                                        ),
+                                                    )
                                                 }
                                             />
                                         </div>
@@ -272,14 +311,14 @@ export default function HoursEditor({
 
                                     <div
                                         className={`flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center ${
-                                            closed
+                                            timesDisabled
                                                 ? 'pointer-events-none opacity-40'
                                                 : ''
                                         }`}
                                     >
                                         <TimeField
                                             value={row.open}
-                                            disabled={closed}
+                                            disabled={timesDisabled}
                                             ariaLabel={`${day.full} opens`}
                                             onChange={(open) =>
                                                 update(index, { open })
@@ -293,7 +332,7 @@ export default function HoursEditor({
                                         </span>
                                         <TimeField
                                             value={row.close}
-                                            disabled={closed}
+                                            disabled={timesDisabled}
                                             ariaLabel={`${day.full} closes`}
                                             onChange={(close) =>
                                                 update(index, { close })
@@ -302,12 +341,19 @@ export default function HoursEditor({
                                     </div>
 
                                     <div className="hidden justify-center lg:flex">
-                                        <StatusToggle
-                                            closed={closed}
-                                            onChange={(nextClosed) =>
-                                                update(index, {
-                                                    closed: nextClosed,
-                                                })
+                                        <StatusChoice
+                                            status={status}
+                                            onChange={(nextStatus) =>
+                                                onChange(
+                                                    rows.map((item, i) =>
+                                                        i === index
+                                                            ? applyStatus(
+                                                                  item,
+                                                                  nextStatus,
+                                                              )
+                                                            : item,
+                                                    ),
+                                                )
                                             }
                                         />
                                     </div>
@@ -316,7 +362,7 @@ export default function HoursEditor({
                                         <button
                                             type="button"
                                             title={`Copy ${day.full} hours to every day`}
-                                            disabled={closed}
+                                            disabled={status !== 'open'}
                                             onClick={() => copyToAll(index)}
                                             className="inline-flex h-9 w-9 items-center justify-center rounded-sm text-olive-500 transition hover:bg-olive-100 hover:text-olive-900 disabled:pointer-events-none disabled:opacity-30 dark:text-olive-400 dark:hover:bg-olive-800 dark:hover:text-olive-100"
                                         >
