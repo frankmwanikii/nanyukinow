@@ -44,10 +44,10 @@ class PlanUpgradeReviewedNotification extends Notification
 
         return [
             'type' => 'plan_upgrade_reviewed',
-            'title' => $approved ? 'Plan upgraded' : 'Upgrade request update',
+            'title' => $approved ? "You're on {$label}" : 'Upgrade not approved',
             'body' => $approved
-                ? "Your {$label} plan is active. You can add more listings and unlock better placement."
-                : ('Your upgrade to '.$label.' was not approved.'.($this->upgrade->admin_notes ? ' '.$this->upgrade->admin_notes : '')),
+                ? "Your {$label} plan is active. Add more listings and enjoy stronger placement on Nanyuki Now."
+                : ('We could not approve your upgrade to '.$label.'.'.($this->upgrade->admin_notes ? ' '.$this->upgrade->admin_notes : ' You can send a new request anytime.')),
             'action_url' => $approved ? route('account.index') : route('account.upgrade'),
             'action_label' => $approved ? 'Open account' : 'Try again',
             'upgrade_id' => $this->upgrade->id,

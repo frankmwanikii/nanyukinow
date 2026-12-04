@@ -49,14 +49,14 @@ class ListingVerificationReviewedNotification extends Notification
 
         return [
             'type' => 'listing_verification_reviewed',
-            'title' => $approved ? 'Listing verified' : 'Verification update',
+            'title' => $approved ? 'Verified on Nanyuki Now' : 'Verification needs another look',
             'body' => $approved
-                ? "“{$this->listing->title}” now has the verified blue tick."
-                : "Verification for “{$this->listing->title}” was not approved.",
+                ? "“{$this->listing->title}” earned the verified mark. Locals and visitors can trust it is a real place on the directory."
+                : "We could not verify “{$this->listing->title}” with the documents you sent. Upload clearer proof and request verification again.",
             'action_url' => $approved
                 ? route('listings.show', $this->listing->slug)
                 : route('account.listings.verification.create', $this->listing->slug),
-            'action_label' => $approved ? 'View listing' : 'Try again',
+            'action_label' => $approved ? 'See your listing' : 'Upload new documents',
             'listing_id' => $this->listing->id,
             'listing_title' => $this->listing->title,
             'verification_id' => $this->verification->id,

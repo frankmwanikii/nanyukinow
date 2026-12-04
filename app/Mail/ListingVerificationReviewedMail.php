@@ -32,8 +32,8 @@ class ListingVerificationReviewedMail extends Mailable
 
         return new Envelope(
             subject: $approved
-                ? '“'.$this->listing->title.'” is now verified'
-                : 'Verification update for “'.$this->listing->title.'”',
+                ? '“'.$this->listing->title.'” is verified on Nanyuki Now'
+                : 'Verification needs another look for “'.$this->listing->title.'”',
             replyTo: [
                 new Address($brand['contactEmail'], $brand['appName']),
             ],
@@ -69,20 +69,20 @@ class ListingVerificationReviewedMail extends Mailable
             with: [
                 ...$brand,
                 'greetingName' => $greetingName,
-                'headline' => $approved ? 'Listing verified' : 'Verification update',
+                'headline' => $approved ? 'Verified on Nanyuki Now' : 'Verification needs another look',
                 'intro' => $approved
-                    ? 'your listing now shows the verified blue tick on Nanyuki Now.'
-                    : 'we could not verify your listing with the documents provided.',
+                    ? 'your listing earned the verified mark. Locals and visitors can trust it is a real place on the directory.'
+                    : 'we could not verify your listing with the documents you sent.',
                 'listingTitle' => $this->listing->title,
                 'adminNotesHtml' => $adminNotesHtml,
                 'adminNotesPlain' => $adminNotesPlain,
                 'supportLine' => $approved
-                    ? 'Thanks for helping keep the directory trustworthy.'
-                    : 'You can upload clearer proof and request verification again.',
+                    ? 'Thanks for helping keep Nanyuki Now trustworthy.'
+                    : 'Upload clearer proof and request verification again anytime.',
                 'actionUrl' => $approved
                     ? route('listings.show', $this->listing->slug)
                     : route('account.listings.verification.create', $this->listing->slug),
-                'actionLabel' => $approved ? 'View listing' : 'Try again',
+                'actionLabel' => $approved ? 'See your listing' : 'Upload new documents',
                 'disclaimer' => 'This email is about listing verification on your '.$brand['appName'].' account. Never share passwords or payment PINs with anyone. If you need help,',
             ],
         );

@@ -57,14 +57,14 @@ class ClaimReviewedNotification extends Notification
 
         return [
             'type' => 'claim_reviewed',
-            'title' => $approved ? 'Claim approved' : 'Claim update',
+            'title' => $approved ? 'You own this listing' : 'Claim needs another look',
             'body' => $approved
-                ? "Your claim for “{$this->listing->title}” was approved."
-                : "Your claim for “{$this->listing->title}” was not approved.",
+                ? "Your claim for “{$this->listing->title}” is approved. Manage it from your account anytime."
+                : "We could not approve your claim for “{$this->listing->title}”. Check the listing and try again with clearer proof.",
             'action_url' => $approved
                 ? route('account.index')
                 : route('listings.show', $this->listing->slug),
-            'action_label' => $approved ? 'View account' : 'View listing',
+            'action_label' => $approved ? 'Open account' : 'View listing',
             'listing_id' => $this->listing->id,
             'listing_title' => $this->listing->title,
             'claim_id' => $this->claim->id,

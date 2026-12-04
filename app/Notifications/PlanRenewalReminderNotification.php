@@ -47,12 +47,16 @@ class PlanRenewalReminderNotification extends Notification implements ShouldQueu
     {
         $label = Membership::label($this->planKey);
 
+        $daysLabel = $this->daysLeft === 1 ? '1 day' : "{$this->daysLeft} days";
+
         return [
             'type' => 'plan_renewal_reminder',
-            'title' => 'Renew your '.$label.' plan',
+            'title' => $this->daysLeft <= 3
+                ? "{$label} ends soon"
+                : "Keep your {$label} plan",
             'body' => $this->daysLeft <= 3
-                ? "Your {$label} plan expires in {$this->daysLeft} days. Renew to keep your listings visible."
-                : "Your {$label} plan expires in {$this->daysLeft} days. Renew on time so your listings stay live.",
+                ? "Your {$label} plan ends in {$daysLabel}. Renew now so your listings stay visible on Nanyuki Now."
+                : "Your {$label} plan ends in {$daysLabel}. Renew on time and keep your place in the directory.",
             'action_url' => route('account.upgrade', [
                 'plan' => Membership::normalize($this->planKey),
                 'billing' => $this->billingPeriod === 'year' ? 'year' : 'month',

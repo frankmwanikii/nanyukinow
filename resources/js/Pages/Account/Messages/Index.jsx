@@ -10,6 +10,7 @@ import {
     SearchMark,
     SendArrowMark,
     TrashMark,
+    VerifiedMark,
 } from '@/Components/site/Mark';
 import { plainText } from '@/utils/plainText';
 import { Head, Link, router, useForm } from '@inertiajs/react';
@@ -561,9 +562,62 @@ function ChatPane({ conversation, onDelete }) {
     );
 }
 
+function alertTone(notification = {}) {
+    const type = String(notification.type || '');
+    const outcome = String(notification.outcome || notification.status || '');
+    const icon = String(notification.icon || '');
+
+    if (
+        type.includes('verification') &&
+        (outcome === 'approved' || icon === 'check')
+    ) {
+        return 'verified';
+    }
+
+    if (
+        outcome === 'approved' ||
+        outcome === 'published' ||
+        icon === 'check' ||
+        icon === 'sparkles' ||
+        type === 'welcome'
+    ) {
+        return 'success';
+    }
+
+    if (
+        outcome === 'rejected' ||
+        type.includes('changes_requested') ||
+        icon === 'alert'
+    ) {
+        return 'attention';
+    }
+
+    return 'neutral';
+}
+
 function AlertPane({ notification, onDelete }) {
     const sender = notification.sender_name || 'Nanyuki Now';
     const avatar = notification.sender_avatar || '/images/logo.png';
+    const tone = alertTone(notification);
+    const showVerifiedMark = tone === 'verified';
+
+    const cardClass =
+        tone === 'verified'
+            ? 'border-olive-900/10 bg-gradient-to-br from-white via-white to-[#0095F6]/10 dark:border-olive-700 dark:from-olive-900 dark:via-olive-900 dark:to-[#0095F6]/15'
+            : tone === 'success'
+              ? 'border-olive-900/10 bg-gradient-to-br from-white via-white to-mustard/20 dark:border-olive-700 dark:from-olive-900 dark:via-olive-900 dark:to-mustard/15'
+              : tone === 'attention'
+                ? 'border-rose-200 bg-gradient-to-br from-white via-white to-rose-50 dark:border-rose-900/40 dark:from-olive-900 dark:via-olive-900 dark:to-rose-950/30'
+                : 'border-olive-900/10 bg-white dark:border-olive-700 dark:bg-olive-900';
+
+    const accentClass =
+        tone === 'verified'
+            ? 'bg-[#0095F6]'
+            : tone === 'success'
+              ? 'bg-mustard'
+              : tone === 'attention'
+                ? 'bg-rose-500'
+                : 'bg-olive-900';
 
     return (
         <div className="flex h-full min-h-0 flex-col">
@@ -606,23 +660,37 @@ function AlertPane({ notification, onDelete }) {
                 </button>
             </div>
 
-            <div className="min-h-0 flex-1 overflow-y-auto bg-olive-50/40 px-5 py-8 dark:bg-olive-950 sm:px-8">
+            <div className="min-h-0 flex-1 overflow-y-auto bg-[linear-gradient(180deg,#f4f5f1_0%,#ebe4d6_100%)] px-5 py-8 dark:bg-olive-950 sm:px-8">
                 <div className="mx-auto max-w-xl space-y-5">
-                    <div className="border border-olive-900/10 bg-white px-6 py-6 dark:border-olive-700 dark:bg-olive-900">
-                        <p className="text-base font-semibold text-olive-950 dark:text-olive-50">
-                            {notification.title}
+                    <article
+                        className={`relative overflow-hidden border px-6 py-6 shadow-sm dark:shadow-none ${cardClass}`}
+                    >
+                        <span
+                            className={`absolute inset-y-0 left-0 w-1 ${accentClass}`}
+                            aria-hidden="true"
+                        />
+                        <p className="text-xs font-semibold tracking-wide text-olive-500 dark:text-olive-400">
+                            Nanyuki Now
                         </p>
-                        <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-olive-700 dark:text-olive-200">
+                        <div className="mt-2 flex items-start gap-2.5">
+                            {showVerifiedMark ? (
+                                <VerifiedMark className="mt-1 h-5 w-5 shrink-0 text-[#0095F6]" />
+                            ) : null}
+                            <h2 className="font-display text-xl font-semibold leading-snug tracking-tight text-olive-950 dark:text-olive-50">
+                                {notification.title}
+                            </h2>
+                        </div>
+                        <p className="mt-3 whitespace-pre-wrap text-[15px] leading-relaxed text-olive-700 dark:text-olive-200">
                             {plainText(notification.body)}
                         </p>
-                        <p className="mt-4 text-xs text-olive-400 dark:text-olive-500">
+                        <p className="mt-5 text-xs text-olive-400 dark:text-olive-500">
                             {notification.created_ago}
                         </p>
-                    </div>
+                    </article>
                     {notification.action_url ? (
                         <Link
                             href={notification.action_url}
-                            className="inline-flex items-center gap-2 border border-mustard bg-mustard px-4 py-2.5 text-sm font-semibold text-earth-dusk transition hover:border-olive-900 hover:bg-olive-900 hover:text-white"
+                            className="inline-flex min-h-11 items-center gap-2 border border-olive-900 bg-olive-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-earth-dusk dark:border-mustard dark:bg-mustard dark:text-earth-dusk dark:hover:bg-olive-100"
                         >
                             {notification.action_label || 'Open'}
                             <ForwardMark className="h-3.5 w-3.5" />

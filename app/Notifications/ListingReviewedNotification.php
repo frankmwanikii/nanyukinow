@@ -46,14 +46,14 @@ class ListingReviewedNotification extends Notification
 
         return [
             'type' => 'listing_reviewed',
-            'title' => $published ? 'Listing approved' : 'Listing update',
+            'title' => $published ? 'Your listing is live' : 'Listing status updated',
             'body' => $published
-                ? "“{$this->listing->title}” is now live on Nanyuki Now."
-                : "“{$this->listing->title}” status is now {$this->outcome}.",
+                ? "“{$this->listing->title}” is on Nanyuki Now. People searching the town can find you."
+                : "“{$this->listing->title}” is now marked as {$this->outcome}. Open your account to review the details.",
             'action_url' => $published
                 ? route('listings.show', $this->listing->slug)
                 : route('account.index'),
-            'action_label' => $published ? 'View listing' : 'View account',
+            'action_label' => $published ? 'See your listing' : 'Open account',
             'listing_id' => $this->listing->id,
             'listing_title' => $this->listing->title,
             'outcome' => $this->outcome,

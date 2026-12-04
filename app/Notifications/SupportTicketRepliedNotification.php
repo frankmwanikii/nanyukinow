@@ -29,12 +29,12 @@ class SupportTicketRepliedNotification extends Notification
 
         return [
             'type' => 'support_ticket_replied',
-            'title' => $closed ? 'Support ticket closed' : 'Support ticket reply',
+            'title' => $closed ? 'Ticket closed' : 'New reply from support',
             'body' => $closed
-                ? "We replied to {$this->ticket->reference()} and closed the ticket."
-                : "We replied to your ticket {$this->ticket->reference()}.",
+                ? "We replied to {$this->ticket->reference()} and closed the ticket. Open it anytime to read the full note."
+                : "There’s a new reply on {$this->ticket->reference()}. Open the ticket to keep the conversation going.",
             'action_url' => route('account.tickets.show', $this->ticket),
-            'action_label' => 'View ticket',
+            'action_label' => 'Open ticket',
             'ticket_id' => $this->ticket->id,
             'ticket_reference' => $this->ticket->reference(),
             'icon' => 'check',

@@ -40,15 +40,15 @@ class ListingChangesRequestedNotification extends Notification
     {
         $notes = trim((string) ($this->listing->review_notes ?? ''));
         $body = $notes !== ''
-            ? "“{$this->listing->title}” needs updates before it can go live. {$notes}"
-            : "“{$this->listing->title}” needs updates before it can go live.";
+            ? "“{$this->listing->title}” needs a few fixes before it can go live. {$notes}"
+            : "“{$this->listing->title}” needs a few fixes before it can go live.";
 
         return [
             'type' => 'listing_changes_requested',
-            'title' => 'Changes requested',
+            'title' => 'A few edits will get you live',
             'body' => $body,
             'action_url' => route('account.listings.edit', $this->listing->slug),
-            'action_label' => 'Edit listing',
+            'action_label' => 'Fix listing',
             'listing_id' => $this->listing->id,
             'listing_title' => $this->listing->title,
             'review_notes' => $this->listing->review_notes,

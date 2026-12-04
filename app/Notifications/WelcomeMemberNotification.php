@@ -25,7 +25,7 @@ class WelcomeMemberNotification extends Notification
         return [
             'type' => 'welcome',
             'title' => 'Welcome to Nanyuki Now',
-            'body' => 'You’re on the Free plan — add your first listing and get discovered. Upgrade anytime for Featured or Premium placement.',
+            'body' => 'You’re on Free. Add your first listing and get discovered around town. Upgrade anytime for Featured or Premium placement.',
             'action_url' => route('account.listings.create'),
             'action_label' => 'Add a listing',
             'icon' => 'sparkles',
