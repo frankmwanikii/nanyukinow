@@ -256,10 +256,10 @@ export default function MediaAddDialog({
                     </h2>
                     <p className="mt-1 text-sm text-olive-500 dark:text-olive-400">
                         {single
-                            ? 'Upload, paste a screenshot, grab from gallery, or paste a URL'
+                            ? 'Upload, paste a screenshot here, grab from gallery, or paste a URL'
                             : unlimited
-                              ? 'Add as many as you need. Paste a screenshot anytime.'
-                              : `${remaining} slot${remaining === 1 ? '' : 's'} remaining. Paste a screenshot anytime.`}
+                              ? 'Add as many as you need. Paste a screenshot here anytime.'
+                              : `${remaining} slot${remaining === 1 ? '' : 's'} remaining. Paste a screenshot here anytime.`}
                     </p>
                 </div>
             </div>

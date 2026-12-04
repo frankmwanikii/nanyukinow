@@ -68,8 +68,8 @@ import {
 import { isTieredCategory } from '@/data/listingTier';
 import { ImagePlus, Plus, X } from '@/Components/site/LucideCompat';
 import UploadProgressBar from '@/Components/site/UploadProgressBar';
-import { imageFilesFromClipboard } from '@/utils/clipboardImages';
 import { uploadEditorMedia } from '@/utils/uploadEditorMedia';
+import { useImagePasteTarget } from '@/utils/useImagePasteTarget';
 import { useRef, useState } from 'react';
 
 const SUGGEST_OPTIONS = {
@@ -312,16 +312,13 @@ function HostPhotoField({
         }
     };
 
-    const onPasteImage = (e) => {
-        if (uploadingRef.current) return;
-        const tag = e.target?.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-        const file = imageFilesFromClipboard(e.clipboardData)[0];
-        if (!file) return;
-        e.preventDefault();
-        e.stopPropagation();
-        void pickFile(file);
-    };
+    const { hovered, pasteTargetProps } = useImagePasteTarget({
+        disabled: uploading,
+        multiple: false,
+        onFiles: (file) => {
+            void pickFile(file);
+        },
+    });
 
     const parseImageUrl = (raw) => {
         const next = (raw || '').trim();
@@ -356,10 +353,10 @@ function HostPhotoField({
         uploading
             ? 'cursor-wait opacity-70'
             : 'cursor-pointer hover:border-mustard hover:bg-mustard/5 dark:hover:border-mustard dark:hover:bg-mustard/10'
-    }`;
+    } ${hovered ? 'ring-2 ring-mustard ring-offset-2' : ''}`;
 
     return (
-        <div className="min-w-0 space-y-3" onPaste={onPasteImage}>
+        <div className="min-w-0 space-y-3" {...pasteTargetProps}>
             <p className={label} id={`${id}-label`}>
                 {fieldLabel}
             </p>
@@ -419,7 +416,6 @@ function HostPhotoField({
                         e.stopPropagation();
                     }}
                     onDrop={onDropFiles}
-                    onPaste={onPasteImage}
                     className={dropzoneClassName}
                 >
                     <span className="flex h-14 w-14 items-center justify-center rounded-full bg-olive-50 ring-1 ring-olive-100 dark:bg-olive-900 dark:ring-olive-700">
@@ -434,7 +430,7 @@ function HostPhotoField({
                         <span className="mt-1 block text-xs text-olive-500">
                             {uploading
                                 ? 'Please wait'
-                                : 'Click, drop, or paste · square photos work best'}
+                                : 'Hover + paste, or click · square photos work best'}
                         </span>
                     </span>
                 </button>

@@ -52,8 +52,8 @@ import {
 } from '@/utils/eatDrinkDetails';
 import { parseHourMinute } from '@/utils/time12';
 import UploadProgressBar from '@/Components/site/UploadProgressBar';
-import { imageFilesFromClipboard } from '@/utils/clipboardImages';
 import { uploadEditorMedia } from '@/utils/uploadEditorMedia';
+import { useImagePasteTarget } from '@/utils/useImagePasteTarget';
 import FieldLabel from './FieldLabel';
 import FieldError from './FieldError';
 import SuggestTagsPicker from './SuggestTagsPicker';
@@ -289,16 +289,13 @@ function SponsorRowFields({
         }
     };
 
-    const onPasteImage = (e) => {
-        if (uploadingRef.current) return;
-        const tag = e.target?.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-        const file = imageFilesFromClipboard(e.clipboardData)[0];
-        if (!file) return;
-        e.preventDefault();
-        e.stopPropagation();
-        void pickFile(file);
-    };
+    const { hovered, pasteTargetProps } = useImagePasteTarget({
+        disabled: uploading,
+        multiple: false,
+        onFiles: (file) => {
+            void pickFile(file);
+        },
+    });
 
     const submitImageUrl = () => {
         if (uploadingRef.current) return;
@@ -327,13 +324,13 @@ function SponsorRowFields({
         uploading
             ? 'cursor-wait opacity-70'
             : 'cursor-pointer hover:border-mustard hover:bg-mustard/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-mustard dark:hover:border-mustard dark:hover:bg-mustard/10'
-    }`;
+    } ${hovered ? 'ring-2 ring-mustard ring-offset-2' : ''}`;
 
     return (
         <>
             <div
                 className="grid grid-cols-1 gap-4 sm:grid-cols-[9rem_minmax(0,1fr)] sm:items-start"
-                onPaste={onPasteImage}
+                {...pasteTargetProps}
             >
                 <div className="min-w-0 space-y-2">
                     <p className={label}>Logo</p>
@@ -390,7 +387,6 @@ function SponsorRowFields({
                                 e.stopPropagation();
                             }}
                             onDrop={onDropFiles}
-                            onPaste={onPasteImage}
                             className={dropzoneClassName}
                         >
                             <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-olive-50 ring-1 ring-olive-100 dark:bg-olive-900 dark:ring-olive-700">
@@ -405,7 +401,7 @@ function SponsorRowFields({
                                 <span className="mt-0.5 block text-[11px] text-olive-500 dark:text-olive-400">
                                     {uploading
                                         ? 'Please wait'
-                                        : 'Drop, click, or paste'}
+                                        : 'Hover + paste, or click'}
                                 </span>
                             </span>
                         </button>
@@ -548,16 +544,17 @@ function ImageDropzonePick({
         }
     };
 
-    const onPasteImage = (e) => {
-        if (disabled) return;
-        const tag = e.target?.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-        const files = imageFilesFromClipboard(e.clipboardData);
-        if (!files.length) return;
-        e.preventDefault();
-        e.stopPropagation();
-        onFiles?.(multiple ? files : files.slice(0, 1));
-    };
+    const { hovered, pasteTargetProps } = useImagePasteTarget({
+        disabled,
+        multiple,
+        onFiles: (files) => {
+            if (multiple) {
+                onFiles?.(Array.isArray(files) ? files : [files]);
+            } else {
+                onFiles?.(Array.isArray(files) ? files.slice(0, 1) : [files]);
+            }
+        },
+    });
 
     // When onPickClick is set, the parent owns the file input (avoids dual
     // inputs + label/htmlFor double-open bugs while an upload is in flight).
@@ -632,7 +629,7 @@ function ImageDropzonePick({
         disabled
             ? 'cursor-wait opacity-70'
             : 'cursor-pointer hover:border-mustard hover:bg-mustard/5 dark:hover:border-mustard dark:hover:bg-mustard/10'
-    }`;
+    } ${hovered ? 'ring-2 ring-mustard ring-offset-2' : ''}`;
 
     const body = (
         <>
@@ -647,7 +644,7 @@ function ImageDropzonePick({
                 <span className="mt-1 block text-xs text-olive-500">
                     {disabled
                         ? 'Please wait'
-                        : `Click, drop, or paste · ${remainingLabel}`}
+                        : `Hover + paste, or click · ${remainingLabel}`}
                 </span>
             </span>
         </>
@@ -664,7 +661,7 @@ function ImageDropzonePick({
                     e.stopPropagation();
                 }}
                 onDrop={onDropFiles}
-                onPaste={onPasteImage}
+                {...pasteTargetProps}
                 className={shellClassName}
             >
                 {body}
@@ -680,7 +677,7 @@ function ImageDropzonePick({
                 e.stopPropagation();
             }}
             onDrop={onDropFiles}
-            onPaste={onPasteImage}
+            {...pasteTargetProps}
             className={shellClassName}
         >
             {body}

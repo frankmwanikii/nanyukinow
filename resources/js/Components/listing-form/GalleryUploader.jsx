@@ -3,9 +3,9 @@ import MediaAddDialog from './MediaAddDialog';
 import MediaLightbox from './MediaLightbox';
 import FieldLabel from './FieldLabel';
 import { field, help, label } from './fieldStyles';
-import { imageFilesFromClipboard } from '@/utils/clipboardImages';
 import { srcToDataUrl } from '@/utils/cropImage';
 import { staySpaceLabel } from '@/data/stayTierFeatures';
+import { useImagePasteTarget } from '@/utils/useImagePasteTarget';
 import {
     Expand,
     ImagePlus,
@@ -41,6 +41,11 @@ function DropZone({
     disabled = false,
 }) {
     const [over, setOver] = useState(false);
+    const { hovered, pasteTargetProps } = useImagePasteTarget({
+        disabled,
+        multiple,
+        onFiles,
+    });
 
     const acceptFiles = (fileList) => {
         if (disabled) return;
@@ -51,22 +56,14 @@ function DropZone({
         onFiles?.(multiple ? files : files[0]);
     };
 
-    const acceptClipboard = (clipboardData) => {
-        if (disabled) return false;
-        const files = imageFilesFromClipboard(clipboardData);
-        if (!files.length) return false;
-        onFiles?.(multiple ? files : files[0]);
-        return true;
-    };
-
     return (
         <div
-            tabIndex={disabled ? undefined : 0}
             role="group"
-            aria-label="Image upload area. Drop files or paste a screenshot."
-            className={`${className} ${over ? 'ring-2 ring-mustard ring-offset-2' : ''} ${
-                disabled ? '' : 'focus:outline-none focus-visible:ring-2 focus-visible:ring-mustard focus-visible:ring-offset-2'
+            aria-label="Image upload area. Hover and paste a screenshot, or click to browse."
+            className={`${className} ${
+                over || hovered ? 'ring-2 ring-mustard ring-offset-2' : ''
             }`}
+            {...pasteTargetProps}
             onDragEnter={(e) => {
                 e.preventDefault();
                 if (!disabled) setOver(true);
@@ -83,12 +80,6 @@ function DropZone({
                 e.preventDefault();
                 setOver(false);
                 acceptFiles(e.dataTransfer?.files);
-            }}
-            onPaste={(e) => {
-                if (acceptClipboard(e.clipboardData)) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                }
             }}
         >
             {children}
@@ -305,7 +296,7 @@ function CoverLogoStage({
                                         : 'Drop cover photo here'}
                                 </span>
                                 <span className="text-xs text-olive-500 dark:text-olive-400">
-                                    1600 × 1200 px · 4:3 · click, drop, or paste
+                                    1600 × 1200 px · 4:3 · hover + paste, or click
                                 </span>
                             </button>
                         )}
@@ -544,7 +535,7 @@ function PosterSlot({
                                 Add event poster
                             </span>
                             <span className="text-xs text-olive-500 dark:text-olive-400">
-                                1600 × 1200 px · 4:3 · click, drop, or paste
+                                1600 × 1200 px · 4:3 · hover + paste, or click
                             </span>
                         </button>
                     )}
@@ -1904,8 +1895,7 @@ export default function GalleryUploader({
                                                 photos
                                             </span>
                                             <span className="mt-1 block text-xs text-olive-500">
-                                                Drop, click, or paste to
-                                                multi-select
+                                                Hover + paste, drop, or click
                                                 {MAX_PER_SPACE != null
                                                     ? ` · up to ${MAX_PER_SPACE}`
                                                     : ''}
@@ -1966,7 +1956,7 @@ export default function GalleryUploader({
                                     Drop gallery photos here
                                 </span>
                                 <span className="mt-1 block text-xs text-olive-500">
-                                    Drop, click, or paste · up to{' '}
+                                    Hover + paste, drop, or click · up to{' '}
                                     {MAX_GALLERY} images
                                 </span>
                             </span>
