@@ -17,6 +17,7 @@ use App\Notifications\ListingReviewedNotification;
 use App\Support\BookingLink;
 use App\Support\CategoryKey;
 use App\Support\CategoryTaxonomy;
+use App\Support\CuisineSuggestions;
 use App\Support\EatDrinkTierFeatures;
 use App\Support\EventsTierFeatures;
 use App\Support\ListingEditLock;
@@ -186,6 +187,7 @@ class ListingController extends Controller
             'editLock' => null,
             'categories' => $this->categories(),
             'amenities' => $this->amenitiesPayload(),
+            'cuisineSuggestions' => CuisineSuggestions::discovered(),
             'productCategories' => $this->productCategoriesPayload(),
             'portfolioCategories' => $this->productCategoriesPayload(
                 ProductCategory::TYPE_SERVICES_PORTFOLIO,
@@ -204,6 +206,7 @@ class ListingController extends Controller
     {
         $data = $this->prepareData($request->validated(), $request);
         $listing = Listing::query()->create($data);
+        CuisineSuggestions::forgetCache();
 
         return redirect()
             ->route('admin.listings.edit', $listing->slug)
@@ -262,6 +265,7 @@ class ListingController extends Controller
         $prepared['slug'] = $listing->slug ?: ListingSlug::make($title, $listing->id);
 
         $listing->update($prepared);
+        CuisineSuggestions::forgetCache();
 
         return response()->json([
             'listing' => $this->listingFormPayload($listing->fresh()),
@@ -333,6 +337,7 @@ class ListingController extends Controller
             ],
             'categories' => $this->categories(),
             'amenities' => $this->amenitiesPayload(),
+            'cuisineSuggestions' => CuisineSuggestions::discovered(),
             'productCategories' => $this->productCategoriesPayload(),
             'portfolioCategories' => $this->productCategoriesPayload(
                 ProductCategory::TYPE_SERVICES_PORTFOLIO,
@@ -376,6 +381,7 @@ class ListingController extends Controller
         }
 
         $this->notifyOwnerOfReview($listing, $previousStatus, $previousPublished);
+        CuisineSuggestions::forgetCache();
 
         return redirect()
             ->route('admin.listings.edit', $listing->slug)
@@ -392,6 +398,7 @@ class ListingController extends Controller
 
         ListingEditLock::release($listing, $request->user());
         $listing->delete();
+        CuisineSuggestions::forgetCache();
 
         return redirect()
             ->route('admin.listings.index')

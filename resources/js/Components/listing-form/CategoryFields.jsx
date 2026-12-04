@@ -496,6 +496,7 @@ export default function CategoryFields({
     tier = 'free',
     errors = {},
     uploadUrl = null,
+    cuisineSuggestions = [],
 }) {
     const fields = CATEGORY_DETAIL_FIELDS[categoryKey] || [];
     const [eventTouched, setEventTouched] = useState({});
@@ -1038,6 +1039,7 @@ export default function CategoryFields({
                                 <CuisinePicker
                                     id={`detail_${f.key}`}
                                     value={details[f.key] || []}
+                                    cuisineSuggestions={cuisineSuggestions}
                                     onChange={(v) => {
                                         const next = Array.isArray(v) ? v : [];
                                         setDetail(

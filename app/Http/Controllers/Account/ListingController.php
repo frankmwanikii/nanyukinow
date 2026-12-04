@@ -16,6 +16,7 @@ use App\Support\BookingLink;
 use App\Support\CategoryKey;
 use App\Support\CategoryTaxonomy;
 use App\Support\ClaimPlanGrace;
+use App\Support\CuisineSuggestions;
 use App\Support\EatDrinkTierFeatures;
 use App\Support\EventsTierFeatures;
 use App\Support\ListingGallery;
@@ -74,6 +75,7 @@ class ListingController extends Controller
             'listing' => $draft ? $this->listingFormPayload($draft) : null,
             'categories' => $this->categories(),
             'amenities' => $this->amenitiesPayload(),
+            'cuisineSuggestions' => CuisineSuggestions::discovered(),
             'productCategories' => $this->productCategoriesPayload(),
             'portfolioCategories' => $this->productCategoriesPayload(
                 ProductCategory::TYPE_SERVICES_PORTFOLIO,
@@ -150,6 +152,8 @@ class ListingController extends Controller
             'is_published' => false,
         ]);
 
+        CuisineSuggestions::forgetCache();
+
         return response()->json([
             'listing' => $this->listingFormPayload($listing->fresh()),
             'saved_at' => now()->toIso8601String(),
@@ -191,6 +195,7 @@ class ListingController extends Controller
         ]);
 
         $this->bumpAmenityUsage($payload['amenities'] ?? []);
+        CuisineSuggestions::forgetCache();
 
         return redirect()
             ->route('account.listings.index')
@@ -205,6 +210,7 @@ class ListingController extends Controller
             'listing' => $this->listingFormPayload($listing),
             'categories' => $this->categories(),
             'amenities' => $this->amenitiesPayload(),
+            'cuisineSuggestions' => CuisineSuggestions::discovered(),
             'productCategories' => $this->productCategoriesPayload(),
             'portfolioCategories' => $this->productCategoriesPayload(
                 ProductCategory::TYPE_SERVICES_PORTFOLIO,
@@ -265,6 +271,7 @@ class ListingController extends Controller
         ]);
 
         $this->bumpAmenityUsage($payload['amenities'] ?? []);
+        CuisineSuggestions::forgetCache();
 
         return redirect()
             ->route('account.listings.index')
@@ -282,6 +289,7 @@ class ListingController extends Controller
 
         $title = $listing->title;
         $listing->delete();
+        CuisineSuggestions::forgetCache();
 
         return redirect()
             ->route('account.listings.index')

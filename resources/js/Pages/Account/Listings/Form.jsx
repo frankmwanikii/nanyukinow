@@ -465,6 +465,7 @@ export default function Form({
     listing = null,
     categories = [],
     amenities: initialAmenities = [],
+    cuisineSuggestions = [],
     productCategories: initialProductCategories = [],
     portfolioCategories: initialPortfolioCategories = [],
     stayGallerySpaces: initialStayGallerySpaces = [],
@@ -1972,6 +1973,9 @@ export default function Form({
                                             }
                                             tier={listingTier}
                                             uploadUrl={editorMediaUploadUrl}
+                                            cuisineSuggestions={
+                                                cuisineSuggestions
+                                            }
                                             errors={Object.fromEntries(
                                                 Object.entries(
                                                     form.errors,

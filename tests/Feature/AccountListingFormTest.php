@@ -48,8 +48,36 @@ class AccountListingFormTest extends TestCase
                 ->component('Account/Listings/Form')
                 ->has('categories', 7)
                 ->has('amenities')
+                ->has('cuisineSuggestions')
                 ->has('mapsApiKey')
                 ->has('allowedTiers'));
+    }
+
+    public function test_create_page_includes_cuisines_already_used_on_eat_drink_listings(): void
+    {
+        $this->seedCategories();
+        $owner = User::factory()->create();
+        $viewer = User::factory()->create();
+        $category = Category::query()->where('slug', 'eatDrink')->firstOrFail();
+
+        Listing::query()->create([
+            'user_id' => $owner->id,
+            'category_id' => $category->id,
+            'title' => 'Coast Kitchen',
+            'slug' => 'coast-kitchen',
+            'status' => 'published',
+            'is_published' => true,
+            'tier' => 'free',
+            'priority' => 0,
+            'details' => ['cuisine' => ['Swahili', 'Portuguese']],
+        ]);
+
+        $this->actingAs($viewer)
+            ->get(route('account.listings.create'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Account/Listings/Form')
+                ->where('cuisineSuggestions', ['Portuguese', 'Swahili']));
     }
 
     public function test_user_can_store_property_listing_with_category_fields(): void
