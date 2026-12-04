@@ -53,7 +53,7 @@ class AdminUnlimitedListingsTest extends TestCase
             $summary['allowed_tiers'],
         );
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('account.listings.create'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
@@ -66,7 +66,7 @@ class AdminUnlimitedListingsTest extends TestCase
                     Membership::PREMIUM,
                 ]));
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('account.listings.store'), [
                 'title' => 'Extra Admin Spot',
                 'category_id' => $category->id,

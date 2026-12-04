@@ -47,7 +47,7 @@ class PricingInclusionsTest extends TestCase
             'Custom free perk two',
         ];
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.pricing.update', $plan), [
                 'name' => $plan->name,
                 'tagline' => $plan->tagline,

@@ -85,7 +85,7 @@ class ListingReportTest extends TestCase
             'status' => ListingReport::STATUS_PENDING,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.reports.resolve', $report), [
                 'status' => 'reviewed',
                 'admin_notes' => 'Merged with original.',

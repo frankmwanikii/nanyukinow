@@ -16,7 +16,7 @@ class MerchCategoryTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.merch-categories.store'), [
                 'name' => 'Stickers',
                 'sort_order' => 4,
@@ -40,7 +40,7 @@ class MerchCategoryTest extends TestCase
         ]);
         MerchProduct::factory()->withCategory($category)->create();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->from(route('admin.merch-categories.index'))
             ->delete(route('admin.merch-categories.destroy', $category))
             ->assertRedirect(route('admin.merch-categories.index'))

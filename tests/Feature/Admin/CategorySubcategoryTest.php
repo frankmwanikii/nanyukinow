@@ -41,13 +41,13 @@ class CategorySubcategoryTest extends TestCase
         $admin = $this->admin();
         $category = $this->category();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->getJson(route('admin.categories.subcategories.index', $category))
             ->assertOk()
             ->assertJsonPath('category.id', $category->id)
             ->assertJsonPath('subcategories', []);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->postJson(route('admin.categories.subcategories.store', $category), [
                 'name' => 'Airbnbs',
                 'sort_order' => 0,
@@ -58,7 +58,7 @@ class CategorySubcategoryTest extends TestCase
         $row = CategorySubcategory::query()->first();
         $this->assertNotNull($row);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->putJson(route('admin.categories.subcategories.update', [$category, $row]), [
                 'name' => 'Boutique Airbnbs',
                 'sort_order' => 2,
@@ -72,7 +72,7 @@ class CategorySubcategoryTest extends TestCase
             'sort_order' => 2,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->deleteJson(route('admin.categories.subcategories.destroy', [$category, $row]))
             ->assertOk();
 
@@ -89,7 +89,7 @@ class CategorySubcategoryTest extends TestCase
             'sort_order' => 0,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->postJson(route('admin.categories.subcategories.store', $category), [
                 'name' => 'Hotels',
             ])
@@ -117,7 +117,7 @@ class CategorySubcategoryTest extends TestCase
             'subcategory' => ['Hotels', 'Resorts'],
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->putJson(route('admin.categories.subcategories.update', [$category, $sub]), [
                 'name' => 'Boutique Hotels',
             ])
@@ -147,7 +147,7 @@ class CategorySubcategoryTest extends TestCase
             'subcategory' => ['Hotels', 'Resorts'],
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->deleteJson(route('admin.categories.subcategories.destroy', [$category, $sub]))
             ->assertOk();
 
@@ -166,7 +166,7 @@ class CategorySubcategoryTest extends TestCase
         ]);
         CategoryTaxonomy::forgetCache();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.listings.create'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page

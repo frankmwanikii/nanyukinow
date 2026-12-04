@@ -16,7 +16,7 @@ class StoryCategoryTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.story-categories.store'), [
                 'name' => 'Travel Tips',
                 'sort_order' => 1,
@@ -26,7 +26,7 @@ class StoryCategoryTest extends TestCase
         $category = StoryCategory::query()->where('slug', 'travel-tips')->first();
         $this->assertNotNull($category);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.story-categories.update', $category), [
                 'name' => 'Travel Guides',
                 'sort_order' => 2,
@@ -52,7 +52,7 @@ class StoryCategoryTest extends TestCase
             'slug' => 'cabin-guide',
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.story-categories.update', $category), [
                 'name' => 'Lodging',
                 'sort_order' => 1,
@@ -72,7 +72,7 @@ class StoryCategoryTest extends TestCase
         ]);
         Story::factory()->withCategory($category)->create();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->from(route('admin.story-categories.index'))
             ->delete(route('admin.story-categories.destroy', $category))
             ->assertRedirect(route('admin.story-categories.index'))
@@ -90,7 +90,7 @@ class StoryCategoryTest extends TestCase
             'sort_order' => 1,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->delete(route('admin.story-categories.destroy', $category))
             ->assertRedirect(route('admin.story-categories.index'));
 

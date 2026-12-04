@@ -21,7 +21,7 @@ class AdminListingTest extends TestCase
             'sort_order' => 1,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.listings.store'), [
                 'title' => 'Mount Kenya Lodge',
                 'slug' => 'mount-kenya-lodge',
@@ -70,7 +70,7 @@ class AdminListingTest extends TestCase
         ]);
 
         // Priority 4 = Promoted keeps the current plan.
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.listings.update', $listing), [
                 'title' => 'Frayo',
                 'slug' => 'frayo',
@@ -90,7 +90,7 @@ class AdminListingTest extends TestCase
         $this->assertSame('featured', $listing->tier);
 
         // Priority 3 upgrades plan to Premium.
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.listings.update', $listing), [
                 'title' => 'Frayo',
                 'slug' => 'frayo',
@@ -111,7 +111,7 @@ class AdminListingTest extends TestCase
         $this->assertTrue($listing->is_featured);
 
         // Priority 1 downgrades plan to Free.
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.listings.update', $listing), [
                 'title' => 'Frayo',
                 'slug' => 'frayo',
@@ -156,7 +156,7 @@ class AdminListingTest extends TestCase
             'expires_at' => now()->addMonth(),
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.listings.index', ['expiry' => 'expired']))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
@@ -170,7 +170,7 @@ class AdminListingTest extends TestCase
         $admin = User::factory()->admin()->create();
         User::factory()->create(['name' => 'Amina Otieno', 'email' => 'amina@example.com']);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.listings.index'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
@@ -214,7 +214,7 @@ class AdminListingTest extends TestCase
             'user_id' => null,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.listings.bulk'), [
                 'ids' => [$first->id, $second->id],
                 'action' => 'assign',
@@ -239,7 +239,7 @@ class AdminListingTest extends TestCase
             'is_published' => true,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->from(route('admin.listings.index'))
             ->post(route('admin.listings.bulk'), [
                 'ids' => [$listing->id],

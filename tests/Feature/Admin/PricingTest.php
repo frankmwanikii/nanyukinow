@@ -16,7 +16,7 @@ class PricingTest extends TestCase
     {
         $admin = User::factory()->create(['is_admin' => true]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.pricing.index'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
@@ -31,7 +31,7 @@ class PricingTest extends TestCase
         $admin = User::factory()->create(['is_admin' => true]);
         PricingPlan::ensureDefaults();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.pricing.index', ['category' => 'eat-drink']))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
@@ -59,7 +59,7 @@ class PricingTest extends TestCase
             ->where('category_key', 'stay')
             ->firstOrFail();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.pricing.update', $plan), [
                 'name' => 'Featured Plus',
                 'tagline' => 'Updated tagline',
@@ -111,7 +111,7 @@ class PricingTest extends TestCase
 
         $otherCategoryFeatured->update(['is_highlighted' => true]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.pricing.update', $premium), [
                 'name' => $premium->name,
                 'tagline' => $premium->tagline,
@@ -143,7 +143,7 @@ class PricingTest extends TestCase
             ->where('category_key', 'services')
             ->firstOrFail();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->delete(route('admin.pricing.destroy', $plan))
             ->assertRedirect(route('admin.pricing.index', ['category' => 'services']));
 

@@ -23,7 +23,7 @@ class MerchProductManagementTest extends TestCase
             'sort_order' => 1,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.merch.store'), [
                 'name' => 'Nanyuki Soft Tee',
                 'slug' => 'nanyuki-soft-tee',
@@ -68,7 +68,7 @@ class MerchProductManagementTest extends TestCase
             'is_published' => false,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.merch.update', $product), [
                 'name' => 'Market Day Tote',
                 'slug' => 'market-day-tote',
@@ -105,7 +105,7 @@ class MerchProductManagementTest extends TestCase
         $admin = User::factory()->admin()->create();
         $file = UploadedFile::fake()->image('cap.jpg', 800, 1000);
 
-        $response = $this->actingAs($admin)
+        $response = $this->actingAsAdmin($admin)
             ->post(route('admin.merch.upload'), [
                 'image' => $file,
             ]);

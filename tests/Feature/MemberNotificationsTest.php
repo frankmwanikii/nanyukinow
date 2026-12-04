@@ -87,7 +87,7 @@ class MemberNotificationsTest extends TestCase
             'payment_reference' => 'TEST123',
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.upgrades.approve', $upgrade), [
                 'duration_days' => 30,
             ])
@@ -134,7 +134,7 @@ class MemberNotificationsTest extends TestCase
             'payment_reference' => 'REJECT123',
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.upgrades.reject', $upgrade), [
                 'admin_notes' => 'Reference could not be verified.',
             ])
@@ -179,7 +179,7 @@ class MemberNotificationsTest extends TestCase
             'is_published' => false,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.listings.update', $listing), [
                 'user_id' => $user->id,
                 'title' => 'Notify Lodge',

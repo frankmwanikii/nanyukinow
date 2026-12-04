@@ -46,7 +46,7 @@ Route::prefix($adminPath)->name('admin.')->group(function () use ($adminPath) {
         ->middleware('throttle:5,1')
         ->name('login.store');
 
-    Route::middleware(['auth', 'admin'])->group(function () use ($adminPath) {
+    Route::middleware(['auth:admin', 'admin'])->group(function () use ($adminPath) {
         Route::post('logout', [AuthController::class, 'destroy'])->name('logout');
         Route::get('/', DashboardController::class)->name('dashboard');
         Route::get('analytics', AnalyticsController::class)->name('analytics');

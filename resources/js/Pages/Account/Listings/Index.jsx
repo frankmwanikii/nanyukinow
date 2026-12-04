@@ -12,6 +12,7 @@ import Pagination, {
     useClientPagination,
 } from '@/Components/site/Pagination';
 import {
+    ForwardMark,
     ListMark,
     PlusMark,
     UpgradePlansMark,
@@ -39,6 +40,101 @@ function formatGraceDate(iso) {
     });
 }
 
+function listingKey(listing) {
+    return listing.slug || listing.id;
+}
+
+function verificationCreateUrl(listing) {
+    return route('account.listings.verification.create', listingKey(listing));
+}
+
+function VerificationPrompt({ requestable, pending }) {
+    if (requestable.length > 0) {
+        const first = requestable[0];
+        const title = first.title || 'your listing';
+
+        return (
+            <div className="flex flex-col gap-3 border border-mustard/40 bg-mustard/15 px-4 py-3 text-sm text-earth-dusk dark:border-mustard/30 dark:bg-mustard/10 dark:text-mustard sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <div className="min-w-0 leading-relaxed">
+                    <p className="font-semibold text-earth-dusk dark:text-mustard">
+                        Get the blue tick
+                    </p>
+                    <p className="mt-0.5">
+                        {requestable.length === 1
+                            ? `Upload ownership or permit documents so we can verify “${title}”.`
+                            : `${requestable.length} published listings can request verification. Start with “${title}”, or use Request verification on any listing row.`}
+                    </p>
+                </div>
+                <Link
+                    href={verificationCreateUrl(first)}
+                    className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-sm border border-olive-900 bg-olive-900 px-3 py-2 text-sm font-semibold text-white transition hover:bg-earth-dusk"
+                >
+                    Request verification
+                    <ForwardMark className="h-4 w-4" />
+                </Link>
+            </div>
+        );
+    }
+
+    if (pending.length > 0) {
+        const first = pending[0];
+        const title = first.title || 'Your listing';
+
+        return (
+            <div className="border border-olive-900/15 bg-olive-50 px-4 py-3 text-sm text-olive-800 dark:border-olive-700 dark:bg-olive-950/60 dark:text-olive-200 sm:px-5">
+                <p className="font-semibold text-olive-950 dark:text-olive-50">
+                    Verification pending
+                </p>
+                <p className="mt-0.5 leading-relaxed">
+                    {pending.length === 1
+                        ? `We’re reviewing documents for “${title}”. You’ll get an email when it’s done.`
+                        : `We’re reviewing documents for ${pending.length} listings. You’ll get an email when each review is done.`}
+                </p>
+            </div>
+        );
+    }
+
+    return null;
+}
+
+function ListingVerificationStatus({ listing }) {
+    if (listing.is_verified) {
+        return null;
+    }
+
+    if (listing.verification_status === 'pending') {
+        return (
+            <p className="mt-0.5 truncate text-xs text-amber-700 dark:text-amber-300">
+                Verification pending
+            </p>
+        );
+    }
+
+    if (listing.can_request_verification) {
+        const label =
+            listing.verification_status === 'rejected'
+                ? 'Verification declined'
+                : 'Not verified';
+
+        return (
+            <p className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-olive-600 dark:text-olive-400">
+                <span>{label}</span>
+                <Link
+                    href={verificationCreateUrl(listing)}
+                    onClick={(e) => e.stopPropagation()}
+                    className="font-semibold text-olive-900 underline-offset-2 hover:underline dark:text-olive-100"
+                >
+                    {listing.verification_status === 'rejected'
+                        ? 'Request again'
+                        : 'Request verification'}
+                </Link>
+            </p>
+        );
+    }
+
+    return null;
+}
+
 export default function Index({ plan, listings = [] }) {
     const { confirm, dialog } = useConfirm();
     const { page, totalPages, setPage, pageItems } = useClientPagination(
@@ -53,6 +149,14 @@ export default function Index({ plan, listings = [] }) {
         .sort()[0];
     const graceDateLabel = formatGraceDate(graceEndsAt);
 
+    const requestableListings = listings.filter(
+        (listing) => listing.can_request_verification,
+    );
+    const pendingVerificationListings = listings.filter(
+        (listing) =>
+            !listing.is_verified && listing.verification_status === 'pending',
+    );
+
     const remove = async (listing) => {
         const ok = await confirm({
             title: 'Delete listing?',
@@ -60,7 +164,7 @@ export default function Index({ plan, listings = [] }) {
             confirmLabel: 'Delete',
         });
         if (!ok) return;
-        router.delete(route('account.listings.destroy', listing.slug || listing.id));
+        router.delete(route('account.listings.destroy', listingKey(listing)));
     };
 
     return (
@@ -86,6 +190,11 @@ export default function Index({ plan, listings = [] }) {
                         ) : null}
                     </div>
                 ) : null}
+
+                <VerificationPrompt
+                    requestable={requestableListings}
+                    pending={pendingVerificationListings}
+                />
 
                 <section className="border border-olive-900/15 bg-white dark:border-olive-800 dark:bg-olive-900">
                     <div className="flex items-center justify-between gap-3 border-b border-olive-900/10 px-4 py-4 sm:px-5 dark:border-olive-800">
@@ -208,14 +317,11 @@ export default function Index({ plan, listings = [] }) {
                                                                     {listing.title || 'Untitled'}
                                                                 </span>
                                                             </p>
-                                                            {!listing.is_verified &&
-                                                            listing.verification_status ===
-                                                                'pending' ? (
-                                                                <p className="mt-0.5 truncate text-xs text-amber-700 dark:text-amber-300">
-                                                                    Verification pending
-                                                                </p>
-                                                            ) : listing.claim_grace_active &&
-                                                              listing.claim_grace_ends_at ? (
+                                                            <ListingVerificationStatus
+                                                                listing={listing}
+                                                            />
+                                                            {listing.claim_grace_active &&
+                                                            listing.claim_grace_ends_at ? (
                                                                 <p className="mt-0.5 truncate text-xs text-earth-dusk dark:text-mustard">
                                                                     Plan grace until{' '}
                                                                     {formatGraceDate(
@@ -278,10 +384,8 @@ export default function Index({ plan, listings = [] }) {
                                                                 ? [
                                                                       {
                                                                           label: 'Request verification',
-                                                                          href: route(
-                                                                              'account.listings.verification.create',
-                                                                              listing.slug ||
-                                                                                  listing.id,
+                                                                          href: verificationCreateUrl(
+                                                                              listing,
                                                                           ),
                                                                       },
                                                                   ]

@@ -62,7 +62,7 @@ class ProfileTest extends TestCase
             ->assertSessionHasNoErrors()
             ->assertRedirect('/profile');
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.users.show', $member->username ?: $member->id))
             ->assertOk()
             ->assertInertia(fn ($page) => $page

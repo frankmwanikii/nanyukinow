@@ -50,7 +50,7 @@ class ListingVerifiedBadgeTest extends TestCase
         $admin = User::factory()->create(['is_admin' => true]);
         $listing = $this->makeListing(['is_verified' => false]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.listings.update', $listing), [
                 'title' => $listing->title,
                 'slug' => $listing->slug,

@@ -39,7 +39,7 @@ class GalleryIndexTest extends TestCase
             'image_url' => '/storage/listings/covers/sportsman-unique-cover.jpg',
         ]);
 
-        $response = $this->actingAs($admin)
+        $response = $this->actingAsAdmin($admin)
             ->get(route('admin.gallery.index', [
                 'q' => 'sportsman-unique',
                 'per_page' => 10,
@@ -91,7 +91,7 @@ class GalleryIndexTest extends TestCase
         ]);
         $newer->forceFill(['updated_at' => now()])->save();
 
-        $newest = $this->actingAs($admin)
+        $newest = $this->actingAsAdmin($admin)
             ->get(route('admin.gallery.index', [
                 'q' => 'cover.jpg',
                 'sort' => 'newest',
@@ -104,7 +104,7 @@ class GalleryIndexTest extends TestCase
                 ->where('media.data.0.url', '/storage/listings/covers/zzz-newer-cover.jpg')
                 ->where('media.data.1.url', '/storage/listings/covers/aaa-older-cover.jpg'));
 
-        $byName = $this->actingAs($admin)
+        $byName = $this->actingAsAdmin($admin)
             ->get(route('admin.gallery.index', [
                 'q' => 'cover.jpg',
                 'sort' => 'name',
@@ -144,7 +144,7 @@ class GalleryIndexTest extends TestCase
             'gallery' => $gallery,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->getJson(route('admin.gallery.browse', [
                 'q' => 'nanyuki-club-unique',
                 'limit' => 12,

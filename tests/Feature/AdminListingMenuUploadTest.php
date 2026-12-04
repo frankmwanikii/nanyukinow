@@ -20,7 +20,7 @@ class AdminListingMenuUploadTest extends TestCase
         $admin = User::factory()->admin()->create();
         $image = UploadedFile::fake()->image('menu.jpg', 800, 1200);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->postJson(route('admin.listings.editor-media'), [
                 'image' => $image,
             ])
@@ -51,7 +51,7 @@ class AdminListingMenuUploadTest extends TestCase
             'details' => [],
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.listings.update', $listing), [
                 'title' => 'Shades Restaurant',
                 'slug' => 'shades-restaurant-menus',

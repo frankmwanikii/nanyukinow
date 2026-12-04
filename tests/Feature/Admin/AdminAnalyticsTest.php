@@ -19,7 +19,7 @@ class AdminAnalyticsTest extends TestCase
             'services.plausible.api_key' => null,
         ]);
 
-        $this->actingAs(User::factory()->create(['is_admin' => true]))
+        $this->actingAsAdmin(User::factory()->create(['is_admin' => true]))
             ->get(route('admin.analytics'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
@@ -58,7 +58,7 @@ class AdminAnalyticsTest extends TestCase
             ]);
         });
 
-        $this->actingAs(User::factory()->create(['is_admin' => true]))
+        $this->actingAsAdmin(User::factory()->create(['is_admin' => true]))
             ->get(route('admin.analytics'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
@@ -103,7 +103,7 @@ class AdminAnalyticsTest extends TestCase
             ]);
         });
 
-        $this->actingAs(User::factory()->create(['is_admin' => true]))
+        $this->actingAsAdmin(User::factory()->create(['is_admin' => true]))
             ->get(route('admin.analytics'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page

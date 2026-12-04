@@ -23,7 +23,7 @@ class StoryManagementTest extends TestCase
             'sort_order' => 1,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.stories.store'), [
                 'title' => 'Weekend in Nanyuki',
                 'subtitle' => 'A two-day rhythm',
@@ -82,7 +82,7 @@ class StoryManagementTest extends TestCase
             'is_published' => false,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.stories.update', $story), [
                 'title' => 'Highland Weather Updated',
                 'slug' => 'highland-weather',
@@ -108,7 +108,7 @@ class StoryManagementTest extends TestCase
             'slug' => 'delete-me',
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->delete(route('admin.stories.destroy', $story))
             ->assertRedirect(route('admin.stories.index'));
 
@@ -119,7 +119,7 @@ class StoryManagementTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.stories.store'), [
                 'title' => 'Missing Category',
                 'is_published' => true,
@@ -144,7 +144,7 @@ class StoryManagementTest extends TestCase
         Story::factory()->withCategory($tips)->create(['title' => 'Tips story']);
         Story::factory()->withCategory($stay)->create(['title' => 'Stay story']);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.stories.index', ['category_id' => $tips->id]))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
@@ -160,7 +160,7 @@ class StoryManagementTest extends TestCase
         $admin = User::factory()->admin()->create();
         $file = UploadedFile::fake()->image('cover.jpg', 1200, 675);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.stories.upload'), ['image' => $file])
             ->assertCreated()
             ->assertJsonStructure(['url']);

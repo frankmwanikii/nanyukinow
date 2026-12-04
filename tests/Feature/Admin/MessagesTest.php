@@ -69,7 +69,7 @@ class MessagesTest extends TestCase
             'body' => 'Is this free Saturday?',
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.messages.index', ['folder' => 'inbox']))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
@@ -90,7 +90,7 @@ class MessagesTest extends TestCase
         ]);
         User::factory()->create(['email' => 'member@example.com', 'name' => 'Member One']);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.messages.store'), [
                 'intent' => 'send',
                 'mode' => 'audience',
@@ -122,7 +122,7 @@ class MessagesTest extends TestCase
 
         $admin = User::factory()->create(['is_admin' => true]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.messages.store'), [
                 'intent' => 'send',
                 'mode' => 'single',
@@ -158,7 +158,7 @@ class MessagesTest extends TestCase
             'subscribed_at' => now(),
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.messages.store'), [
                 'intent' => 'send',
                 'mode' => 'audience',
@@ -203,7 +203,7 @@ class MessagesTest extends TestCase
             'phone' => '0712345678',
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->from(route('admin.messages.index', ['folder' => 'compose']))
             ->post(route('admin.messages.store'), [
                 'intent' => 'send',
@@ -236,7 +236,7 @@ class MessagesTest extends TestCase
             'phone' => '0712 345 678',
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.messages.index', ['folder' => 'compose', 'compose' => 'sms']))
             ->assertInertia(fn ($page) => $page
                 ->component('Admin/Messages/Index')
@@ -293,7 +293,7 @@ class MessagesTest extends TestCase
         $this->configureMobitech();
         $admin = User::factory()->create(['is_admin' => true]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.messages.store'), [
                 'mode' => 'single',
                 'channel' => 'sms',
@@ -319,7 +319,7 @@ class MessagesTest extends TestCase
         ]);
         $admin = User::factory()->create(['is_admin' => true]);
 
-        $response = $this->actingAs($admin)
+        $response = $this->actingAsAdmin($admin)
             ->post(route('admin.messages.store'), [
                 'mode' => 'single',
                 'channel' => 'sms',
@@ -360,7 +360,7 @@ class MessagesTest extends TestCase
         User::factory()->create(['name' => 'Second', 'phone' => '0112345678']);
         User::factory()->create(['phone' => 'invalid']);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.messages.store'), [
                 'mode' => 'audience',
                 'channel' => 'sms',
@@ -387,7 +387,7 @@ class MessagesTest extends TestCase
     {
         $admin = User::factory()->create(['is_admin' => true]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.messages.store'), [
                 'intent' => 'draft',
                 'mode' => 'audience',

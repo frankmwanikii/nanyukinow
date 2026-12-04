@@ -14,7 +14,7 @@ class AdminPaymentSettingsTest extends TestCase
     {
         $admin = User::factory()->create(['is_admin' => true]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.settings.index'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
@@ -34,9 +34,9 @@ class AdminPaymentSettingsTest extends TestCase
     {
         $admin = User::factory()->create(['is_admin' => true]);
 
-        $this->actingAs($admin)->get(route('admin.settings.index'))->assertOk();
+        $this->actingAsAdmin($admin)->get(route('admin.settings.index'))->assertOk();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.settings.update'), [
                 'settings' => [
                     ['key' => 'mobile_money_provider', 'value' => 'intasend'],
@@ -55,9 +55,9 @@ class AdminPaymentSettingsTest extends TestCase
     {
         $admin = User::factory()->create(['is_admin' => true]);
 
-        $this->actingAs($admin)->get(route('admin.settings.index'))->assertOk();
+        $this->actingAsAdmin($admin)->get(route('admin.settings.index'))->assertOk();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.settings.update'), [
                 'settings' => [
                     ['key' => 'mobile_money_provider', 'value' => 'palpluss'],
@@ -81,9 +81,9 @@ class AdminPaymentSettingsTest extends TestCase
     {
         $admin = User::factory()->create(['is_admin' => true]);
 
-        $this->actingAs($admin)->get(route('admin.settings.index'))->assertOk();
+        $this->actingAsAdmin($admin)->get(route('admin.settings.index'))->assertOk();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.settings.update'), [
                 'settings' => [
                     ['key' => 'paypal_mode', 'value' => 'live'],

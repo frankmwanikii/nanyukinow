@@ -3,6 +3,8 @@
 namespace Tests;
 
 use App\Http\Middleware\EnsureSitePreviewAccess;
+use App\Models\User;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
@@ -19,5 +21,21 @@ abstract class TestCase extends BaseTestCase
         $this->withoutMiddleware(PreventRequestForgery::class);
         // Preview lock would 404 the public site whenever the setting is on.
         $this->withoutMiddleware(EnsureSitePreviewAccess::class);
+    }
+
+    /**
+     * Authenticate as staff on the dedicated admin guard.
+     */
+    protected function actingAsAdmin(Authenticatable $user): static
+    {
+        return $this->actingAs($user, 'admin');
+    }
+
+    protected function adminUser(array $attributes = []): User
+    {
+        return User::factory()->create([
+            'is_admin' => true,
+            ...$attributes,
+        ]);
     }
 }

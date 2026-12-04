@@ -72,7 +72,9 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'auth' => function () use ($request, $isAdminArea) {
-                $user = $request->user();
+                $user = $isAdminArea
+                    ? $request->user('admin')
+                    : $request->user('web');
 
                 if (! $user) {
                     return ['user' => null];
@@ -133,7 +135,7 @@ class HandleInertiaRequests extends Middleware
                     ];
                 }
 
-                return MemberNotifications::forUser($request->user());
+                return MemberNotifications::forUser($request->user('web'));
             },
             'messages' => function () use ($request, $isAdminArea) {
                 if ($isAdminArea) {
@@ -143,7 +145,7 @@ class HandleInertiaRequests extends Middleware
                     ];
                 }
 
-                return MemberMessages::forUser($request->user());
+                return MemberMessages::forUser($request->user('web'));
             },
             'mapProvider' => function () {
                 $value = SiteSetting::getValue('map_provider', 'google');
@@ -200,7 +202,7 @@ class HandleInertiaRequests extends Middleware
                 }
             },
             'adminInbox' => function () use ($request, $isAdminArea) {
-                if (! $isAdminArea || ! $request->user()?->is_admin) {
+                if (! $isAdminArea || ! $request->user('admin')?->is_admin) {
                     return [
                         'unread_count' => 0,
                         'message_unread' => 0,
@@ -213,7 +215,7 @@ class HandleInertiaRequests extends Middleware
                 return AdminNotifications::inbox();
             },
             'pendingClaims' => function () use ($request) {
-                if (! $request->user()?->is_admin) {
+                if (! $request->user('admin')?->is_admin) {
                     return 0;
                 }
 
@@ -226,7 +228,7 @@ class HandleInertiaRequests extends Middleware
                 }
             },
             'pendingVerifications' => function () use ($request) {
-                if (! $request->user()?->is_admin) {
+                if (! $request->user('admin')?->is_admin) {
                     return 0;
                 }
 
@@ -239,7 +241,7 @@ class HandleInertiaRequests extends Middleware
                 }
             },
             'pendingReports' => function () use ($request) {
-                if (! $request->user()?->is_admin) {
+                if (! $request->user('admin')?->is_admin) {
                     return 0;
                 }
 
@@ -252,7 +254,7 @@ class HandleInertiaRequests extends Middleware
                 }
             },
             'pendingReviews' => function () use ($request) {
-                if (! $request->user()?->is_admin) {
+                if (! $request->user('admin')?->is_admin) {
                     return 0;
                 }
 
@@ -265,7 +267,7 @@ class HandleInertiaRequests extends Middleware
                 }
             },
             'inboxMessages' => function () use ($request) {
-                if (! $request->user()?->is_admin) {
+                if (! $request->user('admin')?->is_admin) {
                     return 0;
                 }
 
@@ -278,7 +280,7 @@ class HandleInertiaRequests extends Middleware
                 }
             },
             'openTickets' => function () use ($request) {
-                if (! $request->user()?->is_admin) {
+                if (! $request->user('admin')?->is_admin) {
                     return 0;
                 }
 

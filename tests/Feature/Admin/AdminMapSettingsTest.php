@@ -15,7 +15,7 @@ class AdminMapSettingsTest extends TestCase
     {
         $admin = User::factory()->create(['is_admin' => true]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.settings.index'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
@@ -38,9 +38,9 @@ class AdminMapSettingsTest extends TestCase
     {
         $admin = User::factory()->create(['is_admin' => true]);
 
-        $this->actingAs($admin)->get(route('admin.settings.index'))->assertOk();
+        $this->actingAsAdmin($admin)->get(route('admin.settings.index'))->assertOk();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.settings.update'), [
                 'settings' => [
                     ['key' => 'map_provider', 'value' => 'google'],
@@ -54,7 +54,7 @@ class AdminMapSettingsTest extends TestCase
             'value' => 'AIzaSyTestMapsKeyFromAdmin',
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('home'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
@@ -66,9 +66,9 @@ class AdminMapSettingsTest extends TestCase
     {
         $admin = User::factory()->create(['is_admin' => true]);
 
-        $this->actingAs($admin)->get(route('admin.settings.index'))->assertOk();
+        $this->actingAsAdmin($admin)->get(route('admin.settings.index'))->assertOk();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.settings.update'), [
                 'settings' => [
                     ['key' => 'foursquare_api_key', 'value' => 'fsq-test-service-key'],
@@ -81,7 +81,7 @@ class AdminMapSettingsTest extends TestCase
             'value' => 'fsq-test-service-key',
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('home'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
@@ -93,9 +93,9 @@ class AdminMapSettingsTest extends TestCase
     {
         $admin = User::factory()->create(['is_admin' => true]);
 
-        $this->actingAs($admin)->get(route('admin.settings.index'))->assertOk();
+        $this->actingAsAdmin($admin)->get(route('admin.settings.index'))->assertOk();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.settings.update'), [
                 'settings' => [
                     ['key' => 'map_provider', 'value' => 'leaflet'],
@@ -109,14 +109,14 @@ class AdminMapSettingsTest extends TestCase
             'value' => 'leaflet',
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('home'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->where('mapProvider', 'leaflet')
                 ->etc());
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('explore'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
@@ -128,9 +128,9 @@ class AdminMapSettingsTest extends TestCase
     {
         $admin = User::factory()->create(['is_admin' => true]);
 
-        $this->actingAs($admin)->get(route('admin.settings.index'))->assertOk();
+        $this->actingAsAdmin($admin)->get(route('admin.settings.index'))->assertOk();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.settings.update'), [
                 'settings' => [
                     ['key' => 'map_provider', 'value' => 'leaflet'],

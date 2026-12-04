@@ -97,7 +97,7 @@ class ListingSlugTest extends TestCase
             'claim_status' => 'claimed',
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.listings.update', $listing->slug), [
                 'title' => 'Frayo',
                 'slug' => 'untitled-draft-draft-2',
@@ -142,7 +142,7 @@ class ListingSlugTest extends TestCase
             'claim_status' => 'claimed',
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.listings.update', $listing->slug), [
                 'title' => 'Fraittech',
                 'slug' => 'listing-2',

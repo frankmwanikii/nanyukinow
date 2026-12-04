@@ -102,7 +102,7 @@ class AdminClaimsTest extends TestCase
             'status' => ListingClaim::STATUS_PENDING,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.claims.index'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
@@ -132,7 +132,7 @@ class AdminClaimsTest extends TestCase
             'status' => ListingClaim::STATUS_PENDING,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.claims.approve', $claim), [
                 'admin_notes' => 'Documents look good.',
             ])
@@ -174,7 +174,7 @@ class AdminClaimsTest extends TestCase
             'status' => ListingClaim::STATUS_PENDING,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.claims.approve', $claim))
             ->assertRedirect(route('admin.claims.index', ['status' => 'pending']));
 
@@ -201,7 +201,7 @@ class AdminClaimsTest extends TestCase
             'status' => ListingClaim::STATUS_PENDING,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.claims.reject', $claim), [
                 'admin_notes' => 'Insufficient proof of ownership.',
             ])
@@ -232,7 +232,7 @@ class AdminClaimsTest extends TestCase
             'status' => ListingClaim::STATUS_PENDING,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page

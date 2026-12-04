@@ -17,7 +17,7 @@ class AdminSmsSettingsTest extends TestCase
     {
         $admin = User::factory()->create(['is_admin' => true]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.settings.index'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
@@ -35,9 +35,9 @@ class AdminSmsSettingsTest extends TestCase
     {
         $admin = User::factory()->create(['is_admin' => true]);
 
-        $this->actingAs($admin)->get(route('admin.settings.index'))->assertOk();
+        $this->actingAsAdmin($admin)->get(route('admin.settings.index'))->assertOk();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.settings.update'), [
                 'settings' => [
                     ['key' => 'mobitech_api_key', 'value' => 'admin-saved-mobitech-key'],
@@ -76,9 +76,9 @@ class AdminSmsSettingsTest extends TestCase
     {
         $admin = User::factory()->create(['is_admin' => true]);
 
-        $this->actingAs($admin)->get(route('admin.settings.index'))->assertOk();
+        $this->actingAsAdmin($admin)->get(route('admin.settings.index'))->assertOk();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.settings.update'), [
                 'settings' => [
                     ['key' => 'mobitech_api_key', 'value' => 'settings-key-for-send'],
@@ -116,7 +116,7 @@ class AdminSmsSettingsTest extends TestCase
     {
         $admin = User::factory()->create(['is_admin' => true]);
 
-        $this->actingAs($admin)->get(route('admin.settings.index'))->assertOk();
+        $this->actingAsAdmin($admin)->get(route('admin.settings.index'))->assertOk();
 
         SiteSetting::query()->where('key', 'mobitech_base_url')->update([
             'value' => 'ttps://textapi.mobitechtechnologies.com',

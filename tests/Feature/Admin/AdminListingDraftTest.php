@@ -21,7 +21,7 @@ class AdminListingDraftTest extends TestCase
             'sort_order' => 1,
         ]);
 
-        $create = $this->actingAs($admin)->postJson(route('admin.listings.draft'), [
+        $create = $this->actingAsAdmin($admin)->postJson(route('admin.listings.draft'), [
             'category_id' => $category->id,
             'title' => 'Admin Cafe Draft',
             'location' => 'Nanyuki',
@@ -35,7 +35,7 @@ class AdminListingDraftTest extends TestCase
         $this->assertNotNull($id);
         $this->assertNotEmpty($slug);
 
-        $this->actingAs($admin)->postJson(route('admin.listings.draft.update', $slug), [
+        $this->actingAsAdmin($admin)->postJson(route('admin.listings.draft.update', $slug), [
             'category_id' => $category->id,
             'title' => 'Admin Cafe Draft Updated',
             'location' => 'Nanyuki, Timau',
@@ -79,7 +79,7 @@ class AdminListingDraftTest extends TestCase
             'priority' => 1,
         ]);
 
-        $this->actingAs($admin)->postJson(route('admin.listings.draft.update', $listing), [
+        $this->actingAsAdmin($admin)->postJson(route('admin.listings.draft.update', $listing), [
             'category_id' => $category->id,
             'title' => 'Should Not Save',
             'tier' => 'free',

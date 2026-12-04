@@ -113,7 +113,7 @@ class MembershipFlowTest extends TestCase
         $this->assertSame('mpesa', $upgrade->payment_method);
         $this->assertSame('month', $upgrade->billing_period);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.upgrades.approve', $upgrade))
             ->assertRedirect();
 
@@ -194,7 +194,7 @@ class MembershipFlowTest extends TestCase
             'payment_method' => 'mpesa',
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.upgrades.approve', $upgrade))
             ->assertRedirect();
 

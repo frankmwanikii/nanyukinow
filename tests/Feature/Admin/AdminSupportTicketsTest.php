@@ -48,7 +48,7 @@ class AdminSupportTicketsTest extends TestCase
             'subject' => 'Already answered',
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.tickets.index'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
@@ -79,7 +79,7 @@ class AdminSupportTicketsTest extends TestCase
             'attachment_size' => 120,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.tickets.show', $ticket))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
@@ -88,7 +88,7 @@ class AdminSupportTicketsTest extends TestCase
                 ->where('ticket.has_attachment', true)
                 ->where('ticket.attachment.name', 'receipt.pdf'));
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.tickets.attachment', $ticket))
             ->assertOk();
     }
@@ -103,7 +103,7 @@ class AdminSupportTicketsTest extends TestCase
             'status' => SupportTicket::STATUS_OPEN,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.tickets.reply', $ticket), [
                 'admin_reply' => 'Thanks for writing in. We fixed the listing editor.',
             ])
@@ -130,7 +130,7 @@ class AdminSupportTicketsTest extends TestCase
         $member = User::factory()->create();
         $ticket = SupportTicket::factory()->for($member)->create();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.tickets.reply', $ticket), [
                 'admin_reply' => 'All set on our side.',
                 'close' => true,
@@ -151,20 +151,20 @@ class AdminSupportTicketsTest extends TestCase
             'status' => SupportTicket::STATUS_OPEN,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.tickets.close', $ticket))
             ->assertRedirect(route('admin.tickets.show', $ticket));
 
         $this->assertSame(SupportTicket::STATUS_CLOSED, $ticket->fresh()->status);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.tickets.reopen', $ticket))
             ->assertRedirect(route('admin.tickets.show', $ticket));
 
         $this->assertSame(SupportTicket::STATUS_OPEN, $ticket->fresh()->status);
         $this->assertNull($ticket->fresh()->closed_at);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->delete(route('admin.tickets.destroy', $ticket))
             ->assertRedirect(route('admin.tickets.index'));
 
@@ -176,7 +176,7 @@ class AdminSupportTicketsTest extends TestCase
         $admin = User::factory()->create(['is_admin' => true]);
         $ticket = SupportTicket::factory()->create();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->from(route('admin.tickets.show', $ticket))
             ->post(route('admin.tickets.reply', $ticket), [
                 'admin_reply' => '',

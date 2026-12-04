@@ -43,7 +43,7 @@ class ListingRequestChangesTest extends TestCase
             'claim_status' => 'claimed',
         ]);
 
-        $response = $this->actingAs($admin)->post(
+        $response = $this->actingAsAdmin($admin)->post(
             route('admin.listings.request-changes', $listing->slug),
             [
                 'review_notes' => 'Add clearer bedroom photos.',
@@ -86,12 +86,12 @@ class ListingRequestChangesTest extends TestCase
             'is_published' => false,
         ]);
 
-        $this->actingAs($admin)->post(
+        $this->actingAsAdmin($admin)->post(
             route('admin.listings.request-changes', $listing->slug),
             ['review_notes' => ''],
         )->assertSessionHasErrors('review_notes');
 
-        $this->actingAs($admin)->from(route('admin.listings.edit', $listing->slug))
+        $this->actingAsAdmin($admin)->from(route('admin.listings.edit', $listing->slug))
             ->post(route('admin.listings.request-changes', $listing->slug), [
                 'review_notes' => 'Please add a phone number.',
             ])

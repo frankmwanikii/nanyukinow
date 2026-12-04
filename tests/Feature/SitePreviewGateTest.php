@@ -87,7 +87,7 @@ class SitePreviewGateTest extends TestCase
             ])
             ->assertRedirect(route('admin.dashboard'));
 
-        $this->assertAuthenticated();
+        $this->assertAuthenticated('admin');
         $this->assertTrue(session('site_preview_unlocked'));
 
         $this->get(route('admin.dashboard'))

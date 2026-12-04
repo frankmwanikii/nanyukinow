@@ -116,7 +116,7 @@ class GoldListTest extends TestCase
         $listing = $this->makeListing('pinned-cafe', 2);
         GoldListEntry::factory()->forListing($listing)->atPosition(0)->create();
 
-        $this->actingAs($this->admin())
+        $this->actingAsAdmin($this->admin())
             ->get(route('admin.gold-list.index'))
             ->assertOk()
             ->assertInertia(fn (AssertableInertia $page) => $page
@@ -130,7 +130,7 @@ class GoldListTest extends TestCase
     {
         $listing = $this->makeListing('new-pin', 2);
 
-        $this->actingAs($this->admin())
+        $this->actingAsAdmin($this->admin())
             ->post(route('admin.gold-list.store'), [
                 'listing_id' => $listing->id,
             ])
@@ -147,7 +147,7 @@ class GoldListTest extends TestCase
         $listing = $this->makeListing('dup-pin', 2);
         GoldListEntry::factory()->forListing($listing)->atPosition(0)->create();
 
-        $this->actingAs($this->admin())
+        $this->actingAsAdmin($this->admin())
             ->from(route('admin.gold-list.index'))
             ->post(route('admin.gold-list.store'), [
                 'listing_id' => $listing->id,
@@ -167,7 +167,7 @@ class GoldListTest extends TestCase
 
         $admin = $this->admin();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.gold-list.reorder'), [
                 'order' => [
                     ['id' => $entryA->id, 'position' => 1],
@@ -179,7 +179,7 @@ class GoldListTest extends TestCase
         $this->assertSame(1, $entryA->fresh()->position);
         $this->assertSame(0, $entryB->fresh()->position);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->delete(route('admin.gold-list.destroy', $entryA))
             ->assertRedirect();
 

@@ -18,7 +18,7 @@ class ListingEditLockTest extends TestCase
     {
         [$admin, $listing] = $this->adminAndListing();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.listings.edit', $listing))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
@@ -115,7 +115,7 @@ class ListingEditLockTest extends TestCase
         [$admin, $listing] = $this->adminAndListing('Alice Admin');
         ListingEditLock::acquire($listing, $admin);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.listings.index'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page

@@ -22,7 +22,7 @@ class AdminMemberProfileTest extends TestCase
             'phone' => '0712345678',
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.users.show', $member))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
@@ -56,7 +56,7 @@ class AdminMemberProfileTest extends TestCase
             'tier' => 'free',
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.users.show', ['user' => $member, 'tab' => 'listings']))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
@@ -86,7 +86,7 @@ class AdminMemberProfileTest extends TestCase
             'reviewed_by' => $admin->id,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.users.show', ['user' => $member, 'tab' => 'payments']))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
@@ -109,7 +109,7 @@ class AdminMemberProfileTest extends TestCase
         ]);
         $file = UploadedFile::fake()->image('avatar.jpg', 200, 200);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.users.update', $member), [
                 '_method' => 'put',
                 'name' => 'New Name',
@@ -136,7 +136,7 @@ class AdminMemberProfileTest extends TestCase
         PricingPlan::ensureDefaults();
         $plan = PricingPlan::query()->where('key', 'premium')->firstOrFail();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.pricing.edit', $plan))
             ->assertOk()
             ->assertInertia(fn ($page) => $page

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Support\AdminArea;
+use App\Support\AuthSession;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,7 +16,7 @@ class AuthController extends Controller
 {
     public function create(): Response|RedirectResponse
     {
-        if (Auth::check() && Auth::user()?->isAdmin()) {
+        if (Auth::guard('admin')->check() && Auth::guard('admin')->user()?->isAdmin()) {
             return redirect()->route('admin.dashboard');
         }
 
@@ -35,14 +36,17 @@ class AuthController extends Controller
         $login = $credentials['login'];
         $field = filter_var($login, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
 
-        if (! Auth::attempt([$field => $login, 'password' => $credentials['password']], $request->boolean('remember'))) {
+        if (! Auth::guard('admin')->attempt(
+            [$field => $login, 'password' => $credentials['password']],
+            $request->boolean('remember'),
+        )) {
             throw ValidationException::withMessages([
                 'login' => 'These credentials do not match our records.',
             ]);
         }
 
-        if (! Auth::user()?->isAdmin()) {
-            Auth::logout();
+        if (! Auth::guard('admin')->user()?->isAdmin()) {
+            Auth::guard('admin')->logout();
 
             throw ValidationException::withMessages([
                 'login' => 'This account does not have admin access.',
@@ -73,10 +77,7 @@ class AuthController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
-        Auth::guard('web')->logout();
-
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        AuthSession::logout($request, 'admin');
 
         return redirect()->route('admin.login');
     }

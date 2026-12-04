@@ -55,7 +55,7 @@ class AdminSearchTest extends TestCase
             'location' => 'Nanyuki',
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.search', ['q' => 'Lodge']))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
@@ -86,7 +86,7 @@ class AdminSearchTest extends TestCase
             'is_published' => true,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->getJson(route('admin.search.suggest', ['q' => 'Cedar']))
             ->assertOk()
             ->assertJsonPath('groups.0.key', 'listings')
@@ -97,7 +97,7 @@ class AdminSearchTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->getJson(route('admin.search.suggest', ['q' => 'C']))
             ->assertOk()
             ->assertExactJson(['groups' => []]);
@@ -107,7 +107,7 @@ class AdminSearchTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->getJson(route('admin.search.suggest', ['q' => 'settings']))
             ->assertOk()
             ->assertJsonPath('groups.0.key', 'go')
@@ -119,7 +119,7 @@ class AdminSearchTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.search', ['q' => 'flags']))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
@@ -151,7 +151,7 @@ class AdminSearchTest extends TestCase
         ];
 
         foreach ($cases as $query => [$title, $href]) {
-            $this->actingAs($admin)
+            $this->actingAsAdmin($admin)
                 ->getJson(route('admin.search.suggest', ['q' => $query]))
                 ->assertOk()
                 ->assertJsonPath('groups.0.key', 'go')

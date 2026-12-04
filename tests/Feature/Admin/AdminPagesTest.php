@@ -15,7 +15,7 @@ class AdminPagesTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.pages.index'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
@@ -29,7 +29,7 @@ class AdminPagesTest extends TestCase
         SitePage::ensureDefaults();
         $home = SitePage::query()->where('slug', 'home')->firstOrFail();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.pages.update', $home), [
                 'title' => 'Home',
                 'meta_title' => 'Nanyuki Now Home',
@@ -58,7 +58,7 @@ class AdminPagesTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.settings.index'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page

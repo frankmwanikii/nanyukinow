@@ -59,7 +59,7 @@ class ClaimPlanGraceTest extends TestCase
             'status' => ListingClaim::STATUS_PENDING,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.claims.approve', $claim))
             ->assertRedirect();
 
@@ -95,7 +95,7 @@ class ClaimPlanGraceTest extends TestCase
             'status' => ListingClaim::STATUS_PENDING,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.claims.approve', $claim))
             ->assertRedirect();
 

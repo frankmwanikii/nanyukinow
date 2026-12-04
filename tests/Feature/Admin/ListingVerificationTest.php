@@ -63,7 +63,7 @@ class ListingVerificationTest extends TestCase
         $listing = $this->makeListing($owner);
         $this->makePendingVerification($listing, $owner);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.verifications.index'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
@@ -83,7 +83,7 @@ class ListingVerificationTest extends TestCase
         $listing = $this->makeListing($owner);
         $verification = $this->makePendingVerification($listing, $owner);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.verifications.approve', $verification), [
                 'admin_notes' => 'Documents match.',
                 'notify_owner' => true,
@@ -117,7 +117,7 @@ class ListingVerificationTest extends TestCase
         $listing = $this->makeListing($owner);
         $verification = $this->makePendingVerification($listing, $owner);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.verifications.reject', $verification), [
                 'admin_notes' => 'License is expired.',
                 'notify_owner' => true,
@@ -147,7 +147,7 @@ class ListingVerificationTest extends TestCase
         $listing = $this->makeListing($owner);
         $verification = $this->makePendingVerification($listing, $owner);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.verifications.reject', $verification), [
                 'admin_notes' => '',
             ])
@@ -175,7 +175,7 @@ class ListingVerificationTest extends TestCase
             'status' => ListingVerification::STATUS_PENDING,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.verifications.approve', $first), [
                 'notify_owner' => false,
             ])
@@ -194,7 +194,7 @@ class ListingVerificationTest extends TestCase
         $listing = $this->makeListing($owner);
         $this->makePendingVerification($listing, $owner);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page

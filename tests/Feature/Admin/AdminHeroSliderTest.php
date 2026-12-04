@@ -40,7 +40,7 @@ class AdminHeroSliderTest extends TestCase
     {
         $admin = User::factory()->create(['is_admin' => true]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.hero-slider.index'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
@@ -53,7 +53,7 @@ class AdminHeroSliderTest extends TestCase
     {
         $admin = User::factory()->create(['is_admin' => true]);
 
-        $this->actingAs($admin)->get(route('admin.hero-slider.index'))->assertOk();
+        $this->actingAsAdmin($admin)->get(route('admin.hero-slider.index'))->assertOk();
 
         $payload = [
             'slides' => [
@@ -80,7 +80,7 @@ class AdminHeroSliderTest extends TestCase
             ],
         ];
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.hero-slider.update'), $payload)
             ->assertRedirect()
             ->assertSessionHas('success');
@@ -100,9 +100,9 @@ class AdminHeroSliderTest extends TestCase
     {
         $admin = User::factory()->create(['is_admin' => true]);
 
-        $this->actingAs($admin)->get(route('admin.hero-slider.index'))->assertOk();
+        $this->actingAsAdmin($admin)->get(route('admin.hero-slider.index'))->assertOk();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.hero-slider.update'), [
                 'slides' => [[
                     'id' => 'hidden-both',
@@ -127,9 +127,9 @@ class AdminHeroSliderTest extends TestCase
         $admin = User::factory()->create(['is_admin' => true]);
         $image = UploadedFile::fake()->image('hero.jpg', 1200, 800);
 
-        $this->actingAs($admin)->get(route('admin.hero-slider.index'))->assertOk();
+        $this->actingAsAdmin($admin)->get(route('admin.hero-slider.index'))->assertOk();
 
-        $response = $this->actingAs($admin)
+        $response = $this->actingAsAdmin($admin)
             ->postJson(route('admin.hero-slider.upload'), [
                 'image' => $image,
             ]);
@@ -147,9 +147,9 @@ class AdminHeroSliderTest extends TestCase
     {
         $admin = User::factory()->create(['is_admin' => true]);
 
-        $this->actingAs($admin)->get(route('admin.hero-slider.index'))->assertOk();
+        $this->actingAsAdmin($admin)->get(route('admin.hero-slider.index'))->assertOk();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->from(route('admin.hero-slider.index'))
             ->put(route('admin.hero-slider.update'), [
                 'slides' => [

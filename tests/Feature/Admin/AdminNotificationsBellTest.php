@@ -64,7 +64,7 @@ class AdminNotificationsBellTest extends TestCase
             'body' => 'Do you have a table tonight?',
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
@@ -97,7 +97,7 @@ class AdminNotificationsBellTest extends TestCase
             'body' => 'Hello there',
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->from(route('admin.dashboard'))
             ->post(route('admin.messages.read-all'))
             ->assertRedirect(route('admin.dashboard'));

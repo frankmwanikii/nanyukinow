@@ -63,7 +63,7 @@ class AdminListingReviewTest extends TestCase
             'body' => 'Pending wildlife review.',
         ]);
 
-        $this->actingAs($this->admin())
+        $this->actingAsAdmin($this->admin())
             ->get(route('admin.reviews.index', ['status' => 'all']))
             ->assertOk()
             ->assertInertia(fn (AssertableInertia $page) => $page
@@ -73,7 +73,7 @@ class AdminListingReviewTest extends TestCase
                 ->where('counts.published', 1)
                 ->where('counts.all', 2));
 
-        $this->actingAs($this->admin())
+        $this->actingAsAdmin($this->admin())
             ->get(route('admin.reviews.index', ['status' => 'unpublished']))
             ->assertOk()
             ->assertInertia(fn (AssertableInertia $page) => $page
@@ -98,21 +98,21 @@ class AdminListingReviewTest extends TestCase
 
         $admin = $this->admin();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.reviews.publish', $review))
             ->assertRedirect();
 
         $this->assertTrue($review->fresh()->is_published);
         $this->assertSame(5.0, (float) $listing->fresh()->rating);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->post(route('admin.reviews.unpublish', $review))
             ->assertRedirect();
 
         $this->assertFalse($review->fresh()->is_published);
         $this->assertNull($listing->fresh()->rating);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->delete(route('admin.reviews.destroy', $review))
             ->assertRedirect();
 
@@ -129,7 +129,7 @@ class AdminListingReviewTest extends TestCase
             'body' => 'Dashboard review row.',
         ]);
 
-        $this->actingAs($this->admin())
+        $this->actingAsAdmin($this->admin())
             ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertInertia(fn (AssertableInertia $page) => $page

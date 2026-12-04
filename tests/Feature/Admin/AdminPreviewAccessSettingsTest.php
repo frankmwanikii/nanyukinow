@@ -17,7 +17,7 @@ class AdminPreviewAccessSettingsTest extends TestCase
 
         $admin = User::factory()->create(['is_admin' => true]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->get(route('admin.settings.index'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
@@ -36,11 +36,11 @@ class AdminPreviewAccessSettingsTest extends TestCase
 
         $admin = User::factory()->create(['is_admin' => true]);
 
-        $this->actingAs($admin)->get(route('admin.settings.index'))->assertOk();
+        $this->actingAsAdmin($admin)->get(route('admin.settings.index'))->assertOk();
 
         $this->get('/')->assertNotFound();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.settings.update'), [
                 'settings' => [
                     ['key' => 'preview_gate_enabled', 'value' => '0'],
@@ -62,7 +62,7 @@ class AdminPreviewAccessSettingsTest extends TestCase
 
         $admin = User::factory()->create(['is_admin' => true]);
 
-        $this->actingAs($admin)->get(route('admin.settings.index'))->assertOk();
+        $this->actingAsAdmin($admin)->get(route('admin.settings.index'))->assertOk();
 
         SiteSetting::query()
             ->where('key', 'preview_gate_enabled')
@@ -71,7 +71,7 @@ class AdminPreviewAccessSettingsTest extends TestCase
 
         $this->get('/')->assertOk();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->put(route('admin.settings.update'), [
                 'settings' => [
                     ['key' => 'preview_gate_enabled', 'value' => '1'],

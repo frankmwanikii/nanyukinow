@@ -31,7 +31,7 @@ class AdminUserDeleteTest extends TestCase
             'last_activity' => time(),
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->delete(route('admin.users.destroy', $member))
             ->assertRedirect(route('admin.users.index'))
             ->assertSessionHas('success');
@@ -106,7 +106,7 @@ class AdminUserDeleteTest extends TestCase
             'status' => ListingClaim::STATUS_PENDING,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->delete(route('admin.users.destroy', $member))
             ->assertRedirect(route('admin.users.index'));
 
@@ -143,7 +143,7 @@ class AdminUserDeleteTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
 
-        $this->actingAs($admin)
+        $this->actingAsAdmin($admin)
             ->from(route('admin.users.show', $admin))
             ->delete(route('admin.users.destroy', $admin))
             ->assertRedirect(route('admin.users.show', $admin))
