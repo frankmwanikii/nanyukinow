@@ -11,7 +11,12 @@ import { useConfirm } from '@/Components/ConfirmDialog';
 import Pagination, {
     useClientPagination,
 } from '@/Components/site/Pagination';
-import { ListMark, PlusMark, UpgradePlansMark } from '@/Components/site/Mark';
+import {
+    ListMark,
+    PlusMark,
+    UpgradePlansMark,
+    VerifiedMark,
+} from '@/Components/site/Mark';
 import { Head, Link, router } from '@inertiajs/react';
 
 const PAGE_SIZE = 10;
@@ -190,15 +195,22 @@ export default function Index({ plan, listings = [] }) {
                                                             )}
                                                         </div>
                                                         <div className="min-w-0">
-                                                            <p className="truncate text-sm font-semibold text-olive-950 dark:text-olive-50">
-                                                                {listing.title || 'Untitled'}
+                                                            <p className="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-olive-950 dark:text-olive-50">
+                                                                <span className="truncate">
+                                                                    {listing.title || 'Untitled'}
+                                                                </span>
+                                                                {listing.is_verified ? (
+                                                                    <span
+                                                                        className="inline-flex shrink-0"
+                                                                        aria-label="Verified listing"
+                                                                    >
+                                                                        <VerifiedMark className="h-4 w-4 text-[#0095F6]" />
+                                                                    </span>
+                                                                ) : null}
                                                             </p>
-                                                            {listing.is_verified ? (
-                                                                <p className="mt-0.5 truncate text-xs font-medium text-sky-700 dark:text-sky-300">
-                                                                    Verified
-                                                                </p>
-                                                            ) : listing.verification_status ===
-                                                              'pending' ? (
+                                                            {!listing.is_verified &&
+                                                            listing.verification_status ===
+                                                                'pending' ? (
                                                                 <p className="mt-0.5 truncate text-xs text-amber-700 dark:text-amber-300">
                                                                     Verification pending
                                                                 </p>
