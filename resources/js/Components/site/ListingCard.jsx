@@ -191,7 +191,7 @@ export default function ListingCard({
 
     return (
         <article
-            className={`group flex h-full min-w-0 max-w-full flex-col overflow-hidden rounded-2xl border border-olive-900/15 bg-white ${
+            className={`group flex h-full min-w-0 max-w-full flex-col overflow-hidden rounded-2xl border border-olive-900/15 bg-earth-sand ${
                 featured ? 'border-olive-900/25' : ''
             } ${className}`}
             aria-hidden={inert ? true : undefined}
@@ -259,7 +259,7 @@ export default function ListingCard({
 
                 <div
                     className={`relative z-10 flex min-w-0 flex-1 flex-col gap-2.5 px-3 py-3 sm:gap-3 sm:px-4 sm:py-4 ${
-                        oliveFooter ? 'bg-olive-700 text-white' : 'bg-white text-earth-dusk'
+                        oliveFooter ? 'bg-olive-700 text-white' : 'bg-earth-sand text-earth-dusk'
                     }`}
                 >
                     <div className="flex min-w-0 items-start gap-2.5 sm:gap-3">
