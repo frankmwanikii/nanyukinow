@@ -4,6 +4,57 @@ import { ForwardMark } from '@/Components/site/Mark';
 import { Link, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
+const PHONE_FORMAT_ERROR =
+    'Use a valid Kenyan mobile number, for example 07XX XXX XXX.';
+
+function digitsOnly(value) {
+    return String(value || '')
+        .replace(/[^\d]/g, '')
+        .slice(0, 12);
+}
+
+/** Matches MobitechSms::normalizePhone for digit-only input. */
+function isKenyanMobile(digits) {
+    return /^(?:254|0)?([17]\d{8})$/.test(digits);
+}
+
+/** True while the value could still become a valid Kenya mobile. */
+function canBecomeKenyanMobile(digits) {
+    if (digits === '' || isKenyanMobile(digits)) {
+        return true;
+    }
+
+    if (/^0$/.test(digits)) {
+        return true;
+    }
+
+    if (/^0[17]\d{0,7}$/.test(digits)) {
+        return true;
+    }
+
+    if (/^254$/.test(digits) || /^25$/.test(digits) || /^2$/.test(digits)) {
+        return true;
+    }
+
+    if (/^254[17]\d{0,7}$/.test(digits)) {
+        return true;
+    }
+
+    if (/^[17]\d{0,7}$/.test(digits)) {
+        return true;
+    }
+
+    return false;
+}
+
+function phoneFieldError(digits) {
+    if (digits === '' || canBecomeKenyanMobile(digits)) {
+        return null;
+    }
+
+    return PHONE_FORMAT_ERROR;
+}
+
 export default function VerifyPhone({ status, phone: initialPhone = '', required = false }) {
     const { flash } = usePage().props;
     const [step, setStep] = useState(
@@ -18,7 +69,7 @@ export default function VerifyPhone({ status, phone: initialPhone = '', required
         flash?.status === 'phone-verification-code-sent';
 
     const phoneForm = useForm({
-        phone: String(initialPhone || '').replace(/[^\d]/g, ''),
+        phone: digitsOnly(initialPhone),
         required: required ? 1 : 0,
     });
 
@@ -26,8 +77,17 @@ export default function VerifyPhone({ status, phone: initialPhone = '', required
         code: '',
     });
 
+    const phoneIsValid = isKenyanMobile(phoneForm.data.phone);
+
     const sendCode = (e) => {
         e.preventDefault();
+
+        if (!isKenyanMobile(phoneForm.data.phone)) {
+            phoneForm.setError('phone', PHONE_FORMAT_ERROR);
+
+            return;
+        }
+
         phoneForm.clearErrors('phone');
         phoneForm.post(route('phone.verification.send'), {
             preserveScroll: true,
@@ -108,18 +168,22 @@ export default function VerifyPhone({ status, phone: initialPhone = '', required
                         autoComplete="tel"
                         value={phoneForm.data.phone}
                         onChange={(e) => {
-                            phoneForm.clearErrors('phone');
-                            phoneForm.setData(
-                                'phone',
-                                e.target.value.replace(/[^\d]/g, '').slice(0, 12),
-                            );
+                            const phone = digitsOnly(e.target.value);
+                            phoneForm.setData('phone', phone);
+
+                            const liveError = phoneFieldError(phone);
+                            if (liveError) {
+                                phoneForm.setError('phone', liveError);
+                            } else {
+                                phoneForm.clearErrors('phone');
+                            }
                         }}
                         error={phoneForm.errors.phone}
                         placeholder="07XX XXX XXX"
                     />
                     <button
                         type="submit"
-                        disabled={phoneForm.processing || !phoneForm.data.phone.trim()}
+                        disabled={phoneForm.processing || !phoneIsValid}
                         className="inline-flex w-full items-center justify-center gap-2 border border-olive-800 bg-olive-800 px-4 py-3.5 text-[15px] font-semibold text-white transition hover:border-mustard hover:bg-mustard hover:text-olive-950 disabled:cursor-not-allowed disabled:opacity-55"
                     >
                         {phoneForm.processing ? 'Sending…' : 'Send code'}
