@@ -9,8 +9,10 @@ use App\Notifications\ListingVerificationReviewedNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ListingVerificationController extends Controller
 {
@@ -74,6 +76,46 @@ class ListingVerificationController extends Controller
             'verification' => $verification->toAdminArray(),
             'counts' => $this->counts(),
         ]);
+    }
+
+    public function downloadDocument(
+        Request $request,
+        ListingVerification $verification,
+        int $index,
+    ): StreamedResponse {
+        $documents = collect($verification->documents ?? [])
+            ->filter(fn ($doc) => is_array($doc) && ! empty($doc['url']))
+            ->values();
+
+        abort_unless(isset($documents[$index]), 404);
+
+        /** @var array{url: string, name?: string, mime?: string|null} $document */
+        $document = $documents[$index];
+        $relative = $this->publicStorageRelative((string) $document['url']);
+
+        abort_unless(
+            $relative !== null && Storage::disk('public')->exists($relative),
+            404,
+        );
+
+        $name = filled($document['name'] ?? null)
+            ? (string) $document['name']
+            : basename($relative);
+        $mime = filled($document['mime'] ?? null)
+            ? (string) $document['mime']
+            : (Storage::disk('public')->mimeType($relative) ?: 'application/octet-stream');
+        $inline = $request->boolean('inline');
+
+        return Storage::disk('public')->response(
+            $relative,
+            $name,
+            [
+                'Content-Type' => $mime,
+                'X-Content-Type-Options' => 'nosniff',
+                'Cache-Control' => 'private, no-store',
+            ],
+            $inline ? 'inline' : 'attachment',
+        );
     }
 
     public function approve(Request $request, ListingVerification $verification): RedirectResponse
@@ -174,5 +216,18 @@ class ListingVerificationController extends Controller
             'approved' => (int) ($rows[ListingVerification::STATUS_APPROVED] ?? 0),
             'rejected' => (int) ($rows[ListingVerification::STATUS_REJECTED] ?? 0),
         ];
+    }
+
+    private function publicStorageRelative(string $url): ?string
+    {
+        $marker = '/storage/';
+        $pos = strpos($url, $marker);
+        if ($pos === false) {
+            return null;
+        }
+
+        $relative = substr($url, $pos + strlen($marker));
+
+        return $relative !== '' ? $relative : null;
     }
 }

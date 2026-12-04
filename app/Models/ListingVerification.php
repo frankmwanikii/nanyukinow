@@ -77,8 +77,13 @@ class ListingVerification extends Model
         $documents = collect($this->documents ?? [])
             ->filter(fn ($doc) => is_array($doc) && ! empty($doc['url']))
             ->values()
-            ->map(fn (array $doc) => [
+            ->map(fn (array $doc, int $index) => [
+                'index' => $index,
                 'url' => $doc['url'],
+                'download_url' => route('admin.verifications.documents.download', [
+                    'verification' => $this,
+                    'index' => $index,
+                ]),
                 'name' => $doc['name'] ?? basename((string) $doc['url']),
                 'mime' => $doc['mime'] ?? null,
                 'size' => $doc['size'] ?? null,

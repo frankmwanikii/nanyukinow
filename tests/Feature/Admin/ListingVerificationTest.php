@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Notifications\ListingVerificationReviewedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ListingVerificationTest extends TestCase
@@ -208,6 +209,108 @@ class ListingVerificationTest extends TestCase
 
         $this->actingAs($member)
             ->get(route('admin.verifications.index'))
+            ->assertRedirect(route('admin.login'));
+    }
+
+    public function test_admin_can_download_verification_document(): void
+    {
+        Storage::fake('public');
+
+        $admin = User::factory()->admin()->create();
+        $owner = User::factory()->create();
+        $listing = $this->makeListing($owner);
+
+        $relative = 'listings/verifications/permit.jpg';
+        Storage::disk('public')->put($relative, 'fake-image-bytes');
+
+        $verification = ListingVerification::query()->create([
+            'listing_id' => $listing->id,
+            'user_id' => $owner->id,
+            'proof_type' => 'business_permit',
+            'notes' => 'Attached trade license.',
+            'documents' => [
+                [
+                    'url' => '/storage/'.$relative,
+                    'name' => 'permit.jpg',
+                    'mime' => 'image/jpeg',
+                    'size' => 16,
+                ],
+            ],
+            'status' => ListingVerification::STATUS_PENDING,
+        ]);
+
+        $this->actingAsAdmin($admin)
+            ->get(route('admin.verifications.show', $verification))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Admin/Verifications/Show')
+                ->where('verification.documents.0.name', 'permit.jpg')
+                ->where(
+                    'verification.documents.0.download_url',
+                    route('admin.verifications.documents.download', [
+                        'verification' => $verification,
+                        'index' => 0,
+                    ]),
+                )
+                ->etc());
+
+        $download = $this->actingAsAdmin($admin)
+            ->get(route('admin.verifications.documents.download', [
+                'verification' => $verification,
+                'index' => 0,
+            ]))
+            ->assertOk();
+
+        $this->assertStringContainsString(
+            'attachment',
+            (string) $download->headers->get('content-disposition'),
+        );
+        $this->assertStringContainsString(
+            'permit.jpg',
+            (string) $download->headers->get('content-disposition'),
+        );
+
+        $inline = $this->actingAsAdmin($admin)
+            ->get(route('admin.verifications.documents.download', [
+                'verification' => $verification,
+                'index' => 0,
+                'inline' => 1,
+            ]))
+            ->assertOk();
+
+        $this->assertStringContainsString(
+            'inline',
+            (string) $inline->headers->get('content-disposition'),
+        );
+    }
+
+    public function test_admin_download_rejects_missing_document_index(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $owner = User::factory()->create();
+        $listing = $this->makeListing($owner);
+        $verification = $this->makePendingVerification($listing, $owner);
+
+        $this->actingAsAdmin($admin)
+            ->get(route('admin.verifications.documents.download', [
+                'verification' => $verification,
+                'index' => 9,
+            ]))
+            ->assertNotFound();
+    }
+
+    public function test_member_cannot_download_verification_document(): void
+    {
+        $member = User::factory()->create();
+        $owner = User::factory()->create();
+        $listing = $this->makeListing($owner);
+        $verification = $this->makePendingVerification($listing, $owner);
+
+        $this->actingAs($member)
+            ->get(route('admin.verifications.documents.download', [
+                'verification' => $verification,
+                'index' => 0,
+            ]))
             ->assertRedirect(route('admin.login'));
     }
 }

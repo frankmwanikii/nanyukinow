@@ -97,6 +97,9 @@ Route::prefix($adminPath)->name('admin.')->group(function () use ($adminPath) {
 
         Route::get('verifications', [ListingVerificationController::class, 'index'])->name('verifications.index');
         Route::get('verifications/{verification}', [ListingVerificationController::class, 'show'])->name('verifications.show');
+        Route::get('verifications/{verification}/documents/{index}', [ListingVerificationController::class, 'downloadDocument'])
+            ->whereNumber('index')
+            ->name('verifications.documents.download');
         Route::post('verifications/{verification}/approve', [ListingVerificationController::class, 'approve'])->name('verifications.approve');
         Route::post('verifications/{verification}/reject', [ListingVerificationController::class, 'reject'])->name('verifications.reject');
 
