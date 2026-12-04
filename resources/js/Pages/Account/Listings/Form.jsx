@@ -223,7 +223,7 @@ function categoryNameLabel(categoryKey) {
     const map = {
         eatDrink: 'Business / venue name',
         stay: 'Property / place name',
-        thingsToDo: 'Experience / activity name',
+        thingsToDo: 'Title',
         services: 'Service / business name',
         shopping: 'Shop / store name',
         properties: 'Property title',
