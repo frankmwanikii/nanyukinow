@@ -14,6 +14,7 @@ import Pagination, {
 import Modal from '@/Components/Modal';
 import CloseButton from '@/Components/site/CloseButton';
 import {
+    EmptyListingsMark,
     ForwardMark,
     ListMark,
     PlusMark,
@@ -351,22 +352,31 @@ export default function Index({ plan, listings = [] }) {
                     </div>
 
                     {listings.length === 0 ? (
-                        <div className="px-4 py-12 text-center sm:px-5">
-                            <p className="text-sm font-semibold text-olive-900 dark:text-olive-100">
-                                No listings yet
+                        <div className="bg-olive-800 px-4 py-14 text-center sm:px-5 sm:py-16">
+                            <EmptyListingsMark className="mx-auto h-12 w-12 text-white/85 sm:h-14 sm:w-14" />
+                            <p className="mt-3 font-display text-xl font-semibold tracking-tight text-white sm:text-2xl">
+                                Nothing here yet!
                             </p>
-                            <p className="mx-auto mt-1 max-w-sm text-sm text-olive-600 dark:text-olive-400">
+                            <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-white/75 sm:text-base">
                                 {plan.unlimited_listings
-                                    ? 'Admins can add as many listings as needed. Submit one for review to go live.'
-                                    : `Your plan includes ${plan.listing_limit} listing${plan.listing_limit === 1 ? '' : 's'}. Submit one for review to go live.`}
+                                    ? 'Add your first listing and submit it for review to go live.'
+                                    : `Your plan includes ${plan.listing_limit} listing${plan.listing_limit === 1 ? '' : 's'}. Add one and submit it for review to go live.`}
                             </p>
                             {plan.can_create ? (
                                 <Link
                                     href={route('account.listings.create')}
-                                    className="mt-5 inline-flex items-center gap-1.5 rounded-sm bg-olive-100 px-3.5 py-2 text-sm font-semibold text-olive-950 transition hover:bg-olive-200 dark:bg-olive-800 dark:text-olive-50"
+                                    className="mt-6 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md bg-mustard px-7 py-3 text-[15px] font-semibold text-olive-950 transition hover:bg-white"
                                 >
                                     <PlusMark className="h-4 w-4" />
                                     Add listing
+                                </Link>
+                            ) : plan.key !== 'premium' ? (
+                                <Link
+                                    href={route('account.upgrade')}
+                                    className="mt-6 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md bg-mustard px-7 py-3 text-[15px] font-semibold text-olive-950 transition hover:bg-white"
+                                >
+                                    <UpgradePlansMark className="h-4 w-4" />
+                                    Upgrade plan
                                 </Link>
                             ) : null}
                         </div>
