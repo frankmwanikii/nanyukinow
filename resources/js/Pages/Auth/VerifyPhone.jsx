@@ -187,24 +187,13 @@ export default function VerifyPhone({ status, phone: initialPhone = '', required
                     </p>
                 ) : null}
 
-                {required ? (
-                    <p>
-                        You need a verified mobile before you submit a listing
-                        for review. You can keep drafting meanwhile.
-                    </p>
-                ) : (
-                    <>
-                        <p>
-                            You can keep browsing and drafting. Submit for
-                            review unlocks after you verify.
-                        </p>
-                        <Link
-                            href={route('account.index')}
-                            className="inline-block font-semibold text-olive-900 underline underline-offset-2 transition hover:text-olive-950"
-                        >
-                            Go to my account
-                        </Link>
-                    </>
+                {required ? null : (
+                    <Link
+                        href={route('account.index')}
+                        className="inline-block font-semibold text-olive-900 underline underline-offset-2 transition hover:text-olive-950"
+                    >
+                        Go to my account
+                    </Link>
                 )}
             </div>
         </AuthSplitLayout>
