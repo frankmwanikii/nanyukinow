@@ -2542,32 +2542,33 @@ export default function Form({
                                     >
                                         Continue
                                     </button>
-                                ) : null}
-                                <button
-                                    type="button"
-                                    disabled={form.processing || editLockedByOther}
-                                    onClick={(e) =>
-                                        submit(e, isAdmin ? 'publish' : 'save')
-                                    }
-                                    className="inline-flex shrink-0 items-center gap-2 rounded-sm bg-mustard px-3.5 py-2 text-sm font-semibold text-earth-dusk transition hover:bg-olive-900 hover:text-white disabled:opacity-50 dark:hover:bg-olive-100 dark:hover:text-earth-dusk"
-                                >
-                                    {isAdmin ? null : (
-                                        <Save className="h-4 w-4" />
-                                    )}
-                                    {form.processing
-                                        ? form.progress?.percentage != null
-                                          ? isAdmin
-                                            ? `Publishing ${Math.round(form.progress.percentage)}%`
-                                            : `Saving ${Math.round(form.progress.percentage)}%`
-                                          : isAdmin
-                                            ? 'Publishing…'
-                                            : 'Saving…'
-                                        : isAdmin
-                                          ? 'Publish'
-                                          : isEdit
-                                            ? 'Save changes'
-                                            : 'Publish'}
-                                </button>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        disabled={form.processing || editLockedByOther}
+                                        onClick={(e) =>
+                                            submit(e, isAdmin ? 'publish' : 'save')
+                                        }
+                                        className="inline-flex shrink-0 items-center gap-2 rounded-sm bg-mustard px-3.5 py-2 text-sm font-semibold text-earth-dusk transition hover:bg-olive-900 hover:text-white disabled:opacity-50 dark:hover:bg-olive-100 dark:hover:text-earth-dusk"
+                                    >
+                                        {isAdmin ? null : (
+                                            <Save className="h-4 w-4" />
+                                        )}
+                                        {form.processing
+                                            ? form.progress?.percentage != null
+                                              ? isAdmin
+                                                ? `Publishing ${Math.round(form.progress.percentage)}%`
+                                                : `Saving ${Math.round(form.progress.percentage)}%`
+                                              : isAdmin
+                                                ? 'Publishing…'
+                                                : 'Saving…'
+                                            : isAdmin
+                                              ? 'Publish'
+                                              : isEdit
+                                                ? 'Save changes'
+                                                : 'Publish'}
+                                    </button>
+                                )}
                             </div>
                         </div>
                         {form.processing && form.progress?.percentage != null ? (
