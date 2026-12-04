@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Mail\ListingReviewedMail;
 use App\Models\Listing;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
@@ -20,7 +21,20 @@ class ListingReviewedNotification extends Notification
      */
     public function via(object $notifiable): array
     {
-        return ['database'];
+        return ['database', 'mail'];
+    }
+
+    public function toMail(object $notifiable): ListingReviewedMail
+    {
+        $email = (string) ($notifiable->routeNotificationFor('mail')
+            ?? $notifiable->email
+            ?? '');
+
+        return (new ListingReviewedMail(
+            listing: $this->listing,
+            outcome: $this->outcome,
+            userName: (string) ($notifiable->name ?? ''),
+        ))->to($email);
     }
 
     /**
@@ -36,8 +50,10 @@ class ListingReviewedNotification extends Notification
             'body' => $published
                 ? "“{$this->listing->title}” is now live on Nanyuki Now."
                 : "“{$this->listing->title}” status is now {$this->outcome}.",
-            'action_url' => route('account.index'),
-            'action_label' => 'View account',
+            'action_url' => $published
+                ? route('listings.show', $this->listing->slug)
+                : route('account.index'),
+            'action_label' => $published ? 'View listing' : 'View account',
             'listing_id' => $this->listing->id,
             'listing_title' => $this->listing->title,
             'outcome' => $this->outcome,

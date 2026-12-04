@@ -396,6 +396,7 @@ function ThemeToggleControl() {
         <ThemeToggle
             isDark={isDark}
             setTheme={setTheme}
+            tone="onDark"
             className="border-white/25 bg-white/10 dark:border-olive-700 dark:bg-olive-950"
         />
     );

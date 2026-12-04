@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Mail\ListingReviewedMail;
 use App\Mail\PlanUpgradeReviewedMail;
 use App\Models\Category;
 use App\Models\Listing;
@@ -160,6 +161,8 @@ class MemberNotificationsTest extends TestCase
 
     public function test_publishing_listing_notifies_owner(): void
     {
+        Notification::fake();
+
         $user = User::factory()->create();
         $admin = User::factory()->admin()->create();
         $category = Category::query()->create([
@@ -198,9 +201,18 @@ class MemberNotificationsTest extends TestCase
         $this->assertTrue($listing->fresh()->is_published);
         $this->assertSame($user->id, $listing->fresh()->user_id);
 
-        $this->assertDatabaseHas('notifications', [
-            'notifiable_id' => $user->id,
-            'type' => ListingReviewedNotification::class,
-        ]);
+        Notification::assertSentTo(
+            $user,
+            ListingReviewedNotification::class,
+            function (ListingReviewedNotification $notification, array $channels) use ($user): bool {
+                $this->assertContains('mail', $channels);
+                $this->assertContains('database', $channels);
+
+                $mail = $notification->toMail($user);
+
+                return $mail instanceof ListingReviewedMail
+                    && $mail->envelope()->subject === '“Notify Lodge” is now live on Nanyuki Now';
+            },
+        );
     }
 }

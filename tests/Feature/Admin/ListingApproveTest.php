@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Mail\ListingReviewedMail;
 use App\Models\Category;
 use App\Models\Listing;
 use App\Models\User;
@@ -64,9 +65,16 @@ class ListingApproveTest extends TestCase
         Notification::assertSentTo(
             $owner,
             ListingReviewedNotification::class,
-            function (ListingReviewedNotification $notification) use ($listing): bool {
+            function (ListingReviewedNotification $notification, array $channels) use ($owner, $listing): bool {
+                $this->assertContains('mail', $channels);
+                $this->assertContains('database', $channels);
+
+                $mail = $notification->toMail($owner);
+
                 return $notification->listing->is($listing)
-                    && $notification->outcome === 'published';
+                    && $notification->outcome === 'published'
+                    && $mail instanceof ListingReviewedMail
+                    && $mail->envelope()->subject === '“The Loft” is now live on Nanyuki Now';
             },
         );
     }
