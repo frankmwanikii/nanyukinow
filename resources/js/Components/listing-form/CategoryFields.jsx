@@ -430,7 +430,7 @@ function HostPhotoField({
                         <span className="mt-1 block text-xs text-olive-500">
                             {uploading
                                 ? 'Please wait'
-                                : 'Hover + paste, or click · square photos work best'}
+                                : 'Or click to upload · square photos work best'}
                         </span>
                     </span>
                 </button>

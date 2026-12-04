@@ -16,7 +16,7 @@ const TARGET_COPY = {
         library: 'Grab from gallery',
         url: 'Paste image URL',
         back: 'Back to photos',
-        uploadHint: 'Choose files from this device, or paste a screenshot',
+        uploadHint: 'Choose files from this device',
         libraryHint: 'Pick existing images from your library',
         urlHint: 'Use a direct link to an image',
     },
@@ -25,8 +25,7 @@ const TARGET_COPY = {
         library: 'Choose cover from gallery',
         url: 'Cover image URL',
         back: 'Back to photos',
-        uploadHint:
-            'Upload or paste a 1600 × 1200 px (4:3) image from this device',
+        uploadHint: 'Upload a 1600 × 1200 px (4:3) image from this device',
         libraryHint: 'Pick an existing image as the cover',
         urlHint: 'Use a direct link for the cover',
     },
@@ -35,7 +34,7 @@ const TARGET_COPY = {
         library: 'Choose sponsor logo from gallery',
         url: 'Sponsor logo URL',
         back: 'Back to sponsors',
-        uploadHint: 'Upload or paste a logo from this device',
+        uploadHint: 'Upload a logo from this device',
         libraryHint: 'Pick an existing image from your library',
         urlHint: 'Use a direct link for the sponsor logo',
     },
@@ -44,7 +43,7 @@ const TARGET_COPY = {
         library: 'Choose logo from gallery',
         url: 'Logo image URL',
         back: 'Back to photos',
-        uploadHint: 'Upload or paste a new logo from this device',
+        uploadHint: 'Upload a new logo from this device',
         libraryHint: 'Pick an existing image as the logo',
         urlHint: 'Use a direct link for the logo',
     },
@@ -53,7 +52,7 @@ const TARGET_COPY = {
         library: 'Choose poster from gallery',
         url: 'Poster image URL',
         back: 'Back to photos',
-        uploadHint: 'Upload or paste a new poster from this device',
+        uploadHint: 'Upload a new poster from this device',
         libraryHint: 'Pick an existing image as the poster',
         urlHint: 'Use a direct link for the poster',
     },
@@ -256,10 +255,10 @@ export default function MediaAddDialog({
                     </h2>
                     <p className="mt-1 text-sm text-olive-500 dark:text-olive-400">
                         {single
-                            ? 'Upload, paste a screenshot here, grab from gallery, or paste a URL'
+                            ? 'Upload, grab from gallery, or paste a URL'
                             : unlimited
-                              ? 'Add as many as you need. Paste a screenshot here anytime.'
-                              : `${remaining} slot${remaining === 1 ? '' : 's'} remaining. Paste a screenshot here anytime.`}
+                              ? 'Add as many as you need'
+                              : `${remaining} slot${remaining === 1 ? '' : 's'} remaining`}
                     </p>
                 </div>
             </div>

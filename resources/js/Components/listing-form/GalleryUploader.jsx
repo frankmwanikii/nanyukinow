@@ -59,7 +59,7 @@ function DropZone({
     return (
         <div
             role="group"
-            aria-label="Image upload area. Hover and paste a screenshot, or click to browse."
+            aria-label="Image upload area. Drop files, paste a screenshot, or click to browse."
             className={`${className} ${
                 over || hovered ? 'ring-2 ring-mustard ring-offset-2' : ''
             }`}
@@ -296,7 +296,7 @@ function CoverLogoStage({
                                         : 'Drop cover photo here'}
                                 </span>
                                 <span className="text-xs text-olive-500 dark:text-olive-400">
-                                    1600 × 1200 px · 4:3 · hover + paste, or click
+                                    1600 × 1200 px · 4:3 · JPG, PNG, WebP
                                 </span>
                             </button>
                         )}
@@ -535,7 +535,7 @@ function PosterSlot({
                                 Add event poster
                             </span>
                             <span className="text-xs text-olive-500 dark:text-olive-400">
-                                1600 × 1200 px · 4:3 · hover + paste, or click
+                                1600 × 1200 px · 4:3 · JPG, PNG, WebP
                             </span>
                         </button>
                     )}
@@ -1895,7 +1895,7 @@ export default function GalleryUploader({
                                                 photos
                                             </span>
                                             <span className="mt-1 block text-xs text-olive-500">
-                                                Hover + paste, drop, or click
+                                                Drop here or click to multi-select
                                                 {MAX_PER_SPACE != null
                                                     ? ` · up to ${MAX_PER_SPACE}`
                                                     : ''}
@@ -1956,7 +1956,7 @@ export default function GalleryUploader({
                                     Drop gallery photos here
                                 </span>
                                 <span className="mt-1 block text-xs text-olive-500">
-                                    Hover + paste, drop, or click · up to{' '}
+                                    Or click to multi-select · up to{' '}
                                     {MAX_GALLERY} images
                                 </span>
                             </span>

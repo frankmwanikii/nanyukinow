@@ -401,7 +401,7 @@ function SponsorRowFields({
                                 <span className="mt-0.5 block text-[11px] text-olive-500 dark:text-olive-400">
                                     {uploading
                                         ? 'Please wait'
-                                        : 'Hover + paste, or click'}
+                                        : 'Drop or click'}
                                 </span>
                             </span>
                         </button>
@@ -644,7 +644,7 @@ function ImageDropzonePick({
                 <span className="mt-1 block text-xs text-olive-500">
                     {disabled
                         ? 'Please wait'
-                        : `Hover + paste, or click · ${remainingLabel}`}
+                        : `Or click to upload · ${remainingLabel}`}
                 </span>
             </span>
         </>
@@ -1137,9 +1137,6 @@ function MenuImagesEditor({
                                                 {unlimited
                                                     ? `${images.length} added`
                                                     : `${images.length}/${safeMax}`}
-                                            </span>
-                                            <span className="px-2 text-center text-[10px] text-olive-400">
-                                                Hover + paste, or click
                                             </span>
                                         </button>
                                     </li>
