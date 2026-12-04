@@ -480,6 +480,36 @@ function BrandMark({ className = '' }) {
     );
 }
 
+/** Panel-left mark (IconScout sidebar-left style). Collapse / expand admin rail. */
+function PanelLeftMark({ className = 'h-5 w-5' }) {
+    return (
+        <svg
+            viewBox="0 0 24 24"
+            className={className}
+            fill="none"
+            aria-hidden="true"
+        >
+            <rect
+                x="3.75"
+                y="4.75"
+                width="16.5"
+                height="14.5"
+                rx="2"
+                stroke="currentColor"
+                strokeWidth="1.5"
+            />
+            <path
+                d="M9 5.25v13.5"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+            />
+        </svg>
+    );
+}
+
+const ADMIN_SIDEBAR_COLLAPSED_KEY = 'nn-admin-sidebar-collapsed';
+
 function AdminShell({ children }) {
     const {
         auth,
@@ -491,8 +521,29 @@ function AdminShell({ children }) {
         openTickets = 0,
     } = usePage().props;
     const [open, setOpen] = useState(false);
+    const [collapsed, setCollapsed] = useState(false);
     const { isDark } = useAdminTheme();
     const user = auth?.user;
+
+    useEffect(() => {
+        try {
+            setCollapsed(window.localStorage.getItem(ADMIN_SIDEBAR_COLLAPSED_KEY) === '1');
+        } catch {
+            // Ignore private-mode / blocked storage.
+        }
+    }, []);
+
+    const toggleCollapsed = () => {
+        setCollapsed((value) => {
+            const next = !value;
+            try {
+                window.localStorage.setItem(ADMIN_SIDEBAR_COLLAPSED_KEY, next ? '1' : '0');
+            } catch {
+                // Ignore private-mode / blocked storage.
+            }
+            return next;
+        });
+    };
 
     // Keep document from scrolling past the shell (empty beige void under sidebar).
     useEffect(() => {
@@ -530,6 +581,16 @@ function AdminShell({ children }) {
                             >
                                 {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
                             </button>
+                            <button
+                                type="button"
+                                className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-md text-white transition hover:bg-white/10 dark:text-olive-200 dark:hover:bg-olive-800 lg:inline-flex"
+                                onClick={toggleCollapsed}
+                                aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                                aria-expanded={!collapsed}
+                                aria-controls="admin-sidebar"
+                            >
+                                <PanelLeftMark className="h-5 w-5" />
+                            </button>
                             <BrandMark className="[&_img]:!mix-blend-lighten" />
                         </div>
 
@@ -553,8 +614,13 @@ function AdminShell({ children }) {
 
                 <div className="flex min-h-0 flex-1">
                     <aside
-                        className={`fixed inset-y-0 left-0 z-40 flex h-full w-[min(17rem,88vw)] flex-col border-r border-olive-900/15 bg-olive-100 text-olive-900 transition-transform dark:border-olive-800 dark:bg-olive-950 dark:text-olive-50 lg:static lg:h-full lg:w-64 lg:translate-x-0 ${
+                        id="admin-sidebar"
+                        className={`fixed inset-y-0 left-0 z-40 flex h-full w-[min(17rem,88vw)] flex-col border-r border-olive-900/15 bg-olive-100 text-olive-900 transition-[transform,width,opacity,border-color] duration-200 dark:border-olive-800 dark:bg-olive-950 dark:text-olive-50 lg:static lg:h-full lg:translate-x-0 ${
                             open ? 'translate-x-0' : '-translate-x-full'
+                        } ${
+                            collapsed
+                                ? 'lg:w-0 lg:min-w-0 lg:overflow-hidden lg:border-transparent lg:opacity-0 lg:pointer-events-none'
+                                : 'lg:w-64 lg:opacity-100'
                         }`}
                     >
                         <div className="flex h-14 shrink-0 items-center border-b border-olive-900/15 px-4 dark:border-olive-800 lg:hidden">
