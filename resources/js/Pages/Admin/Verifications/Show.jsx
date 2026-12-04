@@ -9,7 +9,7 @@ import {
 import Modal from '@/Components/Modal';
 import CloseButton from '@/Components/site/CloseButton';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 
 const REJECT_REASON_PRESETS = [
     'Document is blurry or unreadable',
@@ -54,6 +54,28 @@ function isPdfDoc(doc = {}) {
     }
     const probe = `${doc.name || ''} ${doc.url || ''}`;
     return /\.pdf(\?|$)/i.test(probe);
+}
+
+function documentOpenUrl(doc) {
+    if (!doc?.download_url) {
+        return doc?.url || '#';
+    }
+
+    const sep = doc.download_url.includes('?') ? '&' : '?';
+    return `${doc.download_url}${sep}inline=1`;
+}
+
+function documentKind(doc) {
+    if (doc.mime) {
+        return doc.mime;
+    }
+    if (isPdfDoc(doc)) {
+        return 'PDF';
+    }
+    if (isImageDoc(doc)) {
+        return 'Image';
+    }
+    return null;
 }
 
 function BackMark() {
@@ -157,23 +179,28 @@ function RejectMark() {
 function Field({ label, children }) {
     return (
         <div className="min-w-0">
-            <dt className="text-[11px] font-medium text-olive-500">{label}</dt>
-            <dd className="mt-0.5 text-sm font-medium text-olive-950 dark:text-olive-50">
+            <dt className="text-sm text-olive-500">{label}</dt>
+            <dd className="mt-1 text-sm font-semibold text-olive-950 dark:text-olive-50">
                 {children}
             </dd>
         </div>
     );
 }
 
-function SectionLabel({ children }) {
+function SectionHeading({ children, aside = null }) {
     return (
-        <h2 className="text-xs font-semibold text-olive-500">{children}</h2>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-display text-lg font-semibold tracking-tight text-olive-950 dark:text-olive-50">
+                {children}
+            </h2>
+            {aside}
+        </div>
     );
 }
 
 function TextLink({ href, children, external = false }) {
     const className =
-        'inline-flex items-center gap-1.5 text-sm font-semibold text-olive-800 underline-offset-2 hover:underline dark:text-olive-100';
+        'inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-olive-800 underline-offset-2 hover:underline dark:text-olive-100';
 
     if (external) {
         return (
@@ -198,139 +225,70 @@ function TextLink({ href, children, external = false }) {
 
 function DocumentMeta({ doc }) {
     const size = formatBytes(doc.size);
-    const kind =
-        doc.mime ||
-        (isPdfDoc(doc) ? 'PDF' : isImageDoc(doc) ? 'Image' : null);
+    const kind = documentKind(doc);
 
     return (
-        <p className="truncate text-xs text-olive-500">
+        <p className="truncate text-sm text-olive-500">
             {[kind, size].filter(Boolean).join(', ') || 'Supporting file'}
         </p>
     );
 }
 
-function DocumentActions({ doc }) {
+function DocumentRow({ doc }) {
     return (
-        <div className="flex shrink-0 items-center gap-1">
-            <a
-                href={doc.url}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex min-h-10 items-center px-2.5 text-sm font-semibold text-olive-700 underline-offset-2 hover:underline dark:text-olive-200"
-            >
-                Open
-            </a>
-            <a
-                href={doc.download_url || doc.url}
-                download={doc.name || true}
-                className="inline-flex min-h-10 items-center gap-1.5 border border-olive-300 bg-white px-3 text-sm font-semibold text-olive-900 hover:bg-olive-50 dark:border-olive-600 dark:bg-olive-950 dark:text-olive-50 dark:hover:bg-olive-900"
-            >
-                <DownloadMark />
-                Download
-            </a>
-        </div>
-    );
-}
-
-function DocumentChooser({ documents, selectedIndex, onSelect }) {
-    return (
-        <ul className="space-y-2">
-            {documents.map((doc, index) => {
-                const selected =
-                    (doc.index ?? index) === selectedIndex;
-                return (
-                    <li key={doc.index ?? doc.url}>
-                        <button
-                            type="button"
-                            onClick={() => onSelect(doc.index ?? index)}
-                            className={`flex w-full items-center gap-3 border px-3 py-2.5 text-left transition ${
-                                selected
-                                    ? 'border-olive-900 bg-olive-50 dark:border-olive-200 dark:bg-olive-950'
-                                    : 'border-olive-200 bg-white hover:border-olive-400 dark:border-olive-700 dark:bg-olive-900 dark:hover:border-olive-500'
-                            }`}
-                        >
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden border border-olive-200 bg-olive-50 dark:border-olive-700 dark:bg-olive-950">
-                                {isImageDoc(doc) ? (
-                                    <img
-                                        src={doc.url}
-                                        alt=""
-                                        className="h-full w-full object-cover"
-                                    />
-                                ) : (
-                                    <span className="text-olive-500">
-                                        <FileMark className="h-5 w-5" />
-                                    </span>
-                                )}
-                            </div>
-                            <div className="min-w-0 flex-1">
-                                <p className="truncate text-sm font-semibold text-olive-950 dark:text-olive-50">
-                                    {doc.name || 'Document'}
-                                </p>
-                                <DocumentMeta doc={doc} />
-                            </div>
-                        </button>
-                    </li>
-                );
-            })}
-        </ul>
-    );
-}
-
-function DocumentPreview({ doc }) {
-    if (!doc) {
-        return (
-            <div className="flex min-h-56 items-center justify-center border border-dashed border-olive-300 bg-olive-50 px-4 text-sm text-olive-500 dark:border-olive-700 dark:bg-olive-950">
-                No document selected.
-            </div>
-        );
-    }
-
-    return (
-        <div className="border border-olive-200 bg-olive-50 dark:border-olive-700 dark:bg-olive-950">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-olive-200 px-3 py-2.5 dark:border-olive-700">
+        <li className="flex flex-col gap-3 border border-olive-200 bg-white px-3 py-3 dark:border-olive-700 dark:bg-olive-950 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-4">
+            <div className="flex min-w-0 items-center gap-3">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden border border-olive-200 bg-olive-50 dark:border-olive-700 dark:bg-olive-900">
+                    {isImageDoc(doc) ? (
+                        <img
+                            src={doc.url}
+                            alt=""
+                            className="h-full w-full object-cover"
+                        />
+                    ) : (
+                        <span className="text-olive-500">
+                            <FileMark className="h-5 w-5" />
+                        </span>
+                    )}
+                </div>
                 <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-olive-950 dark:text-olive-50">
                         {doc.name || 'Document'}
                     </p>
                     <DocumentMeta doc={doc} />
                 </div>
-                <DocumentActions doc={doc} />
             </div>
-            <div className="flex min-h-64 items-center justify-center p-3 sm:min-h-80">
-                {isImageDoc(doc) ? (
-                    <a
-                        href={doc.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="block max-h-[26rem] w-full overflow-hidden"
-                    >
-                        <img
-                            src={doc.url}
-                            alt={doc.name || 'Document preview'}
-                            className="mx-auto max-h-[26rem] w-auto max-w-full object-contain"
-                        />
-                    </a>
-                ) : isPdfDoc(doc) ? (
-                    <iframe
-                        title={doc.name || 'PDF preview'}
-                        src={
-                            doc.download_url
-                                ? `${doc.download_url}${doc.download_url.includes('?') ? '&' : '?'}inline=1`
-                                : doc.url
-                        }
-                        className="h-[26rem] w-full border-0 bg-white"
-                    />
-                ) : (
-                    <div className="flex flex-col items-center gap-3 px-4 py-10 text-center text-olive-600 dark:text-olive-300">
-                        <FileMark />
-                        <p className="text-sm">
-                            Preview is not available for this file type.
-                            Download it to review locally.
-                        </p>
-                    </div>
-                )}
+
+            <div className="flex shrink-0 items-center gap-2">
+                <a
+                    href={documentOpenUrl(doc)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 border border-olive-300 bg-white px-3 text-sm font-semibold text-olive-900 hover:bg-olive-50 sm:flex-none dark:border-olive-600 dark:bg-olive-900 dark:text-olive-50 dark:hover:bg-olive-800"
+                >
+                    Open
+                    <ExternalMark />
+                </a>
+                <a
+                    href={doc.download_url || doc.url}
+                    download={doc.name || true}
+                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 border border-olive-900 bg-olive-900 px-3 text-sm font-semibold text-white hover:bg-olive-800 sm:flex-none dark:border-olive-100 dark:bg-olive-100 dark:text-olive-950 dark:hover:bg-white"
+                >
+                    <DownloadMark />
+                    Download
+                </a>
             </div>
-        </div>
+        </li>
+    );
+}
+
+function DocumentList({ documents }) {
+    return (
+        <ul className="space-y-2">
+            {documents.map((doc, index) => (
+                <DocumentRow key={doc.index ?? doc.url ?? index} doc={doc} />
+            ))}
+        </ul>
     );
 }
 
@@ -341,7 +299,7 @@ function ApprovePanel({ open, form, onSubmit, onCancel }) {
 
     return (
         <form onSubmit={onSubmit} className="mt-4 space-y-4">
-            <p className="text-sm text-olive-600 dark:text-olive-300">
+            <p className="text-sm leading-relaxed text-olive-600 dark:text-olive-300">
                 Approving turns on the verified blue tick for this listing.
             </p>
             <AdminTextarea
@@ -415,9 +373,7 @@ function RejectReasonModal({ open, form, onClose, onSubmit }) {
 
                 <div className="space-y-4 px-5 py-4">
                     <div>
-                        <p className="text-[11px] font-medium text-olive-500">
-                            Common reasons
-                        </p>
+                        <p className="text-sm text-olive-500">Common reasons</p>
                         <div className="mt-2 flex flex-wrap gap-2">
                             {REJECT_REASON_PRESETS.map((preset) => {
                                 const selected = reason === preset;
@@ -426,7 +382,7 @@ function RejectReasonModal({ open, form, onClose, onSubmit }) {
                                         key={preset}
                                         type="button"
                                         onClick={() => applyPreset(preset)}
-                                        className={`min-h-10 border px-3 py-1.5 text-left text-sm font-medium transition ${
+                                        className={`min-h-11 border px-3 py-1.5 text-left text-sm font-medium transition ${
                                             selected
                                                 ? 'border-olive-900 bg-olive-900 text-white dark:border-olive-100 dark:bg-olive-100 dark:text-olive-950'
                                                 : 'border-olive-200 bg-white text-olive-800 hover:border-olive-400 dark:border-olive-700 dark:bg-olive-950 dark:text-olive-100 dark:hover:border-olive-500'
@@ -485,7 +441,6 @@ function RejectReasonModal({ open, form, onClose, onSubmit }) {
 
 export default function Show({ verification }) {
     const [action, setAction] = useState(null);
-    const [selectedIndex, setSelectedIndex] = useState(0);
     const form = useForm({
         admin_notes: '',
         notify_owner: true,
@@ -494,15 +449,8 @@ export default function Show({ verification }) {
     const pending = verification.status === 'pending';
     const documents = verification.documents || [];
     const docsCount = documents.length;
-    const selectedDoc = documents[selectedIndex] || documents[0] || null;
     const rejecting = action === 'reject';
     const approving = action === 'approve';
-
-    useEffect(() => {
-        if (selectedIndex >= docsCount) {
-            setSelectedIndex(0);
-        }
-    }, [docsCount, selectedIndex]);
 
     const startApprove = () => {
         form.setData('admin_notes', '');
@@ -561,7 +509,7 @@ export default function Show({ verification }) {
                 actions={
                     <Link
                         href={route('admin.verifications.index')}
-                        className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-olive-600 hover:text-olive-950 dark:text-olive-300"
+                        className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-olive-600 hover:text-olive-950 dark:text-olive-300"
                     >
                         <BackMark />
                         All verifications
@@ -570,66 +518,70 @@ export default function Show({ verification }) {
             />
 
             <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(260px,300px)] lg:items-start">
-                <section className="min-w-0 border border-olive-200 bg-white dark:border-olive-800 dark:bg-olive-900">
-                    <div className="flex flex-col gap-4 border-b border-olive-200 p-4 dark:border-olive-800 sm:flex-row sm:items-start sm:justify-between sm:p-5">
-                        <div className="flex min-w-0 items-start gap-3">
-                            {verification.listing?.image ? (
-                                <img
-                                    src={verification.listing.image}
-                                    alt=""
-                                    className="h-14 w-14 shrink-0 object-cover ring-1 ring-olive-200 dark:ring-olive-700"
-                                />
-                            ) : (
-                                <div className="flex h-14 w-14 shrink-0 items-center justify-center bg-olive-100 text-olive-500 ring-1 ring-olive-200 dark:bg-olive-950 dark:ring-olive-700">
-                                    <FileMark className="h-5 w-5" />
-                                </div>
-                            )}
-                            <div className="min-w-0">
-                                <SectionLabel>Listing</SectionLabel>
-                                <h3 className="mt-1 font-display text-lg font-semibold leading-snug text-olive-950 dark:text-olive-50">
-                                    {verification.listing?.title ||
-                                        'Listing removed'}
-                                </h3>
-                                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-                                    {verification.listing?.slug ? (
-                                        <TextLink
-                                            href={route(
-                                                'listings.show',
-                                                verification.listing.slug,
-                                            )}
-                                            external
-                                        >
-                                            View listing
-                                        </TextLink>
-                                    ) : null}
-                                    {verification.listing?.slug ? (
-                                        <TextLink
-                                            href={route(
-                                                'admin.listings.edit',
-                                                verification.listing.slug,
-                                            )}
-                                        >
-                                            Edit in admin
-                                        </TextLink>
-                                    ) : null}
+                <div className="flex min-w-0 flex-col gap-5">
+                    <section className="border border-olive-200 bg-white p-4 dark:border-olive-800 dark:bg-olive-900 sm:p-5">
+                        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                            <div className="flex min-w-0 items-start gap-3">
+                                {verification.listing?.image ? (
+                                    <img
+                                        src={verification.listing.image}
+                                        alt=""
+                                        className="h-16 w-16 shrink-0 object-cover ring-1 ring-olive-200 dark:ring-olive-700"
+                                    />
+                                ) : (
+                                    <div className="flex h-16 w-16 shrink-0 items-center justify-center bg-olive-100 text-olive-500 ring-1 ring-olive-200 dark:bg-olive-950 dark:ring-olive-700">
+                                        <FileMark className="h-5 w-5" />
+                                    </div>
+                                )}
+                                <div className="min-w-0">
+                                    <p className="text-sm text-olive-500">
+                                        Listing
+                                    </p>
+                                    <h2 className="mt-1 font-display text-xl font-semibold leading-snug tracking-tight text-olive-950 dark:text-olive-50">
+                                        {verification.listing?.title ||
+                                            'Listing removed'}
+                                    </h2>
+                                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                                        {verification.listing?.slug ? (
+                                            <TextLink
+                                                href={route(
+                                                    'listings.show',
+                                                    verification.listing.slug,
+                                                )}
+                                                external
+                                            >
+                                                View listing
+                                            </TextLink>
+                                        ) : null}
+                                        {verification.listing?.slug ? (
+                                            <TextLink
+                                                href={route(
+                                                    'admin.listings.edit',
+                                                    verification.listing.slug,
+                                                )}
+                                            >
+                                                Edit in admin
+                                            </TextLink>
+                                        ) : null}
+                                    </div>
                                 </div>
                             </div>
+                            <div className="flex shrink-0 flex-wrap items-center gap-2">
+                                <StatusBadge status={verification.status} />
+                                {verification.listing?.is_verified ? (
+                                    <StatusBadge status="approved" />
+                                ) : (
+                                    <span className="inline-flex items-center border border-olive-200 bg-olive-50 px-2.5 py-1 text-xs font-semibold text-olive-700 dark:border-olive-700 dark:bg-olive-950 dark:text-olive-200">
+                                        Not verified
+                                    </span>
+                                )}
+                            </div>
                         </div>
-                        <div className="flex shrink-0 flex-wrap items-center gap-2">
-                            <StatusBadge status={verification.status} />
-                            {verification.listing?.is_verified ? (
-                                <StatusBadge status="approved" />
-                            ) : (
-                                <span className="inline-flex items-center border border-olive-200 bg-olive-50 px-2.5 py-1 text-xs font-semibold text-olive-700 dark:border-olive-700 dark:bg-olive-950 dark:text-olive-200">
-                                    Not verified
-                                </span>
-                            )}
-                        </div>
-                    </div>
+                    </section>
 
-                    <div className="border-b border-olive-200 p-4 dark:border-olive-800 sm:p-5">
-                        <SectionLabel>Owner</SectionLabel>
-                        <dl className="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                    <section className="border border-olive-200 bg-white p-4 dark:border-olive-800 dark:bg-olive-900 sm:p-5">
+                        <SectionHeading>Owner</SectionHeading>
+                        <dl className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2">
                             <Field label="Name">
                                 {verification.user?.name || '—'}
                             </Field>
@@ -663,12 +615,12 @@ export default function Show({ verification }) {
                                 </div>
                             ) : null}
                         </dl>
-                    </div>
+                    </section>
 
                     {(verification.reviewed_at || verification.admin_notes) && (
-                        <div className="border-b border-olive-200 p-4 dark:border-olive-800 sm:p-5">
-                            <SectionLabel>Review record</SectionLabel>
-                            <dl className="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                        <section className="border border-olive-200 bg-white p-4 dark:border-olive-800 dark:bg-olive-900 sm:p-5">
+                            <SectionHeading>Review record</SectionHeading>
+                            <dl className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2">
                                 {verification.reviewed_at ? (
                                     <>
                                         <Field label="Reviewed">
@@ -699,45 +651,45 @@ export default function Show({ verification }) {
                                     </div>
                                 ) : null}
                             </dl>
-                        </div>
+                        </section>
                     )}
 
-                    <div className="p-4 sm:p-5">
-                        <div className="flex flex-wrap items-baseline justify-between gap-2">
-                            <SectionLabel>Supporting documents</SectionLabel>
-                            <p className="text-xs text-olive-500">
-                                {docsCount
-                                    ? `${docsCount} file${docsCount === 1 ? '' : 's'}`
-                                    : 'None uploaded'}
-                            </p>
-                        </div>
+                    <section className="border border-olive-200 bg-white p-4 dark:border-olive-800 dark:bg-olive-900 sm:p-5">
+                        <SectionHeading
+                            aside={
+                                <p className="text-sm text-olive-500">
+                                    {docsCount
+                                        ? `${docsCount} file${docsCount === 1 ? '' : 's'}`
+                                        : 'None uploaded'}
+                                </p>
+                            }
+                        >
+                            Supporting documents
+                        </SectionHeading>
+                        <p className="mt-1 text-sm leading-relaxed text-olive-500">
+                            Open a file in a new tab to review it. PDFs open in
+                            the browser.
+                        </p>
 
                         {docsCount ? (
-                            <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)]">
-                                <DocumentChooser
-                                    documents={documents}
-                                    selectedIndex={
-                                        selectedDoc?.index ?? selectedIndex
-                                    }
-                                    onSelect={setSelectedIndex}
-                                />
-                                <DocumentPreview doc={selectedDoc} />
+                            <div className="mt-4">
+                                <DocumentList documents={documents} />
                             </div>
                         ) : (
-                            <p className="mt-3 text-sm text-olive-500">
+                            <p className="mt-4 text-sm text-olive-500">
                                 Owner did not attach documents.
                             </p>
                         )}
-                    </div>
-                </section>
+                    </section>
+                </div>
 
                 <aside className="min-w-0 lg:sticky lg:top-4">
                     {pending ? (
                         <section className="border border-olive-200 bg-white p-4 dark:border-olive-800 dark:bg-olive-900 sm:p-5">
-                            <SectionLabel>Decision</SectionLabel>
+                            <SectionHeading>Decision</SectionHeading>
                             {!approving ? (
                                 <>
-                                    <p className="mt-2 text-xs leading-relaxed text-olive-500">
+                                    <p className="mt-2 text-sm leading-relaxed text-olive-500">
                                         Approving turns on the verified blue
                                         tick. Reject when the documents do not
                                         prove the business.
@@ -773,7 +725,7 @@ export default function Show({ verification }) {
                         </section>
                     ) : (
                         <section className="border border-olive-200 bg-white p-4 dark:border-olive-800 dark:bg-olive-900 sm:p-5">
-                            <SectionLabel>Status</SectionLabel>
+                            <SectionHeading>Status</SectionHeading>
                             <div className="mt-3">
                                 <StatusBadge status={verification.status} />
                             </div>
