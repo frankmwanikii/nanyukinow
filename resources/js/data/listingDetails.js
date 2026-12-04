@@ -14,6 +14,7 @@ import {
     formatGigWhenLabel,
 } from '@/utils/eatDrinkDetails';
 import { resolveBookingUrl } from '@/utils/bookingLink';
+import { formatProductPrice } from '@/data/shoppingTierFeatures';
 import {
     listingSubcategories,
     subcategoryLabel,
@@ -2156,10 +2157,17 @@ function buildFactsFromDetails(listing) {
         if (d.price_from) {
             if (Array.isArray(d.price_from)) {
                 const rows = d.price_from
-                    .map((row) => ({
-                        name: String(row?.name ?? '').trim(),
-                        price: String(row?.price ?? '').trim(),
-                    }))
+                    .map((row) => {
+                        const name = String(row?.name ?? '').trim();
+                        const formatted = formatProductPrice(
+                            row?.price,
+                            row?.currency,
+                        );
+                        const price =
+                            formatted || String(row?.price ?? '').trim();
+
+                        return { name, price };
+                    })
                     .filter((row) => row.name || row.price);
 
                 if (rows.length) {

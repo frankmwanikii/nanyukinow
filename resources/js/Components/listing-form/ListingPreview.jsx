@@ -8,6 +8,7 @@ import {
     PRICE_LEVELS,
     categoryStepTitle,
 } from './categoryFieldConfig';
+import { formatProductPrice } from '@/data/shoppingTierFeatures';
 import {
     Camera,
     FileText,
@@ -339,6 +340,40 @@ export default function ListingPreview({
                             ) : null}
                             {detailFields.map((field) => {
                                 const raw = details[field.key];
+                                if (field.type === 'pricing' && Array.isArray(raw)) {
+                                    const lines = raw
+                                        .map((row) => {
+                                            const name = String(
+                                                row?.name ?? '',
+                                            ).trim();
+                                            const amount =
+                                                formatProductPrice(
+                                                    row?.price,
+                                                    row?.currency,
+                                                ) ||
+                                                String(row?.price ?? '').trim();
+                                            if (!name && !amount) {
+                                                return null;
+                                            }
+                                            if (name && amount) {
+                                                return `${name}: ${amount}`;
+                                            }
+                                            return name || amount;
+                                        })
+                                        .filter(Boolean);
+
+                                    return (
+                                        <Row
+                                            key={field.key}
+                                            label={field.label}
+                                            value={
+                                                lines.length
+                                                    ? lines.join(', ')
+                                                    : null
+                                            }
+                                        />
+                                    );
+                                }
                                 if (Array.isArray(raw)) {
                                     return (
                                         <Row

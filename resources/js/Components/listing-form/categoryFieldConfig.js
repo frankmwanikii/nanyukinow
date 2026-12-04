@@ -420,7 +420,7 @@ export const CATEGORY_DETAIL_FIELDS = {
             key: 'price_from',
             label: 'Pricing',
             type: 'pricing',
-            help: 'Add each visitor type and its price, for example Kenya adult and Child.',
+            help: 'Add each visitor type with a currency and amount, for example Kenya adult and Child.',
             minTier: 'free',
         },
         {
