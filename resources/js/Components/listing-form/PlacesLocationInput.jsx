@@ -1070,17 +1070,10 @@ export default function PlacesLocationInput({
                                                 aria-hidden
                                             />
                                             <span className="min-w-0 flex-1">
-                                                <span className="flex items-center gap-2">
-                                                    <span className="block text-sm font-semibold text-olive-950 dark:text-olive-50">
-                                                        {p.structured_formatting
-                                                            ?.main_text ||
-                                                            p.description}
-                                                    </span>
-                                                    {p.badge ? (
-                                                        <span className="shrink-0 rounded-md bg-olive-900 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-mustard">
-                                                            {p.badge}
-                                                        </span>
-                                                    ) : null}
+                                                <span className="block text-sm font-semibold text-olive-950 dark:text-olive-50">
+                                                    {p.structured_formatting
+                                                        ?.main_text ||
+                                                        p.description}
                                                 </span>
                                                 {p.structured_formatting
                                                     ?.secondary_text ? (

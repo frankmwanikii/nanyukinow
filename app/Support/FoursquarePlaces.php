@@ -176,7 +176,7 @@ class FoursquarePlaces
                 'main_text' => $name,
                 'secondary_text' => $secondary !== '' ? $secondary : 'Kenya',
             ],
-            'badge' => 'Foursquare',
+            'badge' => null,
             'latitude' => $lat,
             'longitude' => $lng,
             'location_label' => $city !== '' ? $city : $name,
