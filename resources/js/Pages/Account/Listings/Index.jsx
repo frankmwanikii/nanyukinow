@@ -11,6 +11,8 @@ import { useConfirm } from '@/Components/ConfirmDialog';
 import Pagination, {
     useClientPagination,
 } from '@/Components/site/Pagination';
+import Modal from '@/Components/Modal';
+import CloseButton from '@/Components/site/CloseButton';
 import {
     ForwardMark,
     ListMark,
@@ -72,59 +74,44 @@ function VerificationNotes({ notes, className = '' }) {
     );
 }
 
-function RejectedReasonDetails({ notes }) {
-    const [open, setOpen] = useState(false);
-    const panelId = useId();
+function RejectedVerificationBanner({ rejected }) {
+    const [dismissed, setDismissed] = useState(false);
+    const [reasonOpen, setReasonOpen] = useState(false);
+    const titleId = useId();
 
-    if (!notes) {
+    if (!rejected.length || dismissed) {
         return null;
     }
 
+    const first = rejected[0];
+    const title = first.title || 'your listing';
+    const hasReason = Boolean(first.verification_notes);
+
     return (
-        <div className="mt-2 border border-rose-200/80 bg-white/70 px-3 py-2 dark:border-rose-900/40 dark:bg-olive-950/40">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-semibold text-rose-700 dark:text-rose-300">
-                    Reason from the team
-                </p>
-                <button
-                    type="button"
-                    aria-expanded={open}
-                    aria-controls={panelId}
-                    onClick={() => setOpen((value) => !value)}
-                    className="inline-flex min-h-10 items-center px-2 text-sm font-semibold text-olive-900 underline-offset-2 hover:underline dark:text-olive-100"
-                >
-                    {open ? 'Hide reason' : 'See why'}
-                </button>
-            </div>
-            {open ? (
-                <div id={panelId}>
-                    <VerificationNotes
-                        notes={notes}
-                        className="mt-1 text-olive-800 dark:text-olive-100"
-                    />
-                </div>
-            ) : null}
-        </div>
-    );
-}
-
-function VerificationPrompt({ rejected, requestable, pending }) {
-    if (rejected.length > 0) {
-        const first = rejected[0];
-        const title = first.title || 'your listing';
-
-        return (
-            <div className="flex flex-col gap-3 border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-950 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-100 sm:flex-row sm:items-start sm:justify-between sm:px-5">
+        <>
+            <div className="relative flex flex-col gap-3 border border-rose-200 bg-rose-50 px-4 py-3 pr-12 text-sm text-rose-950 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-100 sm:flex-row sm:items-start sm:justify-between sm:px-5 sm:pr-14">
+                <CloseButton
+                    size="sm"
+                    label="Dismiss verification notice"
+                    onClick={() => setDismissed(true)}
+                    className="absolute right-2 top-2 border-rose-300/70 text-rose-800 hover:border-rose-400 hover:bg-white/70 dark:border-rose-800 dark:text-rose-100 dark:hover:bg-rose-950/60"
+                />
                 <div className="min-w-0 leading-relaxed">
-                    <p className="font-semibold">
-                        Verification not approved
-                    </p>
+                    <p className="font-semibold">Verification not approved</p>
                     <p className="mt-0.5 text-rose-800 dark:text-rose-200">
                         {rejected.length === 1
                             ? `We could not verify “${title}” with the documents you sent.`
                             : `${rejected.length} listings need new documents. Start with “${title}”.`}
                     </p>
-                    <RejectedReasonDetails notes={first.verification_notes} />
+                    {hasReason ? (
+                        <button
+                            type="button"
+                            onClick={() => setReasonOpen(true)}
+                            className="mt-2 inline-flex min-h-9 items-center border border-rose-300 bg-white px-2.5 text-xs font-semibold text-olive-900 transition hover:border-olive-900 hover:bg-olive-50 dark:border-rose-800 dark:bg-olive-950 dark:text-olive-50 dark:hover:border-olive-400 dark:hover:bg-olive-900"
+                        >
+                            See why
+                        </button>
+                    ) : null}
                 </div>
                 <Link
                     href={verificationCreateUrl(first)}
@@ -134,7 +121,47 @@ function VerificationPrompt({ rejected, requestable, pending }) {
                     <ForwardMark className="h-4 w-4" />
                 </Link>
             </div>
-        );
+
+            <Modal
+                show={reasonOpen}
+                onClose={() => setReasonOpen(false)}
+                maxWidth="md"
+            >
+                <div className="flex items-start justify-between gap-3 border-b border-olive-200 px-5 py-4 dark:border-olive-800">
+                    <h2
+                        id={titleId}
+                        className="font-display text-lg font-semibold text-olive-950 dark:text-white"
+                    >
+                        Why it was declined
+                    </h2>
+                    <CloseButton
+                        size="sm"
+                        onClick={() => setReasonOpen(false)}
+                    />
+                </div>
+                <div className="px-5 py-4" aria-labelledby={titleId}>
+                    <VerificationNotes
+                        notes={first.verification_notes}
+                        className="mt-0 text-olive-800 dark:text-olive-100"
+                    />
+                </div>
+                <div className="flex justify-end border-t border-olive-200 px-5 py-4 dark:border-olive-800">
+                    <button
+                        type="button"
+                        onClick={() => setReasonOpen(false)}
+                        className="inline-flex min-h-11 items-center border border-olive-300 bg-white px-3 text-sm font-semibold text-olive-900 hover:bg-olive-50 dark:border-olive-600 dark:bg-olive-950 dark:text-olive-50 dark:hover:bg-olive-900"
+                    >
+                        Close
+                    </button>
+                </div>
+            </Modal>
+        </>
+    );
+}
+
+function VerificationPrompt({ rejected, requestable, pending }) {
+    if (rejected.length > 0) {
+        return <RejectedVerificationBanner rejected={rejected} />;
     }
 
     if (requestable.length > 0) {
