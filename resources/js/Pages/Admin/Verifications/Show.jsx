@@ -7,8 +7,19 @@ import {
     PageHeader,
     StatusBadge,
 } from '@/Components/Admin/ui';
+import Modal from '@/Components/Modal';
+import CloseButton from '@/Components/site/CloseButton';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
+
+const REJECT_REASON_PRESETS = [
+    'Document is blurry or unreadable',
+    'Document does not match this listing',
+    'Business permit or license is expired',
+    'Wrong document type was uploaded',
+    'Name on the document does not match the owner',
+    'Need a clearer trade license or permit',
+];
 
 function formatDate(iso) {
     if (!iso) return '—';
@@ -332,65 +343,163 @@ function DocumentPreview({ doc }) {
     );
 }
 
-function DecisionPanel({ pending, action, setAction, form, submitDecision }) {
+function DecisionActions({
+    pending,
+    onApprove,
+    onReject,
+    className = '',
+    fullWidth = false,
+}) {
     if (!pending) {
         return null;
     }
 
     return (
-        <section className="border border-olive-200 bg-white p-4 dark:border-olive-800 dark:bg-olive-900 sm:p-5">
-            <SectionLabel>Decision</SectionLabel>
-            {!action ? (
-                <div className="mt-3 flex flex-col gap-2">
-                    <AdminButton
-                        type="button"
-                        className="w-full justify-center"
-                        onClick={() => {
-                            setAction('approve');
-                            form.clearErrors();
-                        }}
-                    >
-                        <CheckMark />
-                        Approve verification
-                    </AdminButton>
-                    <AdminButton
-                        type="button"
-                        variant="secondary"
-                        className="w-full justify-center"
-                        onClick={() => {
-                            setAction('reject');
-                            form.clearErrors();
-                        }}
-                    >
-                        <RejectMark />
-                        Reject verification
-                    </AdminButton>
-                    <p className="mt-1 text-xs leading-relaxed text-olive-500">
-                        Approving turns on the verified blue tick. Reject when the
-                        documents do not prove the business.
-                    </p>
+        <div
+            className={`flex flex-wrap gap-2 ${fullWidth ? 'flex-col' : ''} ${className}`}
+        >
+            <AdminButton
+                type="button"
+                className={fullWidth ? 'w-full justify-center' : ''}
+                onClick={onApprove}
+            >
+                <CheckMark />
+                Approve
+            </AdminButton>
+            <AdminButton
+                type="button"
+                variant="secondary"
+                className={fullWidth ? 'w-full justify-center' : ''}
+                onClick={onReject}
+            >
+                <RejectMark />
+                Reject
+            </AdminButton>
+        </div>
+    );
+}
+
+function ApprovePanel({ open, form, onSubmit, onCancel }) {
+    if (!open) {
+        return null;
+    }
+
+    return (
+        <form
+            onSubmit={onSubmit}
+            className="mt-4 space-y-4 border-t border-olive-200 pt-4 dark:border-olive-800"
+        >
+            <p className="text-sm text-olive-600 dark:text-olive-300">
+                Approving turns on the verified blue tick for this listing.
+            </p>
+            <AdminTextarea
+                label="Admin notes (optional)"
+                value={form.data.admin_notes}
+                onChange={(e) => form.setData('admin_notes', e.target.value)}
+                rows={3}
+                error={form.errors.admin_notes}
+            />
+            <AdminCheckbox
+                label="Notify the listing owner"
+                checked={Boolean(form.data.notify_owner)}
+                onChange={(e) =>
+                    form.setData('notify_owner', e.target.checked)
+                }
+            />
+            <div className="flex flex-col gap-2">
+                <AdminButton
+                    type="submit"
+                    disabled={form.processing}
+                    className="w-full justify-center"
+                >
+                    {form.processing ? 'Saving…' : 'Confirm approve'}
+                </AdminButton>
+                <AdminButton
+                    type="button"
+                    variant="secondary"
+                    disabled={form.processing}
+                    className="w-full justify-center"
+                    onClick={onCancel}
+                >
+                    Cancel
+                </AdminButton>
+            </div>
+        </form>
+    );
+}
+
+function RejectReasonModal({ open, form, onClose, onSubmit }) {
+    const titleId = useId();
+    const reason = String(form.data.admin_notes || '').trim();
+    const canSubmit = reason.length > 0 && !form.processing;
+
+    const applyPreset = (preset) => {
+        form.setData('admin_notes', preset);
+        form.clearErrors('admin_notes');
+    };
+
+    return (
+        <Modal show={open} onClose={onClose} maxWidth="md">
+            <form
+                onSubmit={onSubmit}
+                className="flex flex-col"
+                aria-labelledby={titleId}
+            >
+                <div className="flex items-start justify-between gap-3 border-b border-olive-200 px-5 py-4 dark:border-olive-800">
+                    <div className="min-w-0">
+                        <h2
+                            id={titleId}
+                            className="font-display text-lg font-semibold text-olive-950 dark:text-white"
+                        >
+                            Reject verification
+                        </h2>
+                        <p className="mt-1 text-sm leading-relaxed text-olive-600 dark:text-olive-300">
+                            Add a clear reason. The owner sees this if you notify
+                            them, so they know what to fix before resubmitting.
+                        </p>
+                    </div>
+                    <CloseButton onClick={onClose} size="sm" />
                 </div>
-            ) : (
-                <form onSubmit={submitDecision} className="mt-3 space-y-4">
-                    <p className="text-sm text-olive-600 dark:text-olive-300">
-                        {action === 'approve'
-                            ? 'Approving turns on the verified blue tick for this listing.'
-                            : 'Rejecting keeps the listing unverified. Share what documents are missing.'}
-                    </p>
+
+                <div className="space-y-4 px-5 py-4">
+                    <div>
+                        <p className="text-[11px] font-medium text-olive-500">
+                            Common reasons
+                        </p>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                            {REJECT_REASON_PRESETS.map((preset) => {
+                                const selected = reason === preset;
+                                return (
+                                    <button
+                                        key={preset}
+                                        type="button"
+                                        onClick={() => applyPreset(preset)}
+                                        className={`min-h-10 border px-3 py-1.5 text-left text-sm font-medium transition ${
+                                            selected
+                                                ? 'border-olive-900 bg-olive-900 text-white dark:border-olive-100 dark:bg-olive-100 dark:text-olive-950'
+                                                : 'border-olive-200 bg-white text-olive-800 hover:border-olive-400 dark:border-olive-700 dark:bg-olive-950 dark:text-olive-100 dark:hover:border-olive-500'
+                                        }`}
+                                    >
+                                        {preset}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+
                     <AdminTextarea
-                        label={
-                            action === 'reject'
-                                ? 'Reason for rejection'
-                                : 'Admin notes (optional)'
-                        }
+                        label="Reason for rejection"
                         value={form.data.admin_notes}
                         onChange={(e) =>
                             form.setData('admin_notes', e.target.value)
                         }
                         rows={4}
                         error={form.errors.admin_notes}
-                        required={action === 'reject'}
+                        required
+                        placeholder="Explain what is missing or wrong…"
+                        autoFocus
                     />
+
                     <AdminCheckbox
                         label="Notify the listing owner"
                         checked={Boolean(form.data.notify_owner)}
@@ -398,34 +507,27 @@ function DecisionPanel({ pending, action, setAction, form, submitDecision }) {
                             form.setData('notify_owner', e.target.checked)
                         }
                     />
-                    <div className="flex flex-col gap-2">
-                        <AdminButton
-                            type="submit"
-                            disabled={form.processing}
-                            variant={
-                                action === 'reject' ? 'danger' : 'primary'
-                            }
-                            className="w-full justify-center"
-                        >
-                            {form.processing
-                                ? 'Saving…'
-                                : action === 'approve'
-                                  ? 'Confirm approve'
-                                  : 'Confirm reject'}
-                        </AdminButton>
-                        <AdminButton
-                            type="button"
-                            variant="secondary"
-                            disabled={form.processing}
-                            className="w-full justify-center"
-                            onClick={() => setAction(null)}
-                        >
-                            Cancel
-                        </AdminButton>
-                    </div>
-                </form>
-            )}
-        </section>
+                </div>
+
+                <div className="flex flex-col-reverse gap-2 border-t border-olive-200 bg-olive-50/70 px-5 py-4 sm:flex-row sm:justify-end dark:border-olive-800 dark:bg-olive-950/40">
+                    <AdminButton
+                        type="button"
+                        variant="secondary"
+                        disabled={form.processing}
+                        onClick={onClose}
+                    >
+                        Cancel
+                    </AdminButton>
+                    <AdminButton
+                        type="submit"
+                        variant="danger"
+                        disabled={!canSubmit}
+                    >
+                        {form.processing ? 'Saving…' : 'Confirm reject'}
+                    </AdminButton>
+                </div>
+            </form>
+        </Modal>
     );
 }
 
@@ -442,6 +544,8 @@ export default function Show({ verification }) {
     const documents = verification.documents || [];
     const docsCount = documents.length;
     const selectedDoc = documents[selectedIndex] || documents[0] || null;
+    const rejecting = action === 'reject';
+    const approving = action === 'approve';
 
     useEffect(() => {
         if (selectedIndex >= docsCount) {
@@ -449,16 +553,46 @@ export default function Show({ verification }) {
         }
     }, [docsCount, selectedIndex]);
 
+    const startApprove = () => {
+        form.setData('admin_notes', '');
+        form.clearErrors();
+        setAction('approve');
+    };
+
+    const startReject = () => {
+        form.setData('admin_notes', '');
+        form.clearErrors();
+        setAction('reject');
+    };
+
+    const cancelDecision = () => {
+        setAction(null);
+        form.setData('admin_notes', '');
+        form.clearErrors();
+    };
+
     const submitDecision = (e) => {
         e.preventDefault();
         if (!action) return;
+
+        if (action === 'reject' && !String(form.data.admin_notes || '').trim()) {
+            form.setError(
+                'admin_notes',
+                'Add a reason so the owner knows what to fix.',
+            );
+            return;
+        }
+
         const routeName =
             action === 'approve'
                 ? 'admin.verifications.approve'
                 : 'admin.verifications.reject';
         form.post(route(routeName, verification.id), {
             preserveScroll: true,
-            onSuccess: () => setAction(null),
+            onSuccess: () => {
+                setAction(null);
+                form.setData('admin_notes', '');
+            },
         });
     };
 
@@ -474,13 +608,21 @@ export default function Show({ verification }) {
                 title="Review verification"
                 description="Approve only when documents clearly prove the business. Claims alone never grant the blue tick."
                 actions={
-                    <Link
-                        href={route('admin.verifications.index')}
-                        className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-olive-600 hover:text-olive-950 dark:text-olive-300"
-                    >
-                        <BackMark />
-                        All verifications
-                    </Link>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <DecisionActions
+                            pending={pending}
+                            onApprove={startApprove}
+                            onReject={startReject}
+                            className="hidden sm:flex"
+                        />
+                        <Link
+                            href={route('admin.verifications.index')}
+                            className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-olive-600 hover:text-olive-950 dark:text-olive-300"
+                        >
+                            <BackMark />
+                            All verifications
+                        </Link>
+                    </div>
                 }
             />
 
@@ -618,7 +760,14 @@ export default function Show({ verification }) {
                                         ) : null}
                                         {verification.admin_notes ? (
                                             <div className="sm:col-span-2">
-                                                <Field label="Admin notes">
+                                                <Field
+                                                    label={
+                                                        verification.status ===
+                                                        'rejected'
+                                                            ? 'Rejection reason'
+                                                            : 'Admin notes'
+                                                    }
+                                                >
                                                     <span className="whitespace-pre-wrap font-normal text-olive-800 dark:text-olive-200">
                                                         {
                                                             verification.admin_notes
@@ -709,15 +858,38 @@ export default function Show({ verification }) {
                 </div>
 
                 <aside className="min-w-0 lg:sticky lg:top-4">
-                    <DecisionPanel
-                        pending={pending}
-                        action={action}
-                        setAction={setAction}
-                        form={form}
-                        submitDecision={submitDecision}
-                    />
+                    {pending ? (
+                        <section className="border border-olive-200 bg-white p-4 dark:border-olive-800 dark:bg-olive-900 sm:p-5">
+                            <SectionLabel>Decision</SectionLabel>
+                            <p className="mt-2 text-xs leading-relaxed text-olive-500">
+                                Approving turns on the verified blue tick. Reject
+                                when the documents do not prove the business, and
+                                include a reason the owner can act on.
+                            </p>
+                            <DecisionActions
+                                pending={pending}
+                                onApprove={startApprove}
+                                onReject={startReject}
+                                fullWidth
+                                className="mt-3"
+                            />
+                            <ApprovePanel
+                                open={approving}
+                                form={form}
+                                onSubmit={submitDecision}
+                                onCancel={cancelDecision}
+                            />
+                        </section>
+                    ) : null}
                 </aside>
             </div>
+
+            <RejectReasonModal
+                open={rejecting}
+                form={form}
+                onClose={cancelDecision}
+                onSubmit={submitDecision}
+            />
         </AdminLayout>
     );
 }
