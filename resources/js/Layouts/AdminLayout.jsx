@@ -553,7 +553,7 @@ function AdminShell({ children }) {
 
                 <div className="flex min-h-0 flex-1">
                     <aside
-                        className={`fixed inset-y-0 left-0 z-40 flex h-full w-[min(17rem,88vw)] flex-col border-r border-olive-900/15 bg-white text-olive-900 transition-transform dark:border-olive-800 dark:bg-olive-950 dark:text-olive-50 lg:static lg:h-full lg:w-64 lg:translate-x-0 ${
+                        className={`fixed inset-y-0 left-0 z-40 flex h-full w-[min(17rem,88vw)] flex-col border-r border-olive-900/15 bg-olive-100 text-olive-900 transition-transform dark:border-olive-800 dark:bg-olive-950 dark:text-olive-50 lg:static lg:h-full lg:w-64 lg:translate-x-0 ${
                             open ? 'translate-x-0' : '-translate-x-full'
                         }`}
                     >
@@ -589,7 +589,7 @@ function AdminShell({ children }) {
                                                         className={`flex items-center gap-3 px-3 py-2.5 text-[15px] font-semibold transition ${
                                                             active
                                                                 ? 'bg-olive-900 text-white dark:bg-mustard dark:text-earth-dusk'
-                                                                : 'text-olive-800 hover:bg-olive-100 hover:text-olive-950 dark:text-olive-200 dark:hover:bg-olive-900 dark:hover:text-white'
+                                                                : 'text-olive-800 hover:bg-olive-200 hover:text-olive-950 dark:text-olive-200 dark:hover:bg-olive-900 dark:hover:text-white'
                                                         }`}
                                                     >
                                                         <Icon
@@ -624,7 +624,7 @@ function AdminShell({ children }) {
                                 href={route('admin.logout')}
                                 method="post"
                                 as="button"
-                                className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-[15px] font-semibold text-olive-700 transition hover:bg-olive-100 hover:text-olive-950 dark:text-olive-300 dark:hover:bg-olive-900 dark:hover:text-olive-50"
+                                className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-[15px] font-semibold text-olive-700 transition hover:bg-olive-200 hover:text-olive-950 dark:text-olive-300 dark:hover:bg-olive-900 dark:hover:text-olive-50"
                             >
                                 <LogOut className="h-5 w-5 shrink-0" strokeWidth={1.5} />
                                 <span>Sign out</span>
