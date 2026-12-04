@@ -2542,7 +2542,8 @@ export default function Form({
                                     >
                                         Continue
                                     </button>
-                                ) : (
+                                ) : null}
+                                {isAdmin || step.id === 'preview' ? (
                                     <button
                                         type="button"
                                         disabled={form.processing || editLockedByOther}
@@ -2568,7 +2569,7 @@ export default function Form({
                                                 ? 'Save changes'
                                                 : 'Publish'}
                                     </button>
-                                )}
+                                ) : null}
                             </div>
                         </div>
                         {form.processing && form.progress?.percentage != null ? (
