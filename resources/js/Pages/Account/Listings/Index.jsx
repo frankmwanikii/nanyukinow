@@ -335,7 +335,7 @@ export default function Index({ plan, listings = [] }) {
                         {plan.can_create ? (
                             <Link
                                 href={route('account.listings.create')}
-                                className="inline-flex shrink-0 items-center gap-1.5 rounded-sm bg-olive-100 px-3.5 py-2 text-sm font-semibold text-olive-950 transition hover:bg-olive-200 dark:bg-olive-800 dark:text-olive-50 dark:hover:bg-olive-700"
+                                className="inline-flex shrink-0 items-center gap-1.5 rounded-sm bg-olive-800 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-mustard hover:text-olive-950 dark:bg-olive-700 dark:hover:bg-mustard dark:hover:text-olive-950"
                             >
                                 <PlusMark className="h-4 w-4" />
                                 Add listing
@@ -356,11 +356,6 @@ export default function Index({ plan, listings = [] }) {
                             <EmptyListingsMark className="mx-auto h-12 w-12 text-white/85 sm:h-14 sm:w-14" />
                             <p className="mt-3 font-display text-xl font-semibold tracking-tight text-white sm:text-2xl">
                                 Nothing here yet!
-                            </p>
-                            <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-white/75 sm:text-base">
-                                {plan.unlimited_listings
-                                    ? 'Add your first listing and submit it for review to go live.'
-                                    : `Your plan includes ${plan.listing_limit} listing${plan.listing_limit === 1 ? '' : 's'}. Add one and submit it for review to go live.`}
                             </p>
                             {plan.can_create ? (
                                 <Link
