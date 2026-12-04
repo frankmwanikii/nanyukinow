@@ -2,13 +2,16 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { Eye, EyeOff } from '@/Components/site/LucideCompat';
 import { useState } from 'react';
 
-export default function Login({ status }) {
+const DEFAULT_LOGIN_IMAGE = '/images/hero/slide-2.webp';
+
+export default function Login({ status, loginImage = DEFAULT_LOGIN_IMAGE }) {
     const [showPassword, setShowPassword] = useState(false);
     const { data, setData, post, processing, errors } = useForm({
         login: '',
         password: '',
         remember: true,
     });
+    const imageSrc = String(loginImage || '').trim() || DEFAULT_LOGIN_IMAGE;
 
     const submit = (e) => {
         e.preventDefault();
@@ -22,7 +25,7 @@ export default function Login({ status }) {
             <div className="grid min-h-screen w-full lg:grid-cols-12">
                 <aside className="relative hidden min-h-screen overflow-hidden bg-olive-950 lg:col-span-7 lg:block">
                     <img
-                        src="/images/hero/slide-2.webp"
+                        src={imageSrc}
                         alt="Nanyuki Now. Your city, right now"
                         className="absolute inset-0 h-full w-full object-cover"
                         decoding="async"

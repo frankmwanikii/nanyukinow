@@ -8,13 +8,16 @@ import {
     AdminTextarea,
     PageHeader,
 } from '@/Components/Admin/ui';
+import UploadProgressBar from '@/Components/site/UploadProgressBar';
 import { Head, useForm } from '@inertiajs/react';
-import { useMemo, useState } from 'react';
+import { Upload } from '@/Components/site/LucideCompat';
+import axios from 'axios';
+import { useMemo, useRef, useState } from 'react';
 
 const groupMeta = {
     branding: {
         title: 'Brand',
-        blurb: 'Name used in mail and payment checkouts.',
+        blurb: 'Site name and the photo on the admin sign-in page.',
     },
     pages: {
         title: 'Contact',
@@ -573,23 +576,172 @@ function MapsFields({ items, valueFor, updateValue }) {
     );
 }
 
-function BrandingFields({ items, valueFor, updateValue }) {
+async function uploadBrandingImage(file, uploadUrl, onProgress) {
+    const csrf =
+        document
+            .querySelector('meta[name="csrf-token"]')
+            ?.getAttribute('content') || '';
+    const body = new FormData();
+    body.append('image', file);
+
+    const { data } = await axios.post(uploadUrl, body, {
+        headers: {
+            Accept: 'application/json',
+            'X-CSRF-TOKEN': csrf,
+            'X-Requested-With': 'XMLHttpRequest',
+        },
+        onUploadProgress: (event) => {
+            if (!onProgress) return;
+            if (!event.total) {
+                onProgress(event.loaded > 0 ? 50 : 0);
+                return;
+            }
+            onProgress(
+                Math.max(
+                    0,
+                    Math.min(100, Math.round((event.loaded / event.total) * 100)),
+                ),
+            );
+        },
+    });
+
+    return typeof data?.url === 'string' ? data.url.trim() : null;
+}
+
+function BrandingFields({ items, valueFor, updateValue, uploadUrl }) {
     const map = byKey(items);
-    const item = map.site_name;
-    if (!item) {
+    const siteName = map.site_name;
+    const loginImage = map.admin_login_image;
+    const fileRef = useRef(null);
+    const [uploading, setUploading] = useState(false);
+    const [progress, setProgress] = useState(0);
+    const [uploadError, setUploadError] = useState(null);
+    const imageValue = valueFor('admin_login_image');
+
+    if (!siteName && !loginImage) {
         return null;
     }
 
+    const runUpload = async (file) => {
+        if (!file || uploading || !uploadUrl) return;
+        if (!String(file.type || '').startsWith('image/')) {
+            setUploadError('Choose a JPG, PNG, or WebP image.');
+            return;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+            setUploadError('Images must be 10MB or smaller.');
+            return;
+        }
+
+        setUploadError(null);
+        setUploading(true);
+        setProgress(0);
+        try {
+            const url = await uploadBrandingImage(file, uploadUrl, setProgress);
+            if (!url) {
+                setUploadError('Could not upload that image. Try again.');
+                return;
+            }
+            updateValue('admin_login_image', url);
+        } catch (err) {
+            setUploadError(
+                err?.response?.data?.errors?.image?.[0] ||
+                    err?.response?.data?.message ||
+                    'Could not upload that image. Try again.',
+            );
+        } finally {
+            setUploading(false);
+            setProgress(0);
+        }
+    };
+
     return (
-        <FieldGrid>
-            <Field
-                item={item}
-                value={valueFor('site_name')}
-                onChange={updateValue}
-                label="Site name"
-                className="sm:col-span-2"
-            />
-        </FieldGrid>
+        <div className="space-y-6">
+            {siteName ? (
+                <FieldGrid>
+                    <Field
+                        item={siteName}
+                        value={valueFor('site_name')}
+                        onChange={updateValue}
+                        label="Site name"
+                        className="sm:col-span-2"
+                    />
+                </FieldGrid>
+            ) : null}
+
+            {loginImage ? (
+                <Section
+                    title="Admin login image"
+                    hint="Shown on the left side of the admin sign-in page."
+                >
+                    <div className="grid gap-4 sm:grid-cols-[14rem_1fr] sm:items-start">
+                        <div className="aspect-[4/5] overflow-hidden rounded-sm border border-olive-200 bg-olive-50 dark:border-olive-700 dark:bg-olive-950">
+                            {imageValue ? (
+                                <img
+                                    src={imageValue}
+                                    alt=""
+                                    className="h-full w-full object-cover"
+                                />
+                            ) : (
+                                <div className="flex h-full items-center justify-center px-3 text-center text-xs text-olive-500">
+                                    No image yet
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="space-y-3">
+                            <AdminInput
+                                label="Image URL"
+                                value={imageValue}
+                                onChange={(e) =>
+                                    updateValue(
+                                        'admin_login_image',
+                                        e.target.value,
+                                    )
+                                }
+                                placeholder="/images/hero/… or https://…"
+                            />
+                            <FieldHelp help={loginImage.help} />
+
+                            <div className="flex flex-wrap items-center gap-2">
+                                <input
+                                    ref={fileRef}
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp,image/gif"
+                                    className="hidden"
+                                    onChange={(e) => {
+                                        const file = e.target.files?.[0];
+                                        e.target.value = '';
+                                        if (file) {
+                                            runUpload(file);
+                                        }
+                                    }}
+                                />
+                                <AdminButton
+                                    type="button"
+                                    size="sm"
+                                    variant="secondary"
+                                    disabled={uploading || !uploadUrl}
+                                    onClick={() => fileRef.current?.click()}
+                                >
+                                    <Upload className="h-3.5 w-3.5" />
+                                    {uploading ? 'Uploading…' : 'Upload image'}
+                                </AdminButton>
+                            </div>
+
+                            {uploading ? (
+                                <UploadProgressBar value={progress} />
+                            ) : null}
+                            {uploadError ? (
+                                <p className="text-sm text-rose-600" role="alert">
+                                    {uploadError}
+                                </p>
+                            ) : null}
+                        </div>
+                    </div>
+                </Section>
+            ) : null}
+        </div>
     );
 }
 
@@ -637,7 +789,7 @@ function SmsFields({ items, valueFor, updateValue }) {
     );
 }
 
-export default function Index({ groupedSettings }) {
+export default function Index({ groupedSettings, uploadUrl = null }) {
     const flat = useMemo(() => {
         const rows = [];
         Object.entries(groupedSettings || {}).forEach(([group, items]) => {
@@ -736,6 +888,7 @@ export default function Index({ groupedSettings }) {
                                 items={activeItems}
                                 valueFor={valueFor}
                                 updateValue={updateValue}
+                                uploadUrl={uploadUrl}
                             />
                         ) : activeGroup === 'sms' ? (
                             <SmsFields

@@ -14,6 +14,7 @@ class SettingController extends Controller
     public function index(): Response
     {
         $this->ensureDefaults();
+        $this->ensureBrandingDefaults();
         $this->ensureContactDefaults();
         $this->ensureBillingDefaults();
         $this->ensurePaymentGatewayDefaults();
@@ -58,6 +59,7 @@ class SettingController extends Controller
 
         return Inertia::render('Admin/Settings/Index', [
             'groupedSettings' => $settings,
+            'uploadUrl' => route('admin.hero-slider.upload'),
         ]);
     }
 
@@ -112,6 +114,45 @@ class SettingController extends Controller
 
         foreach ($defaults as $row) {
             SiteSetting::query()->create($row);
+        }
+    }
+
+    private function ensureBrandingDefaults(): void
+    {
+        $defaults = [
+            [
+                'group' => 'branding',
+                'key' => 'site_name',
+                'label' => 'Site name',
+                'type' => 'text',
+                'value' => 'Nanyuki Now',
+                'help' => 'Shown in the header and browser title.',
+                'sort_order' => 1,
+            ],
+            [
+                'group' => 'branding',
+                'key' => 'admin_login_image',
+                'label' => 'Admin login image',
+                'type' => 'image',
+                'value' => '/images/hero/slide-2.webp',
+                'help' => 'Full-bleed photo on the admin sign-in page.',
+                'sort_order' => 5,
+            ],
+        ];
+
+        foreach ($defaults as $row) {
+            $setting = SiteSetting::query()->firstOrCreate(
+                ['key' => $row['key']],
+                $row,
+            );
+
+            $setting->fill([
+                'group' => $row['group'],
+                'label' => $row['label'],
+                'type' => $row['type'],
+                'help' => $row['help'],
+                'sort_order' => $row['sort_order'],
+            ])->save();
         }
     }
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\SiteSetting;
 use App\Models\User;
 use App\Support\AdminArea;
 use App\Support\AuthSession;
@@ -25,6 +26,7 @@ class AuthController extends Controller
 
         return Inertia::render('Admin/Login', [
             'status' => session('status'),
+            'loginImage' => $this->loginImage(),
         ]);
     }
 
@@ -94,5 +96,13 @@ class AuthController extends Controller
         }
 
         return route('admin.dashboard');
+    }
+
+    private function loginImage(): string
+    {
+        $default = '/images/hero/slide-2.webp';
+        $value = trim((string) SiteSetting::getValue('admin_login_image', $default));
+
+        return $value !== '' ? $value : $default;
     }
 }
