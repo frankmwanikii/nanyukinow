@@ -70,6 +70,9 @@ Route::prefix($adminPath)->name('admin.')->group(function () use ($adminPath) {
         Route::post('listings/{listing:slug}/request-changes', [ListingController::class, 'requestChanges'])
             ->middleware('throttle:40,1')
             ->name('listings.request-changes');
+        Route::post('listings/{listing:slug}/approve', [ListingController::class, 'approve'])
+            ->middleware('throttle:40,1')
+            ->name('listings.approve');
         Route::delete('listings/{listing:slug}', [ListingController::class, 'destroy'])->name('listings.destroy');
         Route::post('listings/{listing:slug}/edit-lock', [ListingEditLockController::class, 'store'])
             ->middleware('throttle:60,1')

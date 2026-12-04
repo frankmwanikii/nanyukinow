@@ -663,6 +663,27 @@ export default function Index({
                                                         href: route('listings.show', listing.slug),
                                                         external: true,
                                                     },
+                                                    listing.status === 'pending'
+                                                        ? {
+                                                              label: 'Approve',
+                                                              onClick: async () => {
+                                                                  const ok = await confirm({
+                                                                      title: 'Approve listing?',
+                                                                      message: `Publish “${listing.title || 'Untitled'}”? It will go live on the site.`,
+                                                                      confirmLabel: 'Approve',
+                                                                  });
+                                                                  if (!ok) return;
+                                                                  router.post(
+                                                                      route(
+                                                                          'admin.listings.approve',
+                                                                          listing.slug || listing.id,
+                                                                      ),
+                                                                      {},
+                                                                      { preserveScroll: true },
+                                                                  );
+                                                              },
+                                                          }
+                                                        : null,
                                                     {
                                                         label: 'Delete',
                                                         danger: true,
@@ -681,7 +702,7 @@ export default function Index({
                                                             );
                                                         },
                                                     },
-                                                ]}
+                                                ].filter(Boolean)}
                                             />
                                         </Td>
                                     </tr>

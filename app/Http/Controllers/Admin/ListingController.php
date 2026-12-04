@@ -435,6 +435,34 @@ class ListingController extends Controller
             ->with('success', 'Changes requested. The listing is back in draft for the owner.');
     }
 
+    public function approve(Request $request, Listing $listing): RedirectResponse
+    {
+        if ($conflict = ListingEditLock::conflictMessage($listing, $request->user())) {
+            return back()->with('error', $conflict);
+        }
+
+        if ($listing->status !== 'pending') {
+            return back()->with('error', 'Only pending listings can be approved from here.');
+        }
+
+        $listing->forceFill([
+            'status' => 'published',
+            'is_published' => true,
+            'published_at' => $listing->published_at ?? now(),
+            'review_notes' => null,
+            'review_notes_at' => null,
+            'review_notes_by' => null,
+        ])->save();
+
+        $listing = $listing->fresh(['user']);
+
+        if ($listing->user) {
+            $listing->user->notify(new ListingReviewedNotification($listing, 'published'));
+        }
+
+        return back()->with('success', 'Listing approved and published.');
+    }
+
     public function bulk(Request $request): RedirectResponse
     {
         $data = $request->validate([
