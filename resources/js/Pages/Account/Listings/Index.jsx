@@ -195,10 +195,7 @@ export default function Index({ plan, listings = [] }) {
                                                             )}
                                                         </div>
                                                         <div className="min-w-0">
-                                                            <p className="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-olive-950 dark:text-olive-50">
-                                                                <span className="truncate">
-                                                                    {listing.title || 'Untitled'}
-                                                                </span>
+                                                            <p className="inline-flex max-w-full items-center gap-1.5 text-sm font-semibold text-olive-950 dark:text-olive-50">
                                                                 {listing.is_verified ? (
                                                                     <span
                                                                         className="inline-flex shrink-0"
@@ -207,6 +204,9 @@ export default function Index({ plan, listings = [] }) {
                                                                         <VerifiedMark className="h-4 w-4 text-[#0095F6]" />
                                                                     </span>
                                                                 ) : null}
+                                                                <span className="truncate">
+                                                                    {listing.title || 'Untitled'}
+                                                                </span>
                                                             </p>
                                                             {!listing.is_verified &&
                                                             listing.verification_status ===
