@@ -731,6 +731,24 @@ export function planDisplayName(planKey) {
 }
 
 /**
+ * Prefer admin-saved plan inclusions; fall back to matrix-derived bullets.
+ * @param {{ key?: string, inclusions?: string[] } | null | undefined} plan
+ * @param {FeatureRow[]} rows
+ * @returns {string[]}
+ */
+export function resolvePlanInclusions(plan, rows = []) {
+    const stored = Array.isArray(plan?.inclusions)
+        ? plan.inclusions.map((item) => String(item || '').trim()).filter(Boolean)
+        : [];
+
+    if (stored.length > 0) {
+        return stored;
+    }
+
+    return categoryInclusionsForPlan(rows, plan?.key);
+}
+
+/**
  * Bullet list for a plan card.
  * Free lists its features. Higher tiers lead with “Everything in {lower}”
  * then only the extras/upgrades for that tier (natural wording, no dashes).

@@ -2,9 +2,9 @@ import { CategoryPicker } from '@/Components/pricing/CategoryPricingBreakdown';
 import { BackMark, CheckMark, DisclosureMark } from '@/Components/site/Mark';
 import SiteLayout from '@/Layouts/SiteLayout';
 import {
-    categoryInclusionsForPlan,
     getPricingCategoryBreakdown,
     normalizePlanKey,
+    resolvePlanInclusions,
 } from '@/data/pricingCategoryBreakdown';
 import { Link, usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
@@ -333,9 +333,9 @@ export default function Pricing({
                                                 ? 'one_time'
                                                 : billing;
                                         const amount = amountForPeriod(plan, period);
-                                        const inclusions = categoryInclusionsForPlan(
+                                        const inclusions = resolvePlanInclusions(
+                                            plan,
                                             breakdown.rows,
-                                            plan.key,
                                         );
                                         const currentRank = user
                                             ? planRank(currentPlan?.key)

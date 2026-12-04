@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Support\CategoryKey;
 use App\Support\Membership;
+use App\Support\PricingCategoryInclusions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -76,8 +77,11 @@ class PricingPlan extends Model
     /**
      * @return list<array<string, mixed>>
      */
-    public static function defaults(): array
+    public static function defaults(?string $categoryKey = null): array
     {
+        $normalized = CategoryKey::fromSlug($categoryKey);
+        $legacy = PricingCategoryInclusions::legacyGeneric();
+
         return [
             [
                 'key' => Membership::FREE,
@@ -88,14 +92,8 @@ class PricingPlan extends Model
                 'currency' => 'KES',
                 'billing_period' => 'month',
                 'price_label' => 'Free',
-                'inclusions' => [
-                    '1 free listing',
-                    'Basic listing profile',
-                    'Appear in search & explore',
-                    'Phone number',
-                    'One primary photo',
-                    'Community reviews',
-                ],
+                'inclusions' => PricingCategoryInclusions::for($normalized ?? '', Membership::FREE)
+                    ?? $legacy[Membership::FREE],
                 'cta_label' => 'List for free',
                 'is_highlighted' => false,
                 'is_active' => true,
@@ -111,14 +109,8 @@ class PricingPlan extends Model
                 'currency' => 'KES',
                 'billing_period' => 'month',
                 'price_label' => null,
-                'inclusions' => [
-                    'Up to 3 listings',
-                    'Everything in Free',
-                    'Featured badge on cards',
-                    'Priority placement in category feeds',
-                    'Photo gallery (up to 8 images)',
-                    'Highlighted in featured collections',
-                ],
+                'inclusions' => PricingCategoryInclusions::for($normalized ?? '', Membership::STANDARD)
+                    ?? $legacy[Membership::STANDARD],
                 'cta_label' => 'Go Standard',
                 'is_highlighted' => true,
                 'is_active' => true,
@@ -134,15 +126,8 @@ class PricingPlan extends Model
                 'currency' => 'KES',
                 'billing_period' => 'month',
                 'price_label' => null,
-                'inclusions' => [
-                    'Up to 10 listings',
-                    'Everything in Standard',
-                    'Premium badge on cards',
-                    'Top-of-feed priority boost',
-                    'Extended gallery & rich media',
-                    'Homepage & story callouts (when available)',
-                    'Priority support for listing updates',
-                ],
+                'inclusions' => PricingCategoryInclusions::for($normalized ?? '', Membership::PREMIUM)
+                    ?? $legacy[Membership::PREMIUM],
                 'cta_label' => 'Go Premium',
                 'is_highlighted' => false,
                 'is_active' => true,
@@ -181,7 +166,7 @@ class PricingPlan extends Model
             ->get()
             ->groupBy('key');
 
-        foreach (static::defaults() as $plan) {
+        foreach (static::defaults($normalized) as $plan) {
             if (in_array($plan['key'], $existingKeys, true)) {
                 continue;
             }
@@ -197,7 +182,6 @@ class PricingPlan extends Model
                         'currency',
                         'billing_period',
                         'price_label',
-                        'inclusions',
                         'cta_label',
                         'is_highlighted',
                         'is_active',
@@ -206,6 +190,7 @@ class PricingPlan extends Model
                     ]),
                     'key' => $plan['key'],
                     'category_key' => $normalized,
+                    'inclusions' => $plan['inclusions'],
                 ]
                 : [
                     ...$plan,

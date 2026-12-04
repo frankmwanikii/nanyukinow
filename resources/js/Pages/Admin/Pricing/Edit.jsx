@@ -16,8 +16,8 @@ import {
     CategoryPicker,
 } from '@/Components/pricing/CategoryPricingBreakdown';
 import {
-    categoryInclusionsForPlan,
     getPricingCategoryBreakdown,
+    resolvePlanInclusions,
 } from '@/data/pricingCategoryBreakdown';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
@@ -429,9 +429,10 @@ export default function Edit({ plan, allPlans = [], categories = [], billingPeri
                       sort_order: form.data.sort_order,
                   },
               ];
-    const categoryInclusions = previewBreakdown
-        ? categoryInclusionsForPlan(previewBreakdown.rows, plan.key)
-        : (form.data.inclusions || []).filter((i) => String(i || '').trim());
+    const categoryInclusions = resolvePlanInclusions(
+        { key: plan.key, inclusions: form.data.inclusions },
+        previewBreakdown?.rows || [],
+    );
 
     const actionBar = (
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -535,7 +536,7 @@ export default function Edit({ plan, allPlans = [], categories = [], billingPeri
                 {tab === 'general' ? (
                     <FormPanel
                         title="General"
-                        description="Name, tagline, CTA, and what’s included in this tier."
+                        description="Name, tagline, CTA, and the checklist shown under “With this plan, get” on the public pricing page."
                     >
                         <div className="space-y-5">
                             <div className="grid gap-3 sm:grid-cols-2">
@@ -586,6 +587,9 @@ export default function Edit({ plan, allPlans = [], categories = [], billingPeri
                                         Add
                                     </AdminButton>
                                 </div>
+                                <p className="mb-2 text-sm text-olive-500 dark:text-olive-400">
+                                    These bullets appear on the public pricing and upgrade cards for this category tier. Listing count is set separately under Advanced.
+                                </p>
                                 <div className="space-y-2">
                                     {form.data.inclusions.map((item, index) => (
                                         <div key={index} className="flex gap-2">

@@ -82,6 +82,7 @@ class PricingTest extends TestCase
         $this->assertSame(3200, $plan->price_amount);
         $this->assertSame(32000, $plan->yearly_price_amount);
         $this->assertSame('stay', $plan->category_key);
+        $this->assertSame(['Gallery', 'Map pin'], $plan->inclusions);
 
         $eatDrink = PricingPlan::query()
             ->where('key', 'featured')

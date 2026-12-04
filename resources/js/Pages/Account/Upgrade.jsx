@@ -1,7 +1,7 @@
 import { CategoryPicker } from '@/Components/pricing/CategoryPricingBreakdown';
 import AccountLayout, { stashAccountFlash } from '@/Layouts/AccountLayout';
 import {
-    categoryInclusionsForPlan,
+    resolvePlanInclusions,
     getPricingCategoryBreakdown,
     normalizePlanKey,
 } from '@/data/pricingCategoryBreakdown';
@@ -1624,12 +1624,17 @@ export default function Upgrade({
         if (!breakdown) {
             return {};
         }
-        return {
-            free: categoryInclusionsForPlan(breakdown.rows, 'free'),
-            featured: categoryInclusionsForPlan(breakdown.rows, 'featured'),
-            premium: categoryInclusionsForPlan(breakdown.rows, 'premium'),
-        };
-    }, [breakdown]);
+
+        const byKey = {};
+        categoryPlans.forEach((plan) => {
+            byKey[normalizePlanKey(plan.key)] = resolvePlanInclusions(
+                plan,
+                breakdown.rows,
+            );
+        });
+
+        return byKey;
+    }, [breakdown, categoryPlans]);
 
     const savings = useMemo(() => maxYearlySavings(categoryPlans), [categoryPlans]);
     const showSwitcher = categoryPlans.some(
