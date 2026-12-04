@@ -2534,6 +2534,15 @@ export default function Form({
                                               : 'Save draft'}
                                     </button>
                                 ) : null}
+                                {step.id !== 'preview' ? (
+                                    <button
+                                        type="button"
+                                        onClick={next}
+                                        className="inline-flex shrink-0 items-center rounded-sm bg-olive-900 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-mustard hover:text-earth-dusk dark:bg-mustard dark:text-earth-dusk dark:hover:bg-olive-100"
+                                    >
+                                        Continue
+                                    </button>
+                                ) : null}
                                 <button
                                     type="button"
                                     disabled={form.processing || editLockedByOther}
@@ -2559,15 +2568,6 @@ export default function Form({
                                             ? 'Save changes'
                                             : 'Publish'}
                                 </button>
-                                {step.id !== 'preview' ? (
-                                    <button
-                                        type="button"
-                                        onClick={next}
-                                        className="inline-flex shrink-0 items-center rounded-sm bg-olive-900 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-mustard hover:text-earth-dusk dark:bg-mustard dark:text-earth-dusk dark:hover:bg-olive-100"
-                                    >
-                                        Continue
-                                    </button>
-                                ) : null}
                             </div>
                         </div>
                         {form.processing && form.progress?.percentage != null ? (
