@@ -80,6 +80,8 @@ class PremiumTownListingsSeeder extends Seeder
                     'links' => [],
                     'tiktok' => null,
                     'youtube' => null,
+                    'linkedin' => null,
+                    'x' => null,
                     'facebook' => null,
                     'instagram' => null,
                 ],

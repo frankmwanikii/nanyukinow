@@ -531,6 +531,8 @@ class ListingController extends Controller
             'facebook' => filled($social['facebook'] ?? null) ? trim((string) $social['facebook']) : null,
             'tiktok' => filled($social['tiktok'] ?? null) ? trim((string) $social['tiktok']) : null,
             'youtube' => filled($social['youtube'] ?? null) ? trim((string) $social['youtube']) : null,
+            'linkedin' => filled($social['linkedin'] ?? null) ? trim((string) $social['linkedin']) : null,
+            'x' => filled($social['x'] ?? null) ? trim((string) $social['x']) : null,
             'links' => $links,
         ];
     }

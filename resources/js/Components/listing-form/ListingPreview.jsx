@@ -119,8 +119,16 @@ export default function ListingPreview({
     );
 
     const hoursLines = formatHours(formData.hours);
+    const socialNetworkLabels = {
+        facebook: 'Facebook',
+        instagram: 'Instagram',
+        youtube: 'YouTube',
+        tiktok: 'TikTok',
+        linkedin: 'LinkedIn',
+        x: 'X',
+    };
     const socialEntries = Object.entries(formData.social_links || {}).filter(
-        ([, v]) => hasValue(v),
+        ([key, v]) => key !== 'links' && hasValue(v),
     );
     const priceLabel =
         PRICE_LEVELS.find((p) => p.value === formData.price_range)?.label ||
@@ -688,8 +696,11 @@ export default function ListingPreview({
                                                         key={key}
                                                         className="break-all"
                                                     >
-                                                        <span className="capitalize text-olive-500">
-                                                            {key}:
+                                                        <span className="text-olive-500">
+                                                            {socialNetworkLabels[
+                                                                key
+                                                            ] || key}
+                                                            :
                                                         </span>{' '}
                                                         {value}
                                                     </li>

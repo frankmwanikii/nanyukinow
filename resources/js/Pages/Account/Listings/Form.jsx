@@ -575,6 +575,8 @@ export default function Form({
             facebook: listing?.social_links?.facebook || '',
             tiktok: listing?.social_links?.tiktok || '',
             youtube: listing?.social_links?.youtube || '',
+            linkedin: listing?.social_links?.linkedin || '',
+            x: listing?.social_links?.x || '',
             links: Array.isArray(listing?.social_links?.links)
                 ? listing.social_links.links.map((item) => ({
                       label: item?.label || '',
@@ -3734,16 +3736,20 @@ function ContactStep({
             {showExtended ? (
                 <>
                     <div className="grid gap-4 sm:grid-cols-2">
-                        {(isGated
-                            ? ['facebook', 'instagram']
-                            : ['instagram', 'facebook', 'tiktok', 'youtube']
-                        ).map((net) => (
+                        {[
+                            ['facebook', 'Facebook'],
+                            ['instagram', 'Instagram'],
+                            ['youtube', 'YouTube'],
+                            ['tiktok', 'TikTok'],
+                            ['linkedin', 'LinkedIn'],
+                            ['x', 'X'],
+                        ].map(([net, netLabel]) => (
                             <div key={net}>
                                 <label
                                     className={label}
                                     htmlFor={`social_${net}`}
                                 >
-                                    {net.charAt(0).toUpperCase() + net.slice(1)}
+                                    {netLabel}
                                 </label>
                                 <input
                                     id={`social_${net}`}

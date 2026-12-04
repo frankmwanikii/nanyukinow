@@ -2608,6 +2608,8 @@ export function getListingDetail(listing) {
             facebook: listing.socials?.facebook || null,
             tiktok: listing.socials?.tiktok || null,
             youtube: listing.socials?.youtube || null,
+            linkedin: listing.socials?.linkedin || null,
+            x: listing.socials?.x || null,
             whatsapp: listing.whatsapp
                 ? `https://wa.me/${String(listing.whatsapp).replace(/\D/g, '')}`
                 : listing.phone

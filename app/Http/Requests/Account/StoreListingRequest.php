@@ -66,6 +66,8 @@ class StoreListingRequest extends FormRequest
             'social_links.facebook' => ['nullable', 'string', 'max:255'],
             'social_links.tiktok' => ['nullable', 'string', 'max:255'],
             'social_links.youtube' => ['nullable', 'string', 'max:255'],
+            'social_links.linkedin' => ['nullable', 'string', 'max:255'],
+            'social_links.x' => ['nullable', 'string', 'max:255'],
             'social_links.links' => ['nullable', 'array', 'max:12'],
             'social_links.links.*.label' => ['nullable', 'string', 'max:80'],
             'social_links.links.*.url' => ['nullable', 'string', 'max:500'],

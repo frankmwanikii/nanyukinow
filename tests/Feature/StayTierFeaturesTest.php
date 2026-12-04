@@ -329,6 +329,10 @@ class StayTierFeaturesTest extends TestCase
             'social_links' => json_encode([
                 'instagram' => 'https://instagram.com/lodge',
                 'facebook' => 'https://facebook.com/lodge',
+                'youtube' => 'https://youtube.com/@lodge',
+                'tiktok' => 'https://tiktok.com/@lodge',
+                'linkedin' => 'https://linkedin.com/company/lodge',
+                'x' => 'https://x.com/lodge',
                 'links' => [],
             ]),
         ])->assertRedirect(route('account.listings.index'));
@@ -346,6 +350,10 @@ class StayTierFeaturesTest extends TestCase
         $this->assertSame('https://book.lodge.test', $listing->details['booking_url'] ?? null);
         $this->assertSame(['Game drives', 'Spa access'], $listing->details['included'] ?? null);
         $this->assertSame('Sam', $listing->details['host_name'] ?? null);
+        $this->assertSame('https://youtube.com/@lodge', $listing->social_links['youtube'] ?? null);
+        $this->assertSame('https://tiktok.com/@lodge', $listing->social_links['tiktok'] ?? null);
+        $this->assertSame('https://linkedin.com/company/lodge', $listing->social_links['linkedin'] ?? null);
+        $this->assertSame('https://x.com/lodge', $listing->social_links['x'] ?? null);
         $this->assertGreaterThan(
             StayTierFeatures::FREE_DESCRIPTION_WORD_LIMIT,
             StayTierFeatures::wordCount($listing->description),

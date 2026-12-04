@@ -83,6 +83,22 @@ function YouTubeIcon({ className = '' }) {
     );
 }
 
+function LinkedInIcon({ className = '' }) {
+    return (
+        <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
+            <path d="M6.5 9.5H3.7V20h2.8V9.5zM5.1 4A1.6 1.6 0 1 0 5.1 7.2 1.6 1.6 0 0 0 5.1 4zM20.3 13.2c0-3-1.6-4.4-3.8-4.4a3.3 3.3 0 0 0-2.9 1.6h-.1V9.5H10.8c0 .8 0 10.5 0 10.5h2.8v-5.9c0-.3 0-.6.1-.8a2.2 2.2 0 0 1 2.1-1.5c1.5 0 2.1 1.1 2.1 2.8V20h2.8v-6.8z" />
+        </svg>
+    );
+}
+
+function XIcon({ className = '' }) {
+    return (
+        <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
+            <path d="M17.3 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.4 21H2.3l7.3-8.3L2 3h6.4l4.4 5.8L17.3 3zm-1.1 16.2h1.7L7.9 4.7H6.1l10.1 14.5z" />
+        </svg>
+    );
+}
+
 const fieldIdleClass = fieldClass;
 const fieldErrorClass = `${fieldClass} border-rose-500 focus:border-rose-600`;
 const fieldOkClass = `${fieldClass} border-emerald-600 focus:border-emerald-700`;
@@ -828,11 +844,17 @@ export default function ContactInfoPage({ listing }) {
         socials.facebook
             ? { label: 'Facebook', href: socials.facebook, icon: FacebookIcon }
             : null,
+        socials.youtube
+            ? { label: 'YouTube', href: socials.youtube, icon: YouTubeIcon }
+            : null,
         socials.tiktok
             ? { label: 'TikTok', href: socials.tiktok, icon: TikTokIcon }
             : null,
-        socials.youtube
-            ? { label: 'YouTube', href: socials.youtube, icon: YouTubeIcon }
+        socials.linkedin
+            ? { label: 'LinkedIn', href: socials.linkedin, icon: LinkedInIcon }
+            : null,
+        socials.x
+            ? { label: 'X', href: socials.x, icon: XIcon }
             : null,
         socials.whatsapp
             ? { label: 'WhatsApp', href: socials.whatsapp, icon: WhatsAppIcon }

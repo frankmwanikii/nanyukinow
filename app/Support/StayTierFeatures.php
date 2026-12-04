@@ -449,6 +449,8 @@ class StayTierFeatures
             'facebook' => null,
             'tiktok' => null,
             'youtube' => null,
+            'linkedin' => null,
+            'x' => null,
             'links' => [],
         ];
     }
