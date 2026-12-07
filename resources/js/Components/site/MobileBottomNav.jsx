@@ -10,20 +10,20 @@ import {
     SearchMark,
 } from '@/Components/site/Mark';
 import { explorePath } from '@/data/categories';
-import FlippingSearchHint, { FLIP_WORDS } from './FlippingSearchHint';
+import FlippingSearchHint from './FlippingSearchHint';
 import SearchSuggestions from './SearchSuggestions';
 
-const ICON = 'h-[1.35rem] w-[1.35rem]';
+const ICON = 'h-[1.4rem] w-[1.4rem]';
 /**
  * Pill height + float gap above the home/safe area.
  * Keep SiteLayout, Explore, and MobileStickyCta in sync.
  */
-export const MOBILE_DOCK_CLEARANCE = '4.75rem';
+export const MOBILE_DOCK_CLEARANCE = '4.5rem';
 
 function ActiveIndicator() {
     return (
         <span
-            className="absolute left-1/2 top-1 h-0.5 w-4 -translate-x-1/2 rounded-full bg-mustard"
+            className="absolute left-1/2 top-0.5 h-0.5 w-3.5 -translate-x-1/2 rounded-full bg-mustard"
             aria-hidden
         />
     );
@@ -35,7 +35,6 @@ export default function MobileBottomNav() {
     const user = auth?.user;
     const path =
         typeof page?.url === 'string' ? page.url.split('?')[0] : '/';
-    const [flipIndex, setFlipIndex] = useState(0);
     const [searchOpen, setSearchOpen] = useState(false);
     const [query, setQuery] = useState('');
     const [suggestionsOpen, setSuggestionsOpen] = useState(false);
@@ -44,14 +43,6 @@ export default function MobileBottomNav() {
     const suggestionsRef = useRef(null);
     const inputRef = useRef(null);
 
-    useEffect(() => {
-        const id = window.setInterval(() => {
-            setFlipIndex((i) => (i + 1) % FLIP_WORDS.length);
-        }, 2200);
-        return () => window.clearInterval(id);
-    }, []);
-
-    const flipWord = FLIP_WORDS[flipIndex];
     const searchActive = searchOpen;
 
     const closeSearch = () => {
@@ -110,12 +101,12 @@ export default function MobileBottomNav() {
     const nyukiActive = path.startsWith('/nyuki');
 
     const itemClass = (active) =>
-        `relative flex min-h-12 w-full flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-semibold leading-none tracking-[0.01em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard/70 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${
+        `relative flex h-11 w-full items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard/70 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${
             active ? 'text-mustard' : 'text-white/90 hover:text-white'
         }`;
 
     const iconWell = (active) =>
-        `flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
+        `flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
             active ? 'bg-mustard/25' : 'bg-transparent'
         }`;
 
@@ -205,12 +196,13 @@ export default function MobileBottomNav() {
                             'max(0.75rem, env(safe-area-inset-bottom, 0px))',
                     }}
                 >
-                    <ul className="grid min-w-0 flex-1 grid-cols-4 items-center rounded-full border border-white/20 bg-[#4f5a3ecc] px-1 py-1 shadow-[0_10px_28px_rgba(28,23,18,0.28)] backdrop-blur-xl">
+                    <ul className="grid min-w-0 flex-1 grid-cols-4 items-center rounded-full border border-white/20 bg-[#4f5a3ecc] px-1.5 py-1 shadow-[0_10px_28px_rgba(28,23,18,0.28)] backdrop-blur-xl">
                         <li className="min-w-0">
                             <Link
                                 href={route('home')}
                                 prefetch
                                 className={itemClass(homeActive)}
+                                aria-label="Home"
                                 aria-current={
                                     homeActive ? 'page' : undefined
                                 }
@@ -219,7 +211,6 @@ export default function MobileBottomNav() {
                                 <span className={iconWell(homeActive)}>
                                     <HomeMark className={ICON} />
                                 </span>
-                                <span className="truncate">Home</span>
                             </Link>
                         </li>
 
@@ -228,24 +219,13 @@ export default function MobileBottomNav() {
                                 type="button"
                                 onClick={openSearch}
                                 className={itemClass(searchActive)}
-                                aria-label={`Search ${flipWord}`}
+                                aria-label="Search"
                                 aria-expanded={searchOpen}
                                 aria-controls="mobile-nav-search-suggestions"
                             >
                                 {searchActive ? <ActiveIndicator /> : null}
                                 <span className={iconWell(searchActive)}>
                                     <SearchMark className={ICON} />
-                                </span>
-                                <span className="relative block h-[1em] w-full max-w-[4.5rem] overflow-hidden text-center">
-                                    <span
-                                        key={flipWord}
-                                        className="absolute inset-x-0 top-0 animate-[nn-flip-in_320ms_ease-out] truncate"
-                                    >
-                                        {flipWord}
-                                    </span>
-                                    <span className="invisible" aria-hidden>
-                                        Restaurants
-                                    </span>
                                 </span>
                             </button>
                         </li>
@@ -255,6 +235,7 @@ export default function MobileBottomNav() {
                                 href={explorePath()}
                                 prefetch
                                 className={itemClass(exploreActive)}
+                                aria-label="Explore"
                                 aria-current={
                                     exploreActive ? 'page' : undefined
                                 }
@@ -263,7 +244,6 @@ export default function MobileBottomNav() {
                                 <span className={iconWell(exploreActive)}>
                                     <MapMark className={ICON} />
                                 </span>
-                                <span className="truncate">Explore</span>
                             </Link>
                         </li>
 
@@ -272,22 +252,22 @@ export default function MobileBottomNav() {
                                 href={route('nyuki')}
                                 prefetch
                                 className={itemClass(nyukiActive)}
+                                aria-label="Nyuki AI"
                                 aria-current={
                                     nyukiActive ? 'page' : undefined
                                 }
                             >
                                 {nyukiActive ? <ActiveIndicator /> : null}
                                 <span className={iconWell(nyukiActive)}>
-                                    <NyukiMark className="h-[1.45rem] w-[1.45rem]" />
+                                    <NyukiMark className="h-[1.5rem] w-[1.5rem]" />
                                 </span>
-                                <span className="truncate">Nyuki AI</span>
                             </Link>
                         </li>
                     </ul>
 
                     <Link
                         href={addHref}
-                        className={`flex h-[3.65rem] w-[3.65rem] shrink-0 items-center justify-center rounded-full bg-mustard text-olive-950 shadow-[0_10px_24px_rgba(28,23,18,0.3)] ring-1 ring-white/35 transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${
+                        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-mustard text-olive-950 shadow-[0_10px_24px_rgba(28,23,18,0.3)] ring-1 ring-white/35 transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${
                             addActive ? 'brightness-105' : ''
                         }`}
                         aria-label="Add listing"
