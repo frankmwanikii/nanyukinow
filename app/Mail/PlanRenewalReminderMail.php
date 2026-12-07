@@ -61,8 +61,8 @@ class PlanRenewalReminderMail extends Mailable
                     ? 'Renew in '.$this->daysLeft.' days'
                     : 'Renewal reminder',
                 'intro' => $this->daysLeft <= 3
-                    ? 'your '.$label.' plan expires soon. Renew now to keep your listings visible on '.$brand['appName'].'.'
-                    : 'your '.$label.' plan expires in '.$this->daysLeft.' days. Renew on time so your listings stay live on '.$brand['appName'].'.',
+                    ? 'your '.$label.' plan expires soon. Renew now to keep '.$label.' placement and features on '.$brand['appName'].'.'
+                    : 'your '.$label.' plan expires in '.$this->daysLeft.' days. Renew on time to keep '.$label.' placement and features on '.$brand['appName'].'.',
                 'planLabel' => $label,
                 'periodLabel' => $periodLabel,
                 'daysLeft' => $this->daysLeft,

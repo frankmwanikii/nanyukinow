@@ -30,7 +30,7 @@
     </p>
 
     <p style="margin:0 0 24px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.65;color:#4b533a;">
-        If the plan is not renewed, your account moves to Free and your listings are hidden from the website. Your content is kept, and it goes live again automatically after you renew.
+        If the plan is not renewed, your account moves to Free. Your listings stay on the website on the Free plan, without paid placement or features. Renew to restore them.
     </p>
 
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">

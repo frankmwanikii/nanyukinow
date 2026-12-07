@@ -15,7 +15,7 @@ class AdminListingPlanSuppressionTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_expiring_admin_plan_does_not_hide_admin_listings(): void
+    public function test_expiring_admin_plan_keeps_listings_public_on_free(): void
     {
         PricingPlan::ensureDefaults();
 
@@ -36,7 +36,9 @@ class AdminListingPlanSuppressionTest extends TestCase
             'slug' => 'olpejata-conservancy',
             'status' => 'published',
             'tier' => Membership::STANDARD,
+            'priority' => Membership::listingPriority(Membership::STANDARD),
             'is_published' => true,
+            'is_featured' => true,
             'suppressed_by_plan_expiry' => false,
         ]);
 
@@ -48,6 +50,8 @@ class AdminListingPlanSuppressionTest extends TestCase
         $this->assertSame(Membership::FREE, $admin->plan);
         $this->assertTrue((bool) $listing->is_published);
         $this->assertFalse((bool) $listing->suppressed_by_plan_expiry);
+        $this->assertSame(Membership::FREE, $listing->tier);
+        $this->assertFalse((bool) $listing->is_featured);
         $this->assertTrue(Listing::query()->published()->whereKey($listing->id)->exists());
     }
 

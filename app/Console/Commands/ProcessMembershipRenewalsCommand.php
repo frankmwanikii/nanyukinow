@@ -11,7 +11,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Notification;
 
 #[Signature('membership:process-renewals')]
-#[Description('Send plan renewal reminders and hide listings when paid plans expire')]
+#[Description('Send plan renewal reminders and move expired paid plans to Free')]
 class ProcessMembershipRenewalsCommand extends Command
 {
     public function handle(): int
@@ -96,14 +96,9 @@ class ProcessMembershipRenewalsCommand extends Command
             ->orderBy('id')
             ->chunkById(100, function ($users) use (&$expired): void {
                 foreach ($users as $user) {
-                    $hasVisiblePaidContent = $user->listings()
-                        ->where('is_published', true)
-                        ->where('suppressed_by_plan_expiry', false)
-                        ->exists();
-
                     $stillMarkedPaid = Membership::normalize($user->plan) !== Membership::FREE;
 
-                    if (! $stillMarkedPaid && ! $hasVisiblePaidContent) {
+                    if (! $stillMarkedPaid && ! Membership::hasListingsNeedingFreeDowngrade($user)) {
                         continue;
                     }
 

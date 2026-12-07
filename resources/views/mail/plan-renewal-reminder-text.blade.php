@@ -7,7 +7,7 @@ Hi {{ $greetingName }},
 Plan: {{ $planLabel }}@if ($periodLabel) ({{ $periodLabel }})@endif
 Days left: {{ $daysLeft }}@if ($expiresAtLabel) (expires {{ $expiresAtLabel }})@endif
 
-If the plan is not renewed, your account moves to Free and your listings are hidden from the website. Your content is kept, and it goes live again automatically after you renew.
+If the plan is not renewed, your account moves to Free. Your listings stay on the website on the Free plan, without paid placement or features. Renew to restore them.
 
 {{ $actionLabel }}:
 {{ $actionUrl }}

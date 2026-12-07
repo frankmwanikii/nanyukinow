@@ -188,8 +188,11 @@ class PremiumTrialTest extends TestCase
         $this->assertSame(Membership::FREE, $user->plan);
         $this->assertFalse((bool) $user->plan_is_trial);
         $this->assertNull($user->last_paid_plan);
-        $this->assertFalse((bool) $listing->is_published);
-        $this->assertTrue((bool) $listing->suppressed_by_plan_expiry);
+        $this->assertTrue((bool) $listing->is_published);
+        $this->assertFalse((bool) $listing->suppressed_by_plan_expiry);
+        $this->assertSame(Membership::FREE, $listing->tier);
+        $this->assertFalse((bool) $listing->is_featured);
+        $this->assertSame(Membership::listingPriority(Membership::FREE), $listing->priority);
         $this->assertFalse(Membership::canOfferPremiumTrial($user));
         $this->assertNull(Membership::renewPlanFor($user));
     }

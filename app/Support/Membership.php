@@ -446,7 +446,8 @@ class Membership
     }
 
     /**
-     * Drop an expired paid member to Free and hide their listings without deleting them.
+     * Drop an expired paid member to Free.
+     * Listings stay public and are downgraded to the Free tier.
      * Premium trials fall back to Free without writing last_paid_plan.
      */
     public static function expireToFree(User $user): bool
@@ -478,6 +479,12 @@ class Membership
                 : self::normalize($user->last_paid_plan ?? null);
 
             if ($lastPaid === self::FREE) {
+                if (self::hasListingsNeedingFreeDowngrade($user)) {
+                    self::downgradeListingsToFree($user);
+
+                    return true;
+                }
+
                 return false;
             }
 
@@ -493,31 +500,46 @@ class Membership
             ])->save();
         }
 
-        // Admin-curated listings stay public even when the admin account's
-        // personal plan marker expires. Admins have unlimited listing slots.
-        if ($user->is_admin) {
-            return true;
-        }
-
-        $user->listings()
-            ->where(function ($query) {
-                $query->where('is_published', true)
-                    ->orWhere('suppressed_by_plan_expiry', true);
-            })
-            ->where(function ($query) {
-                $query->whereNull('status')
-                    ->orWhere('status', '!=', 'draft');
-            })
-            ->update([
-                'is_published' => false,
-                'suppressed_by_plan_expiry' => true,
-            ]);
+        self::downgradeListingsToFree($user);
 
         return true;
     }
 
     /**
-     * Restore listings hidden by plan expiry after a successful renewal.
+     * Keep non-draft listings public on Free after plan expiry.
+     * Clears any legacy plan-expiry suppression flags.
+     */
+    public static function downgradeListingsToFree(User $user): void
+    {
+        $user->listings()
+            ->where(function ($query) {
+                $query->whereNull('status')
+                    ->orWhere('status', '!=', 'draft');
+            })
+            ->get()
+            ->each(function ($listing): void {
+                $updates = [
+                    'tier' => self::FREE,
+                    'is_featured' => false,
+                ];
+
+                if ($listing->suppressed_by_plan_expiry) {
+                    $updates['is_published'] = true;
+                    $updates['suppressed_by_plan_expiry'] = false;
+                    $updates['status'] = 'published';
+                    $updates['published_at'] = $listing->published_at ?? now();
+                }
+
+                if (! self::isPromotedPriority($listing->priority)) {
+                    $updates['priority'] = self::listingPriority(self::FREE);
+                }
+
+                $listing->update($updates);
+            });
+    }
+
+    /**
+     * Re-publish any listings still marked as hidden by legacy plan-expiry suppression.
      */
     public static function restoreSuppressedListings(User $user): void
     {
@@ -529,6 +551,28 @@ class Membership
                 'status' => 'published',
                 'published_at' => now(),
             ]);
+    }
+
+    /**
+     * True when a Free member still has paid-tier listing state to clear.
+     */
+    public static function hasListingsNeedingFreeDowngrade(User $user): bool
+    {
+        return $user->listings()
+            ->where(function ($query) {
+                $query->whereNull('status')
+                    ->orWhere('status', '!=', 'draft');
+            })
+            ->where(function ($query) {
+                $query->where('tier', '!=', self::FREE)
+                    ->orWhere('is_featured', true)
+                    ->orWhere('suppressed_by_plan_expiry', true)
+                    ->orWhere(function ($inner) {
+                        $inner->where('priority', '>', self::listingPriority(self::FREE))
+                            ->where('priority', '<', self::PROMOTED_PRIORITY);
+                    });
+            })
+            ->exists();
     }
 
     /**

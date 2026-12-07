@@ -51,7 +51,7 @@ class ProcessMembershipRenewalsTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    public function test_expired_paid_plan_hides_listings_without_deleting_and_renewal_restores_them(): void
+    public function test_expired_paid_plan_keeps_listings_public_on_free_and_renewal_restores_paid_tier(): void
     {
         PricingPlan::ensureDefaults();
         $user = User::factory()->standard()->create([
@@ -69,6 +69,7 @@ class ProcessMembershipRenewalsTest extends TestCase
             'slug' => 'lodge-renewal',
             'status' => 'published',
             'tier' => Membership::STANDARD,
+            'priority' => Membership::listingPriority(Membership::STANDARD),
             'is_published' => true,
             'is_featured' => true,
         ]);
@@ -81,9 +82,12 @@ class ProcessMembershipRenewalsTest extends TestCase
         $this->assertSame(Membership::FREE, $user->plan);
         $this->assertSame(Membership::STANDARD, $user->last_paid_plan);
         $this->assertSame(Membership::FREE, $user->effectivePlan());
-        $this->assertFalse($listing->is_published);
-        $this->assertTrue($listing->suppressed_by_plan_expiry);
-        $this->assertTrue(Listing::query()->published()->whereKey($listing->id)->doesntExist());
+        $this->assertTrue($listing->is_published);
+        $this->assertFalse($listing->suppressed_by_plan_expiry);
+        $this->assertSame(Membership::FREE, $listing->tier);
+        $this->assertFalse($listing->is_featured);
+        $this->assertSame(Membership::listingPriority(Membership::FREE), $listing->priority);
+        $this->assertTrue(Listing::query()->published()->whereKey($listing->id)->exists());
         $this->assertDatabaseHas('listings', [
             'id' => $listing->id,
             'title' => 'Lodge',
@@ -98,6 +102,8 @@ class ProcessMembershipRenewalsTest extends TestCase
         $this->assertSame(Membership::STANDARD, $user->effectivePlan());
         $this->assertTrue($listing->is_published);
         $this->assertFalse($listing->suppressed_by_plan_expiry);
+        $this->assertSame(Membership::STANDARD, $listing->tier);
+        $this->assertTrue($listing->is_featured);
         $this->assertTrue(Listing::query()->published()->whereKey($listing->id)->exists());
         $this->assertTrue($user->plan_expires_at->isAfter(now()->addDays(28)));
     }

@@ -420,13 +420,13 @@ export default function Navbar({ compact = false, solid = false }) {
                         <button
                             type="button"
                             key="mobile-nav-backdrop"
-                            className="fixed inset-0 z-[2000] bg-black/50 backdrop-blur-[2px] lg:hidden"
+                            className="fixed inset-0 z-[2000] bg-black/50 backdrop-blur-[2px] xl:hidden"
                             aria-label="Close menu"
                             onClick={() => setOpen(false)}
                         />
                         <aside
                             key="mobile-nav-drawer"
-                            className="fixed inset-y-0 left-0 z-[2001] flex h-[100dvh] w-[min(20rem,86vw)] flex-col bg-[#4f5a3e] font-sans shadow-lift lg:hidden"
+                            className="fixed inset-y-0 left-0 z-[2001] flex h-[100dvh] w-[min(20rem,86vw)] flex-col bg-[#4f5a3e] font-sans shadow-lift xl:hidden"
                             role="dialog"
                             aria-modal="true"
                             aria-label="Main menu"
@@ -510,12 +510,12 @@ export default function Navbar({ compact = false, solid = false }) {
                     ? 'bg-[#4f5a3e] shadow-lg shadow-earth-dusk/20'
                     : scrolled || compact
                     ? 'bg-[#4f5a3e]/95 shadow-lg shadow-earth-dusk/20 backdrop-blur-md'
-                    : 'bg-[#4f5a3e] lg:bg-transparent'
+                    : 'bg-[#4f5a3e] xl:bg-transparent'
             }`}
         >
-            <div className="relative mx-auto flex max-w-site items-center gap-3 px-3 py-3.5 sm:px-5 sm:py-5 lg:px-6 xl:gap-5">
-                {/* Mobile: menu + logo · account/cart */}
-                <div className="flex w-full items-center justify-between lg:hidden">
+            <div className="relative mx-auto flex max-w-site items-center gap-3 px-3 py-3.5 sm:px-5 sm:py-5 xl:gap-4 xl:px-6 2xl:gap-5">
+                {/* Phone / tablet: menu + logo · account/cart (full link row needs xl+) */}
+                <div className="flex w-full items-center justify-between xl:hidden">
                     <div className="flex min-w-0 items-center gap-1.5">
                         <button
                             type="button"
@@ -561,12 +561,12 @@ export default function Navbar({ compact = false, solid = false }) {
                     </div>
                 </div>
 
-                {/* Desktop / tablet bar */}
-                <Logo className="relative z-10 hidden shrink-0 lg:inline-flex" />
+                {/* Desktop bar (xl+). iPad widths stay on the compact header above. */}
+                <Logo className="relative z-10 hidden shrink-0 xl:inline-flex" />
 
                 <form
                     ref={searchRef}
-                    className="relative z-10 ml-6 hidden h-10 w-[13.5rem] shrink-0 items-center self-center lg:ml-8 lg:flex xl:ml-10 xl:w-[16rem]"
+                    className="relative z-10 ml-4 hidden h-10 w-[13.5rem] shrink-0 items-center self-center xl:flex 2xl:ml-8 2xl:w-[16rem]"
                     onSubmit={submitSearch}
                     role="search"
                 >
@@ -621,7 +621,7 @@ export default function Navbar({ compact = false, solid = false }) {
                     ) : null}
                 </form>
 
-                <nav className="relative z-20 ml-6 hidden min-w-0 items-center gap-1 font-sans lg:flex xl:ml-8 xl:gap-2">
+                <nav className="relative z-20 ml-3 hidden min-w-0 items-center gap-0.5 font-sans xl:flex 2xl:ml-5 2xl:gap-1.5">
                     {navLinks.map((link) => {
                         const isMore = link.menu === 'more';
                         const items = link.menu
@@ -640,7 +640,7 @@ export default function Navbar({ compact = false, solid = false }) {
                         return (
                             <div
                                 key={link.key}
-                                className={`relative ${menuOpen ? 'z-30' : ''}`}
+                                className={`relative shrink-0 ${menuOpen ? 'z-30' : ''}`}
                                 onMouseEnter={() => {
                                     if (link.menu) {
                                         openDesktopMenu(link.menu);
@@ -659,7 +659,7 @@ export default function Navbar({ compact = false, solid = false }) {
                                 <Link
                                     href={link.href}
                                     prefetch
-                                    className="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-base font-semibold text-white/95 transition hover:bg-white/10 hover:text-white sm:text-[17px]"
+                                    className="inline-flex items-center gap-0.5 whitespace-nowrap rounded-lg px-1.5 py-2 text-[15px] font-semibold text-white/95 transition hover:bg-white/10 hover:text-white 2xl:gap-1 2xl:px-2.5 2xl:text-[17px]"
                                 >
                                     {link.label}
                                     {link.menu ? (
@@ -780,7 +780,7 @@ export default function Navbar({ compact = false, solid = false }) {
                     })}
                 </nav>
 
-                <div className="relative z-10 ml-auto hidden shrink-0 items-center gap-2 font-sans lg:flex">
+                <div className="relative z-10 ml-auto hidden shrink-0 items-center gap-2 font-sans xl:flex">
                     {merchCart?.count > 0 ? (
                         <button
                             type="button"
