@@ -196,7 +196,7 @@ export default function MobileBottomNav() {
                             'max(0.75rem, env(safe-area-inset-bottom, 0px))',
                     }}
                 >
-                    <ul className="grid min-w-0 flex-1 grid-cols-4 items-center rounded-full border border-white/20 bg-[#4f5a3ecc] px-1.5 py-1 shadow-[0_10px_28px_rgba(28,23,18,0.28)] backdrop-blur-xl">
+                    <ul className="grid min-w-0 flex-1 grid-cols-4 items-center rounded-full bg-[#4f5a3e] px-1.5 py-1 shadow-[0_10px_28px_rgba(28,23,18,0.28)]">
                         <li className="min-w-0">
                             <Link
                                 href={route('home')}
