@@ -493,6 +493,12 @@ class Membership
             ])->save();
         }
 
+        // Admin-curated listings stay public even when the admin account's
+        // personal plan marker expires. Admins have unlimited listing slots.
+        if ($user->is_admin) {
+            return true;
+        }
+
         $user->listings()
             ->where(function ($query) {
                 $query->where('is_published', true)

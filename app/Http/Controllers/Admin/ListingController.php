@@ -136,12 +136,7 @@ class ListingController extends Controller
         // #endregion
 
         $stats = [
-            'published' => Listing::query()
-                ->where(function ($q) {
-                    $q->where('status', 'published')
-                        ->orWhere('is_published', true);
-                })
-                ->count(),
+            'published' => Listing::query()->published()->count(),
             'premium' => Listing::query()->where('tier', 'premium')->count(),
             'pending' => Listing::query()->where('status', 'pending')->count(),
             'expiring_soon' => Listing::query()
@@ -455,6 +450,7 @@ class ListingController extends Controller
         $listing->forceFill([
             'status' => 'published',
             'is_published' => true,
+            'suppressed_by_plan_expiry' => false,
             'published_at' => $listing->published_at ?? now(),
             'review_notes' => null,
             'review_notes_at' => null,
@@ -499,7 +495,11 @@ class ListingController extends Controller
 
         if ($data['action'] === 'publish') {
             $listings = (clone $query)->with('user')->get();
-            $query->update(['is_published' => true, 'status' => 'published']);
+            $query->update([
+                'is_published' => true,
+                'status' => 'published',
+                'suppressed_by_plan_expiry' => false,
+            ]);
             foreach ($listings as $listing) {
                 if ($listing->user) {
                     $listing->user->notify(new ListingReviewedNotification($listing, 'published'));
@@ -637,6 +637,10 @@ class ListingController extends Controller
         $data['is_featured'] = (bool) ($data['is_featured'] ?? false);
         $data['is_trending'] = (bool) ($data['is_trending'] ?? false);
         $data['is_published'] = (bool) ($data['is_published'] ?? false);
+
+        if ($data['is_published']) {
+            $data['suppressed_by_plan_expiry'] = false;
+        }
 
         $tier = Membership::normalize($data['tier'] ?? Membership::FREE);
         $requestedPriority = isset($data['priority']) ? (int) $data['priority'] : null;
