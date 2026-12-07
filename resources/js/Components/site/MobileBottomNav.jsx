@@ -13,56 +13,17 @@ import { explorePath } from '@/data/categories';
 import FlippingSearchHint, { FLIP_WORDS } from './FlippingSearchHint';
 import SearchSuggestions from './SearchSuggestions';
 
-const ICON = 'h-[1.4rem] w-[1.4rem]';
-const ICON_WELL = 'flex h-9 w-full items-center justify-center';
-/** Bar height excluding safe-area (keep in sync with SiteLayout / Explore padding). */
-const NAV_H = '5.5rem';
-
+const ICON = 'h-[1.35rem] w-[1.35rem]';
 /**
- * Olive bar silhouette with a center scoop for the floating Add button.
- * Scoop SVG is only NAV_H tall so safe-area inset cannot distort the cutout.
- * Flat top is high so tab icons sit fully on the green, not above it.
+ * Pill height + float gap above the home/safe area.
+ * Keep SiteLayout, Explore, and MobileStickyCta in sync.
  */
-function NavBarShell() {
-    return (
-        <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 drop-shadow-[0_-8px_24px_rgba(28,23,18,0.16)]"
-            style={{
-                height: `calc(${NAV_H} + env(safe-area-inset-bottom, 0px))`,
-            }}
-            aria-hidden
-        >
-            <svg
-                className="absolute inset-x-0 top-0 h-[5.5rem] w-full"
-                viewBox="0 0 400 108"
-                preserveAspectRatio="none"
-            >
-                <path
-                    fill="#4f5a3e"
-                    d="M0 10
-                       H108
-                       C128 10 142 10 154 40
-                       C170 78 184 100 200 100
-                       C216 100 230 78 246 40
-                       C258 10 272 10 292 10
-                       H400
-                       V108
-                       H0
-                       Z"
-                />
-            </svg>
-            <div
-                className="absolute inset-x-0 bottom-0 bg-[#4f5a3e]"
-                style={{ height: 'env(safe-area-inset-bottom, 0px)' }}
-            />
-        </div>
-    );
-}
+export const MOBILE_DOCK_CLEARANCE = '4.75rem';
 
 function ActiveIndicator() {
     return (
         <span
-            className="absolute left-1/2 top-1 h-0.5 w-5 -translate-x-1/2 rounded-full bg-mustard"
+            className="absolute left-1/2 top-1 h-0.5 w-4 -translate-x-1/2 rounded-full bg-mustard"
             aria-hidden
         />
     );
@@ -149,8 +110,13 @@ export default function MobileBottomNav() {
     const nyukiActive = path.startsWith('/nyuki');
 
     const itemClass = (active) =>
-        `relative flex min-h-12 w-full flex-col items-center justify-center gap-1 px-1 py-1.5 text-[12px] font-semibold leading-none tracking-[0.01em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#4f5a3e] ${
+        `relative flex min-h-12 w-full flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-semibold leading-none tracking-[0.01em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard/70 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${
             active ? 'text-mustard' : 'text-white/90 hover:text-white'
+        }`;
+
+    const iconWell = (active) =>
+        `flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
+            active ? 'bg-mustard/25' : 'bg-transparent'
         }`;
 
     const searchOverlay =
@@ -233,17 +199,13 @@ export default function MobileBottomNav() {
                 aria-label="Mobile toolbar"
             >
                 <div
-                    className="relative mx-auto max-w-lg"
+                    className="pointer-events-auto mx-auto flex max-w-lg items-center gap-2.5 px-3 sm:px-4"
                     style={{
-                        height: `calc(${NAV_H} + env(safe-area-inset-bottom, 0px))`,
+                        paddingBottom:
+                            'max(0.75rem, env(safe-area-inset-bottom, 0px))',
                     }}
                 >
-                    <NavBarShell />
-
-                    <ul
-                        className="pointer-events-auto relative z-10 grid grid-cols-5 content-end px-1 pb-2.5 pt-3"
-                        style={{ height: NAV_H }}
-                    >
+                    <ul className="grid min-w-0 flex-1 grid-cols-4 items-center rounded-full border border-white/20 bg-[#4f5a3ecc] px-1 py-1 shadow-[0_10px_28px_rgba(28,23,18,0.28)] backdrop-blur-xl">
                         <li className="min-w-0">
                             <Link
                                 href={route('home')}
@@ -254,7 +216,7 @@ export default function MobileBottomNav() {
                                 }
                             >
                                 {homeActive ? <ActiveIndicator /> : null}
-                                <span className={ICON_WELL}>
+                                <span className={iconWell(homeActive)}>
                                     <HomeMark className={ICON} />
                                 </span>
                                 <span className="truncate">Home</span>
@@ -271,7 +233,7 @@ export default function MobileBottomNav() {
                                 aria-controls="mobile-nav-search-suggestions"
                             >
                                 {searchActive ? <ActiveIndicator /> : null}
-                                <span className={ICON_WELL}>
+                                <span className={iconWell(searchActive)}>
                                     <SearchMark className={ICON} />
                                 </span>
                                 <span className="relative block h-[1em] w-full max-w-[4.5rem] overflow-hidden text-center">
@@ -288,9 +250,6 @@ export default function MobileBottomNav() {
                             </button>
                         </li>
 
-                        {/* Center spacer — Add floats above the scoop */}
-                        <li className="min-w-0" aria-hidden />
-
                         <li className="min-w-0">
                             <Link
                                 href={explorePath()}
@@ -301,7 +260,7 @@ export default function MobileBottomNav() {
                                 }
                             >
                                 {exploreActive ? <ActiveIndicator /> : null}
-                                <span className={ICON_WELL}>
+                                <span className={iconWell(exploreActive)}>
                                     <MapMark className={ICON} />
                                 </span>
                                 <span className="truncate">Explore</span>
@@ -318,8 +277,8 @@ export default function MobileBottomNav() {
                                 }
                             >
                                 {nyukiActive ? <ActiveIndicator /> : null}
-                                <span className={ICON_WELL}>
-                                    <NyukiMark className="h-[1.55rem] w-[1.55rem]" />
+                                <span className={iconWell(nyukiActive)}>
+                                    <NyukiMark className="h-[1.45rem] w-[1.45rem]" />
                                 </span>
                                 <span className="truncate">Nyuki AI</span>
                             </Link>
@@ -328,7 +287,7 @@ export default function MobileBottomNav() {
 
                     <Link
                         href={addHref}
-                        className={`pointer-events-auto absolute inset-x-0 top-[2.35rem] z-20 mx-auto flex h-[3.25rem] w-[3.25rem] -translate-y-1/2 items-center justify-center rounded-full bg-mustard text-olive-950 shadow-[0_8px_18px_rgba(28,23,18,0.28)] ring-[5px] ring-[#f3f1ec] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard focus-visible:ring-offset-2 focus-visible:ring-offset-[#4f5a3e] ${
+                        className={`flex h-[3.65rem] w-[3.65rem] shrink-0 items-center justify-center rounded-full bg-mustard text-olive-950 shadow-[0_10px_24px_rgba(28,23,18,0.3)] ring-1 ring-white/35 transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${
                             addActive ? 'brightness-105' : ''
                         }`}
                         aria-label="Add listing"
