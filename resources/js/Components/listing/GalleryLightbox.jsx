@@ -1,12 +1,12 @@
 import { createPortal } from 'react-dom';
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useMemo, useRef } from 'react';
 import CloseButton from '@/Components/site/CloseButton';
 import MediaNavButton from '@/Components/site/MediaNavButton';
 
 /**
- * Full-viewport photo viewer. Images are centered with prev/next flanking
- * each frame (not pinned to the viewport edges). Chrome sits as overlays.
- * Smooth snap-scroll between photos (swipe, arrows, keyboard).
+ * Full-viewport photo viewer. Images are centered; prev/next sit outside the
+ * snap scroller so desktop clicks cannot fight scroll-into-view. Chrome sits
+ * as overlays. Smooth snap-scroll between photos (swipe, arrows, keyboard).
  *
  * items: [{ src, label?, alt? }]
  */
@@ -31,6 +31,13 @@ export default function GalleryLightbox({
     const scrollerRef = useRef(null);
     const ignoreScrollRef = useRef(false);
     const scrollSyncTimerRef = useRef(null);
+    const indexRef = useRef(safeIndex);
+    indexRef.current = safeIndex;
+
+    const itemsSignature = useMemo(
+        () => items.map((slide) => slide?.src || '').join('\0'),
+        [items],
+    );
 
     const goTo = (nextIndex, { smooth = true } = {}) => {
         if (!hasNav) return;
@@ -48,13 +55,13 @@ export default function GalleryLightbox({
                 ignoreScrollRef.current = false;
             }, smooth ? 420 : 40);
         }
-        if (clamped !== safeIndex) {
+        if (clamped !== indexRef.current) {
             onIndexChange?.(clamped);
         }
     };
 
-    const goPrev = () => goTo(safeIndex - 1);
-    const goNext = () => goTo(safeIndex + 1);
+    const goPrev = () => goTo(indexRef.current - 1);
+    const goNext = () => goTo(indexRef.current + 1);
 
     useEffect(() => {
         if (!item) return undefined;
@@ -68,10 +75,10 @@ export default function GalleryLightbox({
                 onClose?.();
             } else if (e.key === 'ArrowLeft' && hasNav) {
                 e.preventDefault();
-                goTo(safeIndex - 1);
+                goTo(indexRef.current - 1);
             } else if (e.key === 'ArrowRight' && hasNav) {
                 e.preventDefault();
-                goTo(safeIndex + 1);
+                goTo(indexRef.current + 1);
             }
         };
 
@@ -82,7 +89,7 @@ export default function GalleryLightbox({
             window.clearTimeout(scrollSyncTimerRef.current);
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [item, hasNav, items.length, onClose, onIndexChange, safeIndex]);
+    }, [item, hasNav, items.length, onClose]);
 
     // Keep the scroller aligned when the parent index changes (arrows / keyboard).
     useEffect(() => {
@@ -101,21 +108,22 @@ export default function GalleryLightbox({
     }, [safeIndex, hasNav, items.length]);
 
     // Jump to the opening index without animating from zero.
+    // Depend on slide sources, not array identity, so parent re-renders
+    // (e.g. index updates) do not cancel an in-flight scroll.
     useEffect(() => {
         const el = scrollerRef.current;
         if (!el) return;
         ignoreScrollRef.current = true;
         el.scrollTo({
-            left: safeIndex * (el.clientWidth || 0),
+            left: indexRef.current * (el.clientWidth || 0),
             behavior: 'auto',
         });
         const t = window.setTimeout(() => {
             ignoreScrollRef.current = false;
         }, 40);
         return () => window.clearTimeout(t);
-        // only on mount / items identity
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [items]);
+    }, [itemsSignature]);
 
     const onScroll = () => {
         if (ignoreScrollRef.current) return;
@@ -125,7 +133,7 @@ export default function GalleryLightbox({
         if (!width) return;
         const next = Math.round(el.scrollLeft / width);
         const clamped = Math.min(Math.max(next, 0), items.length - 1);
-        if (clamped !== safeIndex) {
+        if (clamped !== indexRef.current) {
             onIndexChange?.(clamped);
         }
     };
@@ -169,7 +177,6 @@ export default function GalleryLightbox({
                     scrollBehavior: 'smooth',
                 }}
                 onClick={(e) => {
-                    // Empty gutter click closes; image area stops below.
                     if (e.target === e.currentTarget) {
                         onClose?.();
                     }
@@ -181,24 +188,13 @@ export default function GalleryLightbox({
                     return (
                         <div
                             key={`${slide.src}-${slideIndex}`}
-                            className="relative flex h-full w-full min-w-full shrink-0 snap-center snap-always items-center justify-center gap-2 px-3 sm:gap-3 sm:px-5"
+                            className="relative flex h-full w-full min-w-full shrink-0 snap-center snap-always items-center justify-center px-3 sm:px-5"
                             onClick={(e) => {
                                 if (e.target === e.currentTarget) {
                                     onClose?.();
                                 }
                             }}
                         >
-                            {hasNav ? (
-                                <MediaNavButton
-                                    direction="prev"
-                                    label="Previous photo"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        goPrev();
-                                    }}
-                                    className="relative z-20 shrink-0"
-                                />
-                            ) : null}
                             <img
                                 src={slide.src}
                                 alt={
@@ -206,11 +202,7 @@ export default function GalleryLightbox({
                                     slide.label ||
                                     slideHeading
                                 }
-                                className={`relative z-10 max-h-[100dvh] min-w-0 select-none object-contain ${
-                                    hasNav
-                                        ? 'max-w-[calc(100vw-5.5rem)]'
-                                        : 'max-w-[100vw]'
-                                }`}
+                                className="relative z-10 max-h-[100dvh] max-w-[100vw] min-w-0 select-none object-contain"
                                 draggable={false}
                                 loading={
                                     Math.abs(slideIndex - safeIndex) <= 1
@@ -218,23 +210,39 @@ export default function GalleryLightbox({
                                         : 'lazy'
                                 }
                             />
-                            {hasNav ? (
-                                <MediaNavButton
-                                    direction="next"
-                                    label="Next photo"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        goNext();
-                                    }}
-                                    className="relative z-20 shrink-0"
-                                />
-                            ) : null}
                         </div>
                     );
                 })}
             </div>
 
-            <div className="pointer-events-none absolute inset-x-0 top-0 z-20 bg-gradient-to-b from-black/75 via-black/35 to-transparent pb-16 pt-[max(0.75rem,env(safe-area-inset-top))]">
+            {hasNav ? (
+                <>
+                    <div className="pointer-events-none absolute inset-y-0 left-0 z-30 flex items-center pl-3 sm:pl-5">
+                        <MediaNavButton
+                            direction="prev"
+                            label="Previous photo"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                goPrev();
+                            }}
+                            className="pointer-events-auto"
+                        />
+                    </div>
+                    <div className="pointer-events-none absolute inset-y-0 right-0 z-30 flex items-center pr-3 sm:pr-5">
+                        <MediaNavButton
+                            direction="next"
+                            label="Next photo"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                goNext();
+                            }}
+                            className="pointer-events-auto"
+                        />
+                    </div>
+                </>
+            ) : null}
+
+            <div className="pointer-events-none absolute inset-x-0 top-0 z-40 bg-gradient-to-b from-black/75 via-black/35 to-transparent pb-16 pt-[max(0.75rem,env(safe-area-inset-top))]">
                 <div
                     className="pointer-events-auto flex items-start justify-between gap-3 px-4 sm:px-6"
                     onClick={(e) => e.stopPropagation()}
@@ -263,7 +271,7 @@ export default function GalleryLightbox({
             </div>
 
             {footer ? (
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/80 via-black/40 to-transparent pt-20 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-40 bg-gradient-to-t from-black/80 via-black/40 to-transparent pt-20 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                     <div
                         className="pointer-events-auto px-4 sm:px-6"
                         onClick={(e) => e.stopPropagation()}

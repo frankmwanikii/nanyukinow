@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import GalleryLightbox from './GalleryLightbox';
 import DetailSection from './DetailSection';
 
+
 /**
  * Normalize menu / docs payloads into flat { id, title, image } slides.
  * Supports legacy single `image` and newer `images[]` per menu page.
@@ -55,7 +56,7 @@ export default function MenuGallery({
     docs,
     title = 'Menus',
 }) {
-    const items = normalizeMenus(menus, docs);
+    const items = useMemo(() => normalizeMenus(menus, docs), [menus, docs]);
     const [lightbox, setLightbox] = useState(null);
     const slides = useMemo(
         () =>
