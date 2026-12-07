@@ -621,7 +621,7 @@ export default function Navbar({ compact = false, solid = false }) {
                     ) : null}
                 </form>
 
-                <nav className="relative z-20 ml-3 hidden min-w-0 items-center gap-0.5 font-sans xl:flex 2xl:ml-5 2xl:gap-1.5">
+                <nav className="relative z-20 ml-3 hidden min-w-0 items-center gap-1 font-sans xl:flex 2xl:ml-5 2xl:gap-1.5">
                     {navLinks.map((link) => {
                         const isMore = link.menu === 'more';
                         const items = link.menu
@@ -659,7 +659,7 @@ export default function Navbar({ compact = false, solid = false }) {
                                 <Link
                                     href={link.href}
                                     prefetch
-                                    className="inline-flex items-center gap-0.5 whitespace-nowrap rounded-lg px-1.5 py-2 text-[15px] font-semibold text-white/95 transition hover:bg-white/10 hover:text-white 2xl:gap-1 2xl:px-2.5 2xl:text-[17px]"
+                                    className="inline-flex items-center gap-0.5 whitespace-nowrap rounded-lg px-2 py-2 text-[15px] font-semibold text-white/95 transition hover:bg-white/10 hover:text-white 2xl:gap-1 2xl:px-2.5 2xl:text-[17px]"
                                 >
                                     {link.label}
                                     {link.menu ? (
