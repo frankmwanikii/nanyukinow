@@ -4,7 +4,8 @@ import CloseButton from '@/Components/site/CloseButton';
 import MediaNavButton from '@/Components/site/MediaNavButton';
 
 /**
- * Full-viewport photo viewer. Image fills the screen; chrome sits as overlays.
+ * Full-viewport photo viewer. Images are centered with prev/next flanking
+ * each frame (not pinned to the viewport edges). Chrome sits as overlays.
  * Smooth snap-scroll between photos (swipe, arrows, keyboard).
  *
  * items: [{ src, label?, alt? }]
@@ -180,13 +181,24 @@ export default function GalleryLightbox({
                     return (
                         <div
                             key={`${slide.src}-${slideIndex}`}
-                            className="relative flex h-full w-full min-w-full shrink-0 snap-center snap-always items-center justify-center"
+                            className="relative flex h-full w-full min-w-full shrink-0 snap-center snap-always items-center justify-center gap-2 px-3 sm:gap-3 sm:px-5"
                             onClick={(e) => {
                                 if (e.target === e.currentTarget) {
                                     onClose?.();
                                 }
                             }}
                         >
+                            {hasNav ? (
+                                <MediaNavButton
+                                    direction="prev"
+                                    label="Previous photo"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        goPrev();
+                                    }}
+                                    className="relative z-20 shrink-0"
+                                />
+                            ) : null}
                             <img
                                 src={slide.src}
                                 alt={
@@ -194,7 +206,11 @@ export default function GalleryLightbox({
                                     slide.label ||
                                     slideHeading
                                 }
-                                className="relative z-10 max-h-[100dvh] max-w-[100vw] select-none object-contain"
+                                className={`relative z-10 max-h-[100dvh] min-w-0 select-none object-contain ${
+                                    hasNav
+                                        ? 'max-w-[calc(100vw-5.5rem)]'
+                                        : 'max-w-[100vw]'
+                                }`}
                                 draggable={false}
                                 loading={
                                     Math.abs(slideIndex - safeIndex) <= 1
@@ -202,6 +218,17 @@ export default function GalleryLightbox({
                                         : 'lazy'
                                 }
                             />
+                            {hasNav ? (
+                                <MediaNavButton
+                                    direction="next"
+                                    label="Next photo"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        goNext();
+                                    }}
+                                    className="relative z-20 shrink-0"
+                                />
+                            ) : null}
                         </div>
                     );
                 })}
@@ -234,29 +261,6 @@ export default function GalleryLightbox({
                     />
                 </div>
             </div>
-
-            {hasNav ? (
-                <>
-                    <MediaNavButton
-                        direction="prev"
-                        label="Previous photo"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            goPrev();
-                        }}
-                        className="absolute left-3 top-1/2 z-20 -translate-y-1/2 sm:left-5"
-                    />
-                    <MediaNavButton
-                        direction="next"
-                        label="Next photo"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            goNext();
-                        }}
-                        className="absolute right-3 top-1/2 z-20 -translate-y-1/2 sm:right-5"
-                    />
-                </>
-            ) : null}
 
             {footer ? (
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/80 via-black/40 to-transparent pt-20 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
