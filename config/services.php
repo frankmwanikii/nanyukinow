@@ -71,6 +71,10 @@ return [
         'api_key' => env('PLAUSIBLE_API_KEY'),
     ],
 
+    'adsense' => [
+        'client_id' => env('ADSENSE_CLIENT_ID', 'ca-pub-4761783639679472'),
+    ],
+
     /*
     | Mobitech SMS — https://text.mobitechtechnologies.com/dev/sms
     | API: POST https://textapi.mobitechtechnologies.com/sms/sendsms

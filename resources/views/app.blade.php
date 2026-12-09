@@ -59,6 +59,9 @@
                 window.plausible.init();
             </script>
         @endif
+        @if (! $onAdmin && filled(config('services.adsense.client_id')))
+            <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ config('services.adsense.client_id') }}" crossorigin="anonymous"></script>
+        @endif
         {{-- Public pages omit admin.* so ADMIN_PATH is not leaked in HTML. --}}
         @routes($onAdmin ? null : 'guest')
         @viteReactRefresh

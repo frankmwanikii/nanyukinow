@@ -47,6 +47,20 @@ class HomeHeroSlidesTest extends TestCase
             ->assertSee('window.plausible.init()', false);
     }
 
+    public function test_home_loads_adsense_script(): void
+    {
+        config([
+            'services.adsense.client_id' => 'ca-pub-4761783639679472',
+        ]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee(
+                'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4761783639679472',
+                false,
+            );
+    }
+
     public function test_home_uses_saved_hero_slides(): void
     {
         HeroSlides::save([
