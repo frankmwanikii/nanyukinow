@@ -165,6 +165,32 @@ class AdminListingTest extends TestCase
                 ->where('listings.data.0.slug', 'expired-spot'));
     }
 
+    public function test_promoted_tier_filter_returns_only_promoted_listings_across_plans(): void
+    {
+        foreach ([
+            ['promoted-free', 'free', 4],
+            ['promoted-premium', 'premium', 4],
+            ['regular-premium', 'premium', 3],
+        ] as [$slug, $tier, $priority]) {
+            Listing::query()->create([
+                'title' => $slug,
+                'slug' => $slug,
+                'tier' => $tier,
+                'priority' => $priority,
+            ]);
+        }
+
+        $this->actingAsAdmin($this->adminUser())
+            ->get(route('admin.listings.index', ['tier' => 'promoted']))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('tiers', fn ($tiers) => $tiers->contains('promoted'))
+                ->where('filters.tier', 'promoted')
+                ->where('listings.data', fn ($rows) => $rows->pluck('slug')->sort()->values()->all() === [
+                    'promoted-free', 'promoted-premium',
+                ]));
+    }
+
     public function test_admin_listings_index_includes_owners_for_bulk_assign(): void
     {
         $admin = User::factory()->admin()->create();

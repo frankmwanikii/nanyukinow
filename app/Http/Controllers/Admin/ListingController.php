@@ -42,6 +42,7 @@ class ListingController extends Controller
 {
     public function index(Request $request): Response
     {
+        $tier = $request->string('tier')->toString();
         $sort = $request->string('sort')->toString() ?: 'updated_at';
         $direction = $request->string('direction')->toString() === 'asc' ? 'asc' : 'desc';
         $allowedSorts = [
@@ -70,7 +71,9 @@ class ListingController extends Controller
                 });
             })
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
-            ->when($request->filled('tier'), fn ($q) => $q->where('tier', $request->string('tier')))
+            ->when($tier !== '', fn ($q) => $tier === 'promoted'
+                ? $q->where('priority', '>=', Membership::PROMOTED_PRIORITY)
+                : $q->where('tier', $tier))
             ->when($request->filled('category_id'), fn ($q) => $q->where('category_id', $request->integer('category_id')))
             ->when($request->string('expiry')->toString() === 'expired', fn ($q) => $q->whereNotNull('expires_at')->where('expires_at', '<', now()))
             ->when($request->string('expiry')->toString() === 'soon', fn ($q) => $q->whereBetween('expires_at', [now(), now()->addDays(14)]))
@@ -121,7 +124,7 @@ class ListingController extends Controller
                 'filters' => [
                     'q' => $request->string('q')->toString(),
                     'status' => $request->string('status')->toString(),
-                    'tier' => $request->string('tier')->toString(),
+                    'tier' => $tier,
                     'category_id' => $request->input('category_id'),
                     'expiry' => $request->string('expiry')->toString(),
                     'page' => $request->integer('page', 1),
@@ -151,7 +154,7 @@ class ListingController extends Controller
             'filters' => [
                 'q' => $request->string('q')->toString(),
                 'status' => $request->string('status')->toString(),
-                'tier' => $request->string('tier')->toString(),
+                'tier' => $tier,
                 'category_id' => $request->input('category_id'),
                 'expiry' => $request->string('expiry')->toString(),
                 'featured' => $request->boolean('featured'),
@@ -161,7 +164,7 @@ class ListingController extends Controller
             ],
             'categories' => Category::query()->orderBy('sort_order')->orderBy('name')->get(['id', 'name']),
             'statuses' => ['draft', 'pending', 'published', 'expired', 'archived'],
-            'tiers' => ['free', 'featured', 'premium'],
+            'tiers' => ['free', 'featured', 'premium', 'promoted'],
             'owners' => User::query()
                 ->orderBy('name')
                 ->get(['id', 'name', 'email'])
