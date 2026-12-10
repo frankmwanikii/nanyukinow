@@ -77,13 +77,15 @@ class ListingPayload
      */
     public static function fromModel(Listing $listing): array
     {
-        $category = $listing->category;
-        $tier = $listing->tier ?: ($listing->is_featured ? 'featured' : 'free');
+        $card = self::card($listing);
         $details = is_array($listing->details) ? $listing->details : [];
+        if ($card['categoryKey'] === 'eatDrink' && EatDrinkTierFeatures::menuLimit($card['tier']) === 0) {
+            unset($details['menus']);
+        }
         $details = self::presentRoomTypeAmenities($details);
 
         return [
-            ...self::card($listing),
+            ...$card,
             'description' => $listing->description,
             'gallery' => $listing->gallery ?? [],
             'amenities' => self::presentAmenities($listing->amenities ?? []),

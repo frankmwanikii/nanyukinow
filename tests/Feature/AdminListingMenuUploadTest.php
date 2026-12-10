@@ -28,6 +28,38 @@ class AdminListingMenuUploadTest extends TestCase
             ->assertJsonStructure(['url']);
     }
 
+    public function test_downgrading_an_eat_drink_listing_hides_its_saved_menu_images(): void
+    {
+        $category = Category::query()->create(['name' => 'Eat & Drink', 'slug' => 'eat-drink']);
+        $menus = [
+            ['title' => 'Lunch', 'images' => ['/lunch-1.jpg', '/lunch-2.jpg']],
+            ['title' => 'Dinner', 'image' => '/dinner.jpg'],
+        ];
+        $listing = Listing::query()->create([
+            'title' => 'Market Cafe',
+            'slug' => 'market-cafe',
+            'category_id' => $category->id,
+            'tier' => 'featured',
+            'is_published' => true,
+            'status' => 'published',
+            'details' => ['menus' => $menus, 'cuisine' => ['Kenyan']],
+        ]);
+        $url = route('listings.show', $listing->slug);
+
+        $this->get($url)->assertInertia(fn ($page) => $page
+            ->where('listing.details.menus', $menus));
+
+        $this->actingAsAdmin($this->adminUser())
+            ->post(route('admin.listings.bulk'), ['ids' => [$listing->id], 'action' => 'unfeature'])
+            ->assertRedirect();
+
+        $this->get($url)->assertInertia(fn ($page) => $page
+            ->where('listing.tier', 'free')
+            ->missing('listing.details.menus')
+            ->where('listing.details.cuisine', ['Kenyan']));
+        $this->assertSame($menus, $listing->fresh()->details['menus']);
+    }
+
     public function test_admin_can_persist_eat_drink_menus_on_free_listing(): void
     {
         Storage::fake('public');
