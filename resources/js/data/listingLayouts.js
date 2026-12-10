@@ -10,6 +10,8 @@
  * keeps hours, payments, host/agent, and event schedule.
  */
 
+import { resolveListingTier } from '@/data/listingTier';
+
 /** Shared page tabs — Overview = full listing, Contact & Reviews are dedicated pages. */
 export const listingPageTabs = [
     { id: 'overview', label: 'Overview' },
@@ -150,6 +152,11 @@ export const categoryLayouts = {
     },
 };
 
-export function getLayoutForCategory(categoryKey) {
-    return categoryLayouts[categoryKey] ?? categoryLayouts.eatDrink;
+export function getLayoutForListing({ categoryKey, tier, lat, lng }) {
+    const layout = categoryLayouts[categoryKey] ?? categoryLayouts.eatDrink;
+    if (lat != null && lng != null && !resolveListingTier(categoryKey, tier).mapLocked) {
+        return layout;
+    }
+
+    return { ...layout, main: layout.main.filter((section) => section !== 'map') };
 }

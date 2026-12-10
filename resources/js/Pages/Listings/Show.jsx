@@ -14,7 +14,7 @@ import ReviewsPage from '@/Components/listing/ReviewsPage';
 import { renderListingSection } from '@/Components/listing/renderListingSection';
 import { DetailSectionToneContext } from '@/Components/listing/DetailSection';
 import { getListingDetail } from '@/data/listingDetails';
-import { getLayoutForCategory } from '@/data/listingLayouts';
+import { getLayoutForListing } from '@/data/listingLayouts';
 import { trackAnalyticsEvent } from '@/lib/analytics';
 import { shareSnippet } from '@/utils/shareMeta';
 
@@ -62,9 +62,7 @@ export default function ListingShow({
         if (!serverListing) return null;
         return getListingDetail(serverListing);
     }, [serverListing]);
-    const layout = listing
-        ? getLayoutForCategory(listing.categoryKey)
-        : null;
+    const layout = useMemo(() => listing && getLayoutForListing(listing), [listing]);
     const subnav = useMemo(() => {
         const items = layout?.subnav || [];
         const hasProducts =

@@ -2245,21 +2245,19 @@ export function getListingDetail(listing) {
         getListingById(listing.id) ||
         null;
 
-    // Prefer server lat/lng, then latitude/longitude, then catalogue demo coords.
-    listing = enrichListing({
-        ...catalog,
-        ...listing,
-        lat:
-            parseCoord(listing.lat) ??
-            parseCoord(listing.latitude) ??
-            parseCoord(catalog?.lat),
-        lng:
-            parseCoord(listing.lng) ??
-            parseCoord(listing.longitude) ??
-            parseCoord(catalog?.lng),
-    });
-
     const live = isLiveListing(listing);
+    const lat = parseCoord(listing.lat) ?? parseCoord(listing.latitude);
+    const lng = parseCoord(listing.lng) ?? parseCoord(listing.longitude);
+    listing = {
+        ...enrichListing({
+            ...catalog,
+            ...listing,
+            lat: lat ?? catalog?.lat,
+            lng: lng ?? catalog?.lng,
+        }),
+        // A live listing with no saved pin must not inherit demo coordinates.
+        ...(live ? { lat, lng } : {}),
+    };
     const explicit = live
         ? null
         : (listingDetailsById[listing.id] ??
