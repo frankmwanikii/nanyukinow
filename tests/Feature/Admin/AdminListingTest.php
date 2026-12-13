@@ -274,4 +274,74 @@ class AdminListingTest extends TestCase
             ->assertRedirect(route('admin.listings.index'))
             ->assertSessionHasErrors('user_id');
     }
+
+    public function test_admin_can_bulk_move_listings_to_another_tier(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $suffix = uniqid();
+        $free = Listing::query()->create([
+            'title' => 'Free Cafe',
+            'slug' => 'free-cafe-'.$suffix,
+            'status' => 'published',
+            'tier' => 'free',
+            'priority' => 1,
+            'is_featured' => false,
+            'claim_status' => 'unclaimed',
+            'is_published' => true,
+        ]);
+        $promoted = Listing::query()->create([
+            'title' => 'Promoted Lodge',
+            'slug' => 'promoted-lodge-'.$suffix,
+            'status' => 'published',
+            'tier' => 'free',
+            'priority' => 4,
+            'is_featured' => false,
+            'claim_status' => 'unclaimed',
+            'is_published' => true,
+        ]);
+
+        $this->actingAsAdmin($admin)
+            ->post(route('admin.listings.bulk'), [
+                'ids' => [$free->id, $promoted->id],
+                'action' => 'tier',
+                'tier' => 'premium',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success', '2 listings moved to Premium.');
+
+        $free->refresh();
+        $promoted->refresh();
+
+        $this->assertSame('premium', $free->tier);
+        $this->assertSame(3, (int) $free->priority);
+        $this->assertTrue((bool) $free->is_featured);
+        $this->assertSame('premium', $promoted->tier);
+        $this->assertSame(4, (int) $promoted->priority);
+        $this->assertTrue((bool) $promoted->is_featured);
+    }
+
+    public function test_bulk_tier_change_rejects_unknown_tier(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $listing = Listing::query()->create([
+            'title' => 'Tierless Spot',
+            'slug' => 'tierless-spot-'.uniqid(),
+            'status' => 'published',
+            'tier' => 'free',
+            'claim_status' => 'unclaimed',
+            'is_published' => true,
+        ]);
+
+        $this->actingAsAdmin($admin)
+            ->from(route('admin.listings.index'))
+            ->post(route('admin.listings.bulk'), [
+                'ids' => [$listing->id],
+                'action' => 'tier',
+                'tier' => 'promoted',
+            ])
+            ->assertRedirect(route('admin.listings.index'))
+            ->assertSessionHasErrors('tier');
+
+        $this->assertSame('free', $listing->fresh()->tier);
+    }
 }
