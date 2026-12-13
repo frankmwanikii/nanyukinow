@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Listing;
 use App\Support\ListingMedia;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -30,6 +31,25 @@ class ListingMediaEventPosterTest extends TestCase
 
         $this->assertSame('/storage/listings/covers/a.jpg', $image);
         $this->assertSame('/storage/listings/covers/a.jpg', $poster);
+    }
+
+    #[Test]
+    public function sync_uses_new_poster_when_cover_was_cleared(): void
+    {
+        $existing = new Listing([
+            'image_url' => '/storage/listings/covers/a.jpg',
+            'event_poster_url' => '/storage/listings/posters/old.jpg',
+        ]);
+
+        [$image, $poster] = ListingMedia::syncEventCoverAndPoster(
+            '/storage/listings/covers/a.jpg',
+            '/storage/listings/posters/new.jpg',
+            $existing,
+            coverCleared: true,
+        );
+
+        $this->assertSame('/storage/listings/posters/new.jpg', $image);
+        $this->assertSame('/storage/listings/posters/new.jpg', $poster);
     }
 
     #[Test]
