@@ -44,6 +44,7 @@ export default function Index({
     categories,
     statuses,
     tiers,
+    tierOptions = [],
     owners = [],
     stats = {},
 }) {
@@ -51,6 +52,7 @@ export default function Index({
     const authUserId = usePage().props.auth?.user?.id;
     const [selected, setSelected] = useState([]);
     const [assignUserId, setAssignUserId] = useState('');
+    const [targetTier, setTargetTier] = useState('');
     const [ownerQuery, setOwnerQuery] = useState('');
     const [local, setLocal] = useState({
         q: filters.q || '',
@@ -235,6 +237,17 @@ export default function Index({
             });
             if (!ok) return;
         }
+        if (action === 'tier') {
+            if (!targetTier) return;
+            const tierLabel =
+                tierOptions.find((option) => option.value === targetTier)?.label || targetTier;
+            const ok = await confirm({
+                title: 'Change tier?',
+                message: `Move ${selected.length} selected listing${selected.length === 1 ? '' : 's'} to ${tierLabel}? Promoted listings stay promoted.`,
+                confirmLabel: `Move to ${tierLabel}`,
+            });
+            if (!ok) return;
+        }
         router.post(
             route('admin.listings.bulk'),
             { ids: selected, action, ...extra },
@@ -244,6 +257,9 @@ export default function Index({
                     if (action === 'assign') {
                         setAssignUserId('');
                         setOwnerQuery('');
+                    }
+                    if (action === 'tier') {
+                        setTargetTier('');
                     }
                 },
             },
@@ -448,6 +464,29 @@ export default function Index({
                                 className="sm:mb-0.5"
                             >
                                 Assign to member
+                            </AdminButton>
+                        </div>
+                        <div className="flex flex-col gap-2 border-t border-olive-100 pt-2 sm:flex-row sm:flex-wrap sm:items-end dark:border-olive-800">
+                            <AdminSelect
+                                label="Change tier"
+                                value={targetTier}
+                                onChange={(e) => setTargetTier(e.target.value)}
+                                className="min-w-[160px] flex-1 sm:max-w-[220px]"
+                            >
+                                <option value="">Choose tier…</option>
+                                {tierOptions.map((option) => (
+                                    <option key={option.value} value={option.value}>
+                                        {option.label}
+                                    </option>
+                                ))}
+                            </AdminSelect>
+                            <AdminButton
+                                size="sm"
+                                onClick={() => runBulk('tier', { tier: targetTier })}
+                                disabled={!targetTier}
+                                className="sm:mb-0.5"
+                            >
+                                Move to tier
                             </AdminButton>
                         </div>
                     </div>

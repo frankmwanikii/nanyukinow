@@ -35,6 +35,7 @@ use App\Support\TicketOptions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -165,6 +166,9 @@ class ListingController extends Controller
             'categories' => Category::query()->orderBy('sort_order')->orderBy('name')->get(['id', 'name']),
             'statuses' => ['draft', 'pending', 'published', 'expired', 'archived'],
             'tiers' => ['free', 'featured', 'premium', 'promoted'],
+            'tierOptions' => collect(Membership::LABELS)
+                ->map(fn (string $label, string $value) => ['value' => $value, 'label' => $label])
+                ->values(),
             'owners' => User::query()
                 ->orderBy('name')
                 ->get(['id', 'name', 'email'])
@@ -474,8 +478,9 @@ class ListingController extends Controller
         $data = $request->validate([
             'ids' => ['required', 'array'],
             'ids.*' => ['integer', 'exists:listings,id'],
-            'action' => ['required', 'in:publish,unpublish,feature,unfeature,promote,unpromote,delete,archive,assign'],
+            'action' => ['required', 'in:publish,unpublish,feature,unfeature,promote,unpromote,delete,archive,assign,tier'],
             'user_id' => ['required_if:action,assign', 'nullable', 'integer', 'exists:users,id'],
+            'tier' => ['required_if:action,tier', 'nullable', 'string', Rule::in(array_keys(Membership::LABELS))],
         ]);
 
         $ids = array_values(array_map('intval', $data['ids']));
@@ -512,6 +517,19 @@ class ListingController extends Controller
             $ownerId = (int) $data['user_id'];
             $owner = User::query()->findOrFail($ownerId);
             $query->update(['user_id' => $owner->id]);
+        } elseif ($data['action'] === 'tier') {
+            $tier = $data['tier'];
+            $tierAttributes = [
+                'tier' => $tier,
+                'is_featured' => $tier !== Membership::FREE,
+            ];
+
+            (clone $query)
+                ->where('priority', '>=', Membership::PROMOTED_PRIORITY)
+                ->update($tierAttributes);
+            (clone $query)
+                ->where(fn ($q) => $q->whereNull('priority')->orWhere('priority', '<', Membership::PROMOTED_PRIORITY))
+                ->update([...$tierAttributes, 'priority' => Membership::listingPriority($tier)]);
         } else {
             match ($data['action']) {
                 'unpublish' => $query->update(['is_published' => false, 'status' => 'draft']),
@@ -542,6 +560,17 @@ class ListingController extends Controller
             $message = $assigned === 1
                 ? '1 listing assigned to '.$owner->name.'.'
                 : $assigned.' listings assigned to '.$owner->name.'.';
+
+            if ($skipped > 0) {
+                $message .= ' '.$skipped.' listing'.($skipped === 1 ? ' was' : 's were').' skipped because another admin is editing.';
+            }
+
+            return back()->with('success', $message);
+        }
+
+        if ($data['action'] === 'tier') {
+            $moved = count($allowedIds);
+            $message = ($moved === 1 ? '1 listing' : $moved.' listings').' moved to '.Membership::label($data['tier']).'.';
 
             if ($skipped > 0) {
                 $message .= ' '.$skipped.' listing'.($skipped === 1 ? ' was' : 's were').' skipped because another admin is editing.';
