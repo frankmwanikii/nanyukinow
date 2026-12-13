@@ -161,6 +161,7 @@ export default function PlacesLocationInput({
     areas = AREA_OPTIONS,
     mapLocked = false,
     extraPins = [],
+    beforeMap = null,
 }) {
     const provider = useMapProvider();
     const isLeaflet = provider === 'leaflet';
@@ -1154,6 +1155,8 @@ export default function PlacesLocationInput({
                             : mapNote || `${providerLabel} unavailable.`}
                 </p>
             </div>
+
+            {beforeMap}
 
             <div className="relative z-0 overflow-hidden border border-olive-900/20 bg-olive-100 dark:border-olive-800 dark:bg-olive-900">
                 <div

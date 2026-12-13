@@ -1933,24 +1933,24 @@ export default function Form({
                                             onChange={(partial) => patch(partial)}
                                             mapLocked={mapLocked}
                                             extraPins={form.data.branches}
+                                            beforeMap={
+                                                <BranchLocationsInput
+                                                    value={form.data.branches}
+                                                    onChange={(branches) =>
+                                                        patch({ branches })
+                                                    }
+                                                    error={
+                                                        Object.entries(
+                                                            form.errors || {},
+                                                        ).find(([key]) =>
+                                                            key.startsWith(
+                                                                'branches',
+                                                            ),
+                                                        )?.[1] || null
+                                                    }
+                                                />
+                                            }
                                         />
-                                        {!mapLocked ? (
-                                            <BranchLocationsInput
-                                                value={form.data.branches}
-                                                onChange={(branches) =>
-                                                    patch({ branches })
-                                                }
-                                                error={
-                                                    Object.entries(
-                                                        form.errors || {},
-                                                    ).find(([key]) =>
-                                                        key.startsWith(
-                                                            'branches',
-                                                        ),
-                                                    )?.[1] || null
-                                                }
-                                            />
-                                        ) : null}
                                     </div>
                                 ) : null}
 
