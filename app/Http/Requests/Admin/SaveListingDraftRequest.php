@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Support\ListingBranches;
 use App\Support\ListingSubcategories;
 use App\Support\ListingTagline;
 use App\Support\Membership;
@@ -40,6 +41,7 @@ class SaveListingDraftRequest extends FormRequest
             'venue' => ['nullable', 'string', 'max:180'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            ...ListingBranches::rules(),
             'price_range' => ['nullable', 'string', 'max:40'],
             'image_url' => ['nullable', 'string', 'max:8192'],
             'logo_url' => ['nullable', 'string', 'max:8192'],
@@ -82,6 +84,7 @@ class SaveListingDraftRequest extends FormRequest
             'hours' => $this->decodeArrayField('hours'),
             'social_links' => $this->decodeArrayField('social_links'),
             'details' => $this->decodeArrayField('details'),
+            'branches' => $this->decodeArrayField('branches'),
             'ticket_options' => $this->decodeArrayField('ticket_options'),
             'gallery_urls' => $this->decodeArrayField('gallery_urls'),
             'gallery_file_meta' => $this->decodeArrayField('gallery_file_meta'),

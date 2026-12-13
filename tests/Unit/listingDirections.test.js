@@ -21,6 +21,14 @@ test('only map-enabled tiers include the directions section with a saved pin', (
     }
 });
 
+test('a pinned extra location keeps the map on map-enabled tiers', () => {
+    const branches = [{ label: 'Timau', latitude: 0.08, longitude: 37.24 }];
+    assert.equal(
+        hasDirections({ categoryKey: 'eatDrink', tier: 'premium', branches }),
+        true,
+    );
+});
+
 test('a saved physical address keeps Getting here even without a map pin', () => {
     for (const categoryKey of Object.keys(categoryLayouts)) {
         assert.equal(

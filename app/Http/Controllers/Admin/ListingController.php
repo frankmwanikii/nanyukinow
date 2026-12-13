@@ -20,6 +20,7 @@ use App\Support\CategoryTaxonomy;
 use App\Support\CuisineSuggestions;
 use App\Support\EatDrinkTierFeatures;
 use App\Support\EventsTierFeatures;
+use App\Support\ListingBranches;
 use App\Support\ListingEditLock;
 use App\Support\ListingGallery;
 use App\Support\ListingMedia;
@@ -303,6 +304,7 @@ class ListingController extends Controller
                 'venue' => $listing->venue,
                 'latitude' => $listing->latitude,
                 'longitude' => $listing->longitude,
+                'branches' => $listing->branches ?? [],
                 'price_range' => $listing->price_range,
                 'image_url' => ListingMedia::normalizePublicUrl($listing->image_url),
                 'logo_url' => ListingMedia::normalizePublicUrl($listing->logo_url),
@@ -712,6 +714,10 @@ class ListingController extends Controller
         // Normalize gallery
         $data['gallery'] = $galleryUrls;
 
+        $data['branches'] = array_key_exists('branches', $data)
+            ? ListingBranches::normalize($data['branches'])
+            : $listing?->branches;
+
         // Normalize hours (already array or JSON string)
         if (isset($data['hours']) && is_string($data['hours'])) {
             $decoded = json_decode($data['hours'], true);
@@ -943,6 +949,7 @@ class ListingController extends Controller
             'venue' => $listing->venue,
             'latitude' => $listing->latitude,
             'longitude' => $listing->longitude,
+            'branches' => $listing->branches ?? [],
             'price_range' => $listing->price_range,
             'image_url' => ListingMedia::normalizePublicUrl($listing->image_url),
             'logo_url' => ListingMedia::normalizePublicUrl($listing->logo_url),

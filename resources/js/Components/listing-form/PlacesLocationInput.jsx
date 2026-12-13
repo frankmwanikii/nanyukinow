@@ -160,6 +160,7 @@ export default function PlacesLocationInput({
     errors = {},
     areas = AREA_OPTIONS,
     mapLocked = false,
+    extraPins = [],
 }) {
     const provider = useMapProvider();
     const isLeaflet = provider === 'leaflet';
@@ -833,6 +834,51 @@ export default function PlacesLocationInput({
         if (lat == null || lng == null) return;
         moveMap(lat, lng);
     }, [lat, lng, status, moveMap]);
+
+    const extraPinsKey = JSON.stringify(
+        (extraPins || [])
+            .map((pin) => ({
+                lat: parseCoord(pin?.latitude),
+                lng: parseCoord(pin?.longitude),
+                title: String(pin?.label || pin?.address || '').trim(),
+            }))
+            .filter((pin) => pin.lat != null && pin.lng != null),
+    );
+
+    useEffect(() => {
+        const map = mapRef.current;
+        if (status !== 'ready' || !map) return undefined;
+
+        const pins = JSON.parse(extraPinsKey);
+        const maps = mapsRef.current;
+        const markers = pins.map((pin, index) => {
+            const title = pin.title || `Location ${index + 2}`;
+            if (isLeaflet) {
+                return L.marker([pin.lat, pin.lng], {
+                    icon: leafletPinIcon({ teardrop: true, title }),
+                    title,
+                    interactive: false,
+                    zIndexOffset: 400,
+                }).addTo(map);
+            }
+            return new maps.Marker({
+                map,
+                position: { lat: pin.lat, lng: pin.lng },
+                title,
+                icon: googleMapPinIcon(maps, { listing: true, title }),
+                clickable: false,
+                optimized: false,
+                zIndex: 400,
+            });
+        });
+
+        return () => {
+            markers.forEach((marker) => {
+                if (marker.remove) marker.remove();
+                else marker.setMap?.(null);
+            });
+        };
+    }, [extraPinsKey, status, isLeaflet]);
 
     const onQueryChange = (value) => {
         setQuery(value);

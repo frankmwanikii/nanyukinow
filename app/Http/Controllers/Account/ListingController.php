@@ -19,6 +19,7 @@ use App\Support\ClaimPlanGrace;
 use App\Support\CuisineSuggestions;
 use App\Support\EatDrinkTierFeatures;
 use App\Support\EventsTierFeatures;
+use App\Support\ListingBranches;
 use App\Support\ListingGallery;
 use App\Support\ListingMedia;
 use App\Support\ListingSlug;
@@ -477,6 +478,9 @@ class ListingController extends Controller
             'longitude' => isset($data['longitude']) && $data['longitude'] !== ''
                 ? (float) $data['longitude']
                 : null,
+            'branches' => array_key_exists('branches', $data)
+                ? ListingBranches::normalize($data['branches'])
+                : $existing?->branches,
             'price_range' => $data['price_range'] ?? null,
             'image_url' => $imageUrl,
             'logo_url' => $logoUrl,
@@ -588,6 +592,7 @@ class ListingController extends Controller
             'venue' => $listing->venue,
             'latitude' => $listing->latitude,
             'longitude' => $listing->longitude,
+            'branches' => $listing->branches ?? [],
             'price_range' => $listing->price_range,
             'image_url' => ListingMedia::normalizePublicUrl($listing->image_url),
             'logo_url' => ListingMedia::normalizePublicUrl($listing->logo_url),

@@ -6,6 +6,7 @@ import VideoFields from '@/Components/listing-form/VideoFields';
 import HoursEditor from '@/Components/listing-form/HoursEditor';
 import ListingPreview from '@/Components/listing-form/ListingPreview';
 import PlacesLocationInput from '@/Components/listing-form/PlacesLocationInput';
+import BranchLocationsInput from '@/Components/listing-form/BranchLocationsInput';
 import RichTextEditor from '@/Components/listing-form/RichTextEditor';
 import {
     emptyDetailsFor,
@@ -332,6 +333,9 @@ function stepIdForErrorKey(key) {
     if (String(key).startsWith('social_links')) {
         return 'contact';
     }
+    if (String(key).startsWith('branches')) {
+        return 'location';
+    }
     if (String(key).startsWith('gallery') || String(key).startsWith('ticket')) {
         return String(key).startsWith('ticket') ? 'details' : 'media';
     }
@@ -554,6 +558,7 @@ export default function Form({
         email: listing?.email || '',
         website: listing?.website || '',
         address: listing?.address || '',
+        branches: Array.isArray(listing?.branches) ? listing.branches : [],
         venue: listing?.venue || '',
         latitude: listing?.latitude ?? '',
         longitude: listing?.longitude ?? '',
@@ -823,6 +828,7 @@ export default function Form({
             JSON.stringify(serializeListingDetails(data.details)),
         );
         append('social_links', JSON.stringify(data.social_links || {}));
+        append('branches', JSON.stringify(data.branches || []));
         append('gallery_urls', JSON.stringify(galleryUrls));
         if (isStay) {
             const galleryFileMeta = currentGalleryItems
@@ -893,6 +899,7 @@ export default function Form({
             venue: data.venue || '',
             latitude: data.latitude ?? '',
             longitude: data.longitude ?? '',
+            branches: data.branches || [],
             price_range: data.price_range || '',
             image_url: data.image_url || '',
             logo_url: data.logo_url || '',
@@ -1368,6 +1375,7 @@ export default function Form({
         form.data.venue,
         form.data.latitude,
         form.data.longitude,
+        form.data.branches,
         form.data.price_range,
         form.data.amenities,
         form.data.hours,
@@ -1528,6 +1536,7 @@ export default function Form({
                     serializeListingDetails(data.details),
                 ),
                 social_links: JSON.stringify(data.social_links || {}),
+                branches: JSON.stringify(data.branches || []),
                 ticket_options: JSON.stringify(
                     serializeTicketOptions(data.ticket_options),
                 ),
@@ -1923,7 +1932,25 @@ export default function Form({
                                             errors={form.errors}
                                             onChange={(partial) => patch(partial)}
                                             mapLocked={mapLocked}
+                                            extraPins={form.data.branches}
                                         />
+                                        {!mapLocked ? (
+                                            <BranchLocationsInput
+                                                value={form.data.branches}
+                                                onChange={(branches) =>
+                                                    patch({ branches })
+                                                }
+                                                error={
+                                                    Object.entries(
+                                                        form.errors || {},
+                                                    ).find(([key]) =>
+                                                        key.startsWith(
+                                                            'branches',
+                                                        ),
+                                                    )?.[1] || null
+                                                }
+                                            />
+                                        ) : null}
                                     </div>
                                 ) : null}
 

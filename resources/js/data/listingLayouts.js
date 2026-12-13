@@ -158,13 +158,19 @@ export function getLayoutForListing({
     lat,
     lng,
     address,
+    branches,
 }) {
     const layout = categoryLayouts[categoryKey] ?? categoryLayouts.eatDrink;
+    const branchList = Array.isArray(branches) ? branches : [];
+    const hasBranchPin = branchList.some(
+        (branch) => branch?.latitude != null && branch?.longitude != null,
+    );
     const mapUnlocked =
-        lat != null &&
-        lng != null &&
+        ((lat != null && lng != null) || hasBranchPin) &&
         !resolveListingTier(categoryKey, tier).mapLocked;
-    const hasAddress = Boolean(String(address || '').trim());
+    const hasAddress =
+        Boolean(String(address || '').trim()) ||
+        branchList.some((branch) => String(branch?.address || '').trim());
 
     // Paid tiers with a pin get the interactive map. Free (and pin-less)
     // listings still keep Getting here when a physical address is saved.

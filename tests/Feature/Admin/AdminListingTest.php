@@ -442,4 +442,99 @@ class AdminListingTest extends TestCase
         $this->assertSame('Handmade goods', $premium->tagline);
         $this->assertSame('Crafts', $premium->details['specialty'] ?? null);
     }
+
+    public function test_admin_can_save_extra_locations_shown_on_public_listing(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $category = Category::query()->create([
+            'name' => 'Shopping',
+            'slug' => 'shopping',
+            'sort_order' => 1,
+        ]);
+        $listing = Listing::query()->create([
+            'title' => 'Twin Bakery',
+            'slug' => 'twin-bakery-'.uniqid(),
+            'category_id' => $category->id,
+            'status' => 'published',
+            'tier' => 'premium',
+            'priority' => 3,
+            'claim_status' => 'unclaimed',
+            'is_published' => true,
+            'latitude' => 0.0123,
+            'longitude' => 37.0734,
+        ]);
+
+        $this->actingAsAdmin($admin)
+            ->put(route('admin.listings.update', $listing->slug), [
+                'title' => $listing->title,
+                'slug' => $listing->slug,
+                'category_id' => $category->id,
+                'location' => 'Nanyuki',
+                'city' => 'Nanyuki',
+                'description' => '<p>'.implode(' ', array_fill(0, 40, 'bread')).'</p>',
+                'status' => 'published',
+                'tier' => 'premium',
+                'claim_status' => 'unclaimed',
+                'is_published' => true,
+                'priority' => 3,
+                'latitude' => 0.0123,
+                'longitude' => 37.0734,
+                'branches' => json_encode([
+                    ['label' => 'Timau branch', 'address' => 'Timau town', 'latitude' => 0.0871, 'longitude' => 37.2403],
+                    ['label' => '', 'address' => '', 'latitude' => null, 'longitude' => null],
+                    ['label' => 'Half pin', 'address' => 'Naromoru', 'latitude' => 0.1, 'longitude' => ''],
+                ]),
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $branches = $listing->fresh()->branches;
+        $this->assertCount(2, $branches);
+        $this->assertSame('Timau branch', $branches[0]['label']);
+        $this->assertEquals(0.0871, $branches[0]['latitude']);
+        $this->assertSame('Naromoru', $branches[1]['address']);
+        $this->assertNull($branches[1]['latitude']);
+
+        $this->get(route('listings.show', $listing->slug))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('listing.branches.0.label', 'Timau branch')
+                ->where('listing.branches.1.address', 'Naromoru'));
+    }
+
+    public function test_extra_location_coordinates_must_be_valid(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $category = Category::query()->create([
+            'name' => 'Shopping',
+            'slug' => 'shopping',
+            'sort_order' => 1,
+        ]);
+        $listing = Listing::query()->create([
+            'title' => 'Twin Bakery',
+            'slug' => 'twin-bakery-'.uniqid(),
+            'category_id' => $category->id,
+            'status' => 'published',
+            'tier' => 'premium',
+            'claim_status' => 'unclaimed',
+            'is_published' => true,
+        ]);
+
+        $this->actingAsAdmin($admin)
+            ->put(route('admin.listings.update', $listing->slug), [
+                'title' => $listing->title,
+                'slug' => $listing->slug,
+                'category_id' => $category->id,
+                'location' => 'Nanyuki',
+                'status' => 'published',
+                'tier' => 'premium',
+                'claim_status' => 'unclaimed',
+                'branches' => json_encode([
+                    ['label' => 'Bad', 'address' => 'Somewhere', 'latitude' => 120, 'longitude' => 37],
+                ]),
+            ])
+            ->assertSessionHasErrors('branches.0.latitude');
+
+        $this->assertNull($listing->fresh()->branches);
+    }
 }

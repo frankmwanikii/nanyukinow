@@ -35,6 +35,61 @@ function resolveLatLng(listing) {
     return { lat, lng };
 }
 
+/** Extra locations saved on the listing (second branch, outlet). */
+export function resolveBranches(listing) {
+    if (!Array.isArray(listing?.branches)) {
+        return [];
+    }
+
+    return listing.branches
+        .map((branch) => {
+            const lat = parseCoord(branch?.latitude);
+            const lng = parseCoord(branch?.longitude);
+            const hasPin = lat !== null && lng !== null;
+            const label = String(branch?.label || '').trim() || null;
+            const address = stripPlusCodes(branch?.address) || null;
+
+            if (!hasPin && !address) {
+                return null;
+            }
+
+            return {
+                label,
+                address,
+                lat: hasPin ? lat : null,
+                lng: hasPin ? lng : null,
+            };
+        })
+        .filter(Boolean);
+}
+
+/** Every pin to draw: main location first, then branches with coordinates. */
+function resolvePins(listing, branches) {
+    const main = resolveLatLng(listing);
+    const pins = [];
+
+    if (main.lat !== null && main.lng !== null) {
+        pins.push({
+            lat: main.lat,
+            lng: main.lng,
+            title: listing?.title || listing?.address || '',
+        });
+    }
+
+    for (const branch of branches) {
+        if (branch.lat === null || branch.lng === null) {
+            continue;
+        }
+        pins.push({
+            lat: branch.lat,
+            lng: branch.lng,
+            title: branch.label || listing?.title || branch.address || '',
+        });
+    }
+
+    return pins;
+}
+
 /** Google Open Location Code fragment, e.g. Q49M+H4H or X3W9+5Q9. */
 function isPlusCodePart(part) {
     return /^[A-Z0-9]{2,}\+[A-Z0-9]+$/i.test(String(part || '').trim());
@@ -223,7 +278,12 @@ export default function DirectionsMap({ listing }) {
     const [locateStatus, setLocateStatus] = useState('idle');
     const [locateMessage, setLocateMessage] = useState(null);
 
-    const { lat, lng } = resolveLatLng(listing);
+    const branches = resolveBranches(listing);
+    const pins = resolvePins(listing, branches);
+    const pinsKey = JSON.stringify(pins);
+    // Route and fallback centre use the main pin, or the first branch pin.
+    const lat = pins[0]?.lat ?? null;
+    const lng = pins[0]?.lng ?? null;
     const hasCoords = lat !== null && lng !== null;
     const mapLocked = resolveListingTier(
         listing?.categoryKey,
@@ -500,12 +560,36 @@ export default function DirectionsMap({ listing }) {
                 return;
             }
 
+            const fitLeafletPins = (map) => {
+                if (pins.length < 2) {
+                    return;
+                }
+                map.fitBounds(
+                    L.latLngBounds(pins.map((pin) => [pin.lat, pin.lng])).pad(
+                        0.25,
+                    ),
+                    { maxZoom: 15 },
+                );
+            };
+
+            const fitGooglePins = (map, maps) => {
+                if (pins.length < 2 || !maps?.LatLngBounds) {
+                    map.setCenter({ lat, lng });
+                    return;
+                }
+                const bounds = new maps.LatLngBounds();
+                pins.forEach((pin) =>
+                    bounds.extend({ lat: pin.lat, lng: pin.lng }),
+                );
+                map.fitBounds(bounds, { top: 64, right: 48, bottom: 48, left: 48 });
+            };
+
             if (mapRef.current) {
                 if (provider === 'leaflet' && mapRef.current.invalidateSize) {
                     mapRef.current.invalidateSize();
                 } else if (provider === 'google' && window.google?.maps?.event) {
                     window.google.maps.event.trigger(mapRef.current, 'resize');
-                    mapRef.current.setCenter({ lat, lng });
+                    fitGooglePins(mapRef.current, mapsLibRef.current);
                 }
                 return;
             }
@@ -523,20 +607,23 @@ export default function DirectionsMap({ listing }) {
                     zoom: mapZoom,
                 });
 
-                L.marker([lat, lng], {
-                    icon: leafletPinIcon({
-                        teardrop: true,
-                        title: listing?.title || '',
-                    }),
-                    title: listing?.title || listing?.address || '',
-                    zIndexOffset: 600,
-                }).addTo(map);
+                pins.forEach((pin, index) => {
+                    L.marker([pin.lat, pin.lng], {
+                        icon: leafletPinIcon({
+                            teardrop: true,
+                            title: pin.title,
+                        }),
+                        title: pin.title,
+                        zIndexOffset: index === 0 ? 600 : 500,
+                    }).addTo(map);
+                });
 
                 mapRef.current = map;
                 timers.push(
                     window.setTimeout(() => {
                         if (!cancelled) {
                             map.invalidateSize();
+                            fitLeafletPins(map);
                         }
                     }, 50),
                 );
@@ -587,16 +674,18 @@ export default function DirectionsMap({ listing }) {
                         styles: LISTING_MAP_STYLES,
                     });
 
-                    new maps.Marker({
-                        map,
-                        position: { lat, lng },
-                        title: listing?.title || listing?.address || '',
-                        icon: googleMapPinIcon(maps, {
-                            listing: true,
-                            title: listing?.title || '',
-                        }),
-                        optimized: false,
-                        zIndex: 999,
+                    pins.forEach((pin, index) => {
+                        new maps.Marker({
+                            map,
+                            position: { lat: pin.lat, lng: pin.lng },
+                            title: pin.title,
+                            icon: googleMapPinIcon(maps, {
+                                listing: true,
+                                title: pin.title,
+                            }),
+                            optimized: false,
+                            zIndex: index === 0 ? 999 : 998,
+                        });
                     });
 
                     mapRef.current = map;
@@ -607,7 +696,7 @@ export default function DirectionsMap({ listing }) {
                                 return;
                             }
                             maps.event.trigger(mapRef.current, 'resize');
-                            mapRef.current.setCenter({ lat, lng });
+                            fitGooglePins(mapRef.current, maps);
                         }, 50),
                     );
                     setStatus('ready');
@@ -655,6 +744,7 @@ export default function DirectionsMap({ listing }) {
         hasCoords,
         lat,
         lng,
+        pinsKey,
         googleKey,
         provider,
         listing?.title,
@@ -681,9 +771,53 @@ export default function DirectionsMap({ listing }) {
 
     // Address-only listings still get Getting here. Interactive map needs a pin
     // on a map-enabled tier.
-    if (!showInteractiveMap && !addressLine && !primary) {
+    if (!showInteractiveMap && !addressLine && !primary && !branches.length) {
         return null;
     }
+
+    const otherLocations = branches.length ? (
+        <div className="min-w-0">
+            <h3 className="text-sm font-semibold text-earth-dusk">
+                Other locations
+            </h3>
+            <ul className="mt-2 divide-y divide-olive-900/10 border-y border-olive-900/10">
+                {branches.map((branch, index) => (
+                    <li
+                        key={`${branch.label || branch.address}-${index}`}
+                        className="flex min-w-0 items-start justify-between gap-3 py-3"
+                    >
+                        <span className="flex min-w-0 items-start gap-2">
+                            <PinMark className="mt-0.5 h-4 w-4 shrink-0 text-mustard" />
+                            <span className="min-w-0">
+                                <span className="block text-sm font-semibold text-olive-900">
+                                    {branch.label || `Location ${index + 2}`}
+                                </span>
+                                {branch.address ? (
+                                    <span className="mt-0.5 block text-sm text-olive-600">
+                                        {branch.address}
+                                    </span>
+                                ) : null}
+                            </span>
+                        </span>
+                        <a
+                            href={directionsUrlFor(provider, {
+                                lat: branch.lat ?? undefined,
+                                lng: branch.lng ?? undefined,
+                                query: branch.address || listing.title,
+                                origin: userLocation,
+                            })}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-semibold text-olive-800 underline decoration-olive-900/25 underline-offset-4 transition hover:text-earth-dusk hover:decoration-mustard"
+                        >
+                            Directions
+                            <ForwardMark className="h-3.5 w-3.5" />
+                        </a>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    ) : null;
 
     const directionsUrl = hasCoords
         ? directionsUrlFor(provider, {
@@ -753,6 +887,8 @@ export default function DirectionsMap({ listing }) {
                     {mapCanvas}
 
                     {directionsCta}
+
+                    {otherLocations}
                 </div>
             </DetailSection>
         );
@@ -786,6 +922,7 @@ export default function DirectionsMap({ listing }) {
                     </p>
                 ) : null}
                 {directionsCta}
+                {otherLocations}
             </div>
         </section>
     );

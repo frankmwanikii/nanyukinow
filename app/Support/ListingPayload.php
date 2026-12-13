@@ -105,6 +105,7 @@ class ListingPayload
             'email' => $listing->email,
             'website' => $listing->website,
             'address' => $listing->address,
+            'branches' => is_array($listing->branches) ? $listing->branches : [],
             'venue' => $listing->venue,
             'tickets' => TicketOptions::forPublic(
                 $listing->ticket_options,

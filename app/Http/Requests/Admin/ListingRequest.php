@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Support\ListingBranches;
 use App\Support\ListingSubcategories;
 use App\Support\ListingTagline;
 use Illuminate\Foundation\Http\FormRequest;
@@ -40,6 +41,7 @@ class ListingRequest extends FormRequest
         $merge['hours'] = $this->decodeArrayField('hours');
         $merge['social_links'] = $this->decodeArrayField('social_links');
         $merge['details'] = $this->decodeArrayField('details');
+        $merge['branches'] = $this->decodeArrayField('branches');
         $merge['ticket_options'] = $this->decodeArrayField('ticket_options');
         $merge['gallery_urls'] = $this->decodeArrayField('gallery_urls');
         $merge['gallery_file_meta'] = $this->decodeArrayField('gallery_file_meta');
@@ -107,6 +109,7 @@ class ListingRequest extends FormRequest
             'venue' => ['nullable', 'string', 'max:180'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            ...ListingBranches::rules(),
             'price_range' => ['nullable', 'string', 'max:50'],
             'image_url' => ['nullable', 'string', 'max:8192'],
             'logo_url' => ['nullable', 'string', 'max:8192'],
