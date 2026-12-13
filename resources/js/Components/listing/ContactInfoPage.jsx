@@ -13,6 +13,7 @@ import {
     CloseMark,
     MailMark,
     PhoneMark,
+    PinMark,
     SendArrowMark,
     UploadMark,
 } from '@/Components/site/Mark';
@@ -202,15 +203,17 @@ function FieldStatus({ error, ok }) {
     return null;
 }
 
-function ContactMethod({ href, icon: Icon, label, value, external = false }) {
-    return (
-        <a
-            href={href}
-            {...(external
-                ? { target: '_blank', rel: 'noreferrer' }
-                : {})}
-            className="group flex min-h-14 min-w-0 items-center gap-3 border border-olive-900/15 bg-white px-3.5 py-3 transition hover:border-mustard hover:bg-mustard/10 focus:outline-none focus-visible:border-mustard"
-        >
+function ContactMethod({
+    href,
+    icon: Icon,
+    label,
+    value,
+    external = false,
+}) {
+    const className =
+        'group flex min-h-14 min-w-0 items-center gap-3 border border-olive-900/15 bg-white px-3.5 py-3 transition hover:border-mustard hover:bg-mustard/10 focus:outline-none focus-visible:border-mustard';
+    const body = (
+        <>
             <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-olive-900/15 text-olive-800 transition group-hover:border-mustard group-hover:bg-mustard group-hover:text-olive-950">
                 <Icon className="h-[18px] w-[18px]" />
             </span>
@@ -222,6 +225,22 @@ function ContactMethod({ href, icon: Icon, label, value, external = false }) {
                     {value}
                 </span>
             </span>
+        </>
+    );
+
+    if (!href) {
+        return <div className={className}>{body}</div>;
+    }
+
+    return (
+        <a
+            href={href}
+            {...(external
+                ? { target: '_blank', rel: 'noreferrer' }
+                : {})}
+            className={className}
+        >
+            {body}
         </a>
     );
 }
@@ -861,11 +880,21 @@ export default function ContactInfoPage({ listing }) {
             : null,
     ].filter(Boolean);
 
-    const hasContactDetails = Boolean(tel || email || socialLinks.length);
+    const address = String(listing.address || '').trim() || null;
+    const hasContactDetails = Boolean(
+        tel || email || address || socialLinks.length,
+    );
 
     const contactPanel = hasContactDetails ? (
         <DetailSection title="Contact">
             <div className="flex flex-col gap-2.5">
+                {address ? (
+                    <ContactMethod
+                        icon={PinMark}
+                        label="Address"
+                        value={address}
+                    />
+                ) : null}
                 {tel ? (
                     <ContactMethod
                         href={tel}

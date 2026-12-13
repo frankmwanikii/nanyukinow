@@ -152,9 +152,23 @@ export const categoryLayouts = {
     },
 };
 
-export function getLayoutForListing({ categoryKey, tier, lat, lng }) {
+export function getLayoutForListing({
+    categoryKey,
+    tier,
+    lat,
+    lng,
+    address,
+}) {
     const layout = categoryLayouts[categoryKey] ?? categoryLayouts.eatDrink;
-    if (lat != null && lng != null && !resolveListingTier(categoryKey, tier).mapLocked) {
+    const mapUnlocked =
+        lat != null &&
+        lng != null &&
+        !resolveListingTier(categoryKey, tier).mapLocked;
+    const hasAddress = Boolean(String(address || '').trim());
+
+    // Paid tiers with a pin get the interactive map. Free (and pin-less)
+    // listings still keep Getting here when a physical address is saved.
+    if (mapUnlocked || hasAddress) {
         return layout;
     }
 

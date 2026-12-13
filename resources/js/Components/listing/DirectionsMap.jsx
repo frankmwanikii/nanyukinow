@@ -13,6 +13,7 @@ import {
     useMapProvider,
     useMapsApiKey,
 } from '@/utils/mapProvider';
+import { resolveListingTier } from '@/data/listingTier';
 import { formatPlaceLine } from '@/utils/placeLabel';
 import DetailSection, { useDetailSectionTone } from './DetailSection';
 
@@ -53,12 +54,16 @@ function stripPlusCodes(address) {
 
 /**
  * Place line for the map header: Town, County, Kenya.
+ * Physical address sits underneath when it adds more than the town line.
  * Never lead with a Plus Code street string.
  */
 function placeHierarchy(listing) {
     const primary = formatPlaceLine(listing, { stripPlusCodes });
+    const addressLine = directionsLabel(listing);
+    const secondary =
+        addressLine && addressLine !== primary ? addressLine : null;
 
-    return { primary, secondary: null };
+    return { primary, secondary };
 }
 
 function directionsLabel(listing) {
@@ -66,7 +71,8 @@ function directionsLabel(listing) {
     if (cleaned) {
         return cleaned;
     }
-    return listing?.location || listing?.city || null;
+
+    return null;
 }
 
 function userDotIconLeaflet() {
@@ -204,6 +210,7 @@ async function ensureGoogleDirections(maps) {
 export default function DirectionsMap({ listing }) {
     const provider = useMapProvider();
     const sharedMapsKey = useMapsApiKey();
+    const tone = useDetailSectionTone();
     const containerRef = useRef(null);
     const mapRef = useRef(null);
     const mapsLibRef = useRef(null);
@@ -218,6 +225,13 @@ export default function DirectionsMap({ listing }) {
 
     const { lat, lng } = resolveLatLng(listing);
     const hasCoords = lat !== null && lng !== null;
+    const mapLocked = resolveListingTier(
+        listing?.categoryKey,
+        listing?.tier,
+    ).mapLocked;
+    const showInteractiveMap = hasCoords && !mapLocked;
+    const isOpen = tone === 'open';
+    const isRail = tone === 'rail';
 
     const clearRoute = useCallback(() => {
         if (directionsRendererRef.current) {
@@ -464,7 +478,7 @@ export default function DirectionsMap({ listing }) {
     }, []);
 
     useEffect(() => {
-        if (!hasCoords) {
+        if (!showInteractiveMap) {
             setStatus(
                 provider === 'leaflet' || googleKey ? 'unavailable' : 'missing',
             );
@@ -637,6 +651,7 @@ export default function DirectionsMap({ listing }) {
             }
         };
     }, [
+        showInteractiveMap,
         hasCoords,
         lat,
         lng,
@@ -661,23 +676,28 @@ export default function DirectionsMap({ listing }) {
 
     if (!listing) return null;
 
-    // Need a pin to show Directions (address-only is not enough for a map).
-    if (!hasCoords) return null;
-
-    const directionsUrl = directionsUrlFor(provider, {
-        lat,
-        lng,
-        query: listing.address || listing.title || 'Nanyuki',
-        origin: userLocation,
-    });
-
-    const showMap = provider === 'leaflet' || Boolean(googleKey);
-    const tone = useDetailSectionTone();
-    const isOpen = tone === 'open';
-    const isRail = tone === 'rail';
     const { primary, secondary } = placeHierarchy(listing);
+    const addressLine = directionsLabel(listing);
 
-    const mapCanvas = (
+    // Address-only listings still get Getting here. Interactive map needs a pin
+    // on a map-enabled tier.
+    if (!showInteractiveMap && !addressLine && !primary) {
+        return null;
+    }
+
+    const directionsUrl = hasCoords
+        ? directionsUrlFor(provider, {
+              lat,
+              lng,
+              query: listing.address || listing.title || 'Nanyuki',
+              origin: userLocation,
+          })
+        : null;
+
+    const showMap =
+        showInteractiveMap && (provider === 'leaflet' || Boolean(googleKey));
+
+    const mapCanvas = showMap ? (
         <MapCanvas
             containerRef={containerRef}
             showMap={showMap}
@@ -693,9 +713,9 @@ export default function DirectionsMap({ listing }) {
                     : 'h-56 border-b border-olive-900/10 sm:h-64'
             }
         />
-    );
+    ) : null;
 
-    const directionsCta = (
+    const directionsCta = directionsUrl ? (
         <a
             href={directionsUrl}
             target="_blank"
@@ -709,17 +729,19 @@ export default function DirectionsMap({ listing }) {
             {userLocation ? 'Directions from me' : 'Get directions'}
             <ForwardMark className="h-4 w-4" />
         </a>
-    );
+    ) : null;
 
     if (isOpen) {
         return (
             <DetailSection id="location" title="Getting here">
                 <div className="space-y-5">
-                    {primary ? (
+                    {primary || secondary ? (
                         <div className="min-w-0">
-                            <p className="text-base font-semibold tracking-tight text-earth-dusk sm:text-lg">
-                                {primary}
-                            </p>
+                            {primary ? (
+                                <p className="text-base font-semibold tracking-tight text-earth-dusk sm:text-lg">
+                                    {primary}
+                                </p>
+                            ) : null}
                             {secondary ? (
                                 <p className="mt-1 text-sm leading-relaxed text-olive-600 sm:text-[0.95rem]">
                                     {secondary}
@@ -757,10 +779,10 @@ export default function DirectionsMap({ listing }) {
             {mapCanvas}
 
             <div className={bodyPad}>
-                {directionsLabel(listing) ? (
+                {addressLine ? (
                     <p className="flex items-start gap-2 text-sm text-olive-800">
                         <PinMark className="mt-0.5 h-4 w-4 shrink-0 text-mustard" />
-                        <span>{directionsLabel(listing)}</span>
+                        <span>{addressLine}</span>
                     </p>
                 ) : null}
                 {directionsCta}

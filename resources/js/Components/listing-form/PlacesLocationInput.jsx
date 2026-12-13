@@ -977,6 +977,7 @@ export default function PlacesLocationInput({
                     }
                     maxLength={ADDRESS_MAX_LENGTH}
                     placeholder="e.g. Cedars Mall, Kenyatta Highway"
+                    autoComplete="off"
                     aria-invalid={errors.address ? true : undefined}
                     data-error-field="address"
                 />

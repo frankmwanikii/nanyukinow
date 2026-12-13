@@ -21,6 +21,22 @@ test('only map-enabled tiers include the directions section with a saved pin', (
     }
 });
 
+test('a saved physical address keeps Getting here even without a map pin', () => {
+    for (const categoryKey of Object.keys(categoryLayouts)) {
+        assert.equal(
+            hasDirections({
+                categoryKey,
+                tier: 'free',
+                address: 'Cedar Mall entrance',
+                latitude: null,
+                longitude: null,
+            }),
+            true,
+            categoryKey,
+        );
+    }
+});
+
 test('a paid listing needs both saved coordinates, even if its town has demo coordinates', () => {
     const listing = { categoryKey: 'eatDrink', tier: 'premium', latitude: null, longitude: null };
     assert.equal(hasDirections(listing), false);
