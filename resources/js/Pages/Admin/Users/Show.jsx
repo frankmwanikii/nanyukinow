@@ -676,7 +676,11 @@ function ListingsTab({ listings, filters, user }) {
                             >
                                 <Td>
                                     <MediaCell
-                                        image={listing.image || listing.image_url}
+                                        image={
+                                            listing.image
+                                            || listing.image_url
+                                            || listing.logo
+                                        }
                                         title={listing.title}
                                     />
                                 </Td>

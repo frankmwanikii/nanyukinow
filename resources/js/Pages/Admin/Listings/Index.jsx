@@ -643,8 +643,13 @@ export default function Index({
                                                 <MediaCell
                                                     image={
                                                         listing.categoryKey === 'events'
-                                                            ? listing.eventPoster || listing.image || listing.image_url
-                                                            : listing.image || listing.image_url
+                                                            ? listing.eventPoster
+                                                              || listing.image
+                                                              || listing.image_url
+                                                              || listing.logo
+                                                            : listing.image
+                                                              || listing.image_url
+                                                              || listing.logo
                                                     }
                                                     title={listing.title}
                                                 />

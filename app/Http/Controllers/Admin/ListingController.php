@@ -747,41 +747,18 @@ class ListingController extends Controller
         $data['image_url'] = $imageUrl;
         $data['event_poster_url'] = $posterUrl;
 
-        // Admins may attach Eat & Drink menus even when the listing is still Free;
-        // normalize with at least Standard caps so the pages are not stripped.
-        $adminMenus = null;
-        if (
-            $categoryKey === 'eatDrink'
-            && isset($data['details']['menus'])
-            && is_array($data['details']['menus'])
-        ) {
-            $adminMenus = $data['details']['menus'];
-        }
-
         $data = TicketOptions::applyToListingPayload($data);
 
-        $data = EatDrinkTierFeatures::applyToPayload($data, $tier, $categoryKey);
-        $data = StayTierFeatures::applyToPayload($data, $tier, $categoryKey);
-        $data = ShoppingTierFeatures::applyToPayload($data, $tier, $categoryKey);
-        $data = PropertiesTierFeatures::applyToPayload($data, $tier, $categoryKey);
-        $data = ThingsToDoTierFeatures::applyToPayload($data, $tier, $categoryKey);
-        $data = ServicesTierFeatures::applyToPayload($data, $tier, $categoryKey);
-
-        $data = EventsTierFeatures::applyToPayload($data, $tier, $categoryKey);
-
-        if ($adminMenus !== null) {
-            $menuTier = EatDrinkTierFeatures::tierMeets($tier, Membership::STANDARD)
-                ? $tier
-                : Membership::STANDARD;
-            $normalizedMenus = EatDrinkTierFeatures::normalizeMenus($adminMenus, $menuTier);
-            $details = is_array($data['details'] ?? null) ? $data['details'] : [];
-            if ($normalizedMenus === []) {
-                unset($details['menus']);
-            } else {
-                $details['menus'] = $normalizedMenus;
-            }
-            $data['details'] = $details === [] ? null : $details;
-        }
+        // Admins set tier independently. Never permanently strip gated media or
+        // details when a listing is temporarily Free, or reinstate loses content.
+        $featureTier = Membership::PREMIUM;
+        $data = EatDrinkTierFeatures::applyToPayload($data, $featureTier, $categoryKey);
+        $data = StayTierFeatures::applyToPayload($data, $featureTier, $categoryKey);
+        $data = ShoppingTierFeatures::applyToPayload($data, $featureTier, $categoryKey);
+        $data = PropertiesTierFeatures::applyToPayload($data, $featureTier, $categoryKey);
+        $data = ThingsToDoTierFeatures::applyToPayload($data, $featureTier, $categoryKey);
+        $data = ServicesTierFeatures::applyToPayload($data, $featureTier, $categoryKey);
+        $data = EventsTierFeatures::applyToPayload($data, $featureTier, $categoryKey);
 
         return BookingLink::normalizePayload($data);
     }

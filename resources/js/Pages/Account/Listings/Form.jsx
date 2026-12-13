@@ -744,7 +744,12 @@ export default function Form({
             // keep path fallback
         }
     }
-    const tierState = resolveListingTier(categoryKey, form.data.tier);
+    // Admins edit every gated field regardless of the listing's current tier.
+    // Plan limits still apply on the public site from the saved tier.
+    const tierState = resolveListingTier(
+        categoryKey,
+        isAdmin ? 'premium' : form.data.tier,
+    );
     const {
         listingTier,
         galleryMax,

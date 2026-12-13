@@ -344,4 +344,102 @@ class AdminListingTest extends TestCase
 
         $this->assertSame('free', $listing->fresh()->tier);
     }
+
+    public function test_admin_free_draft_keeps_logo_gallery_and_can_reinstate_premium(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $category = Category::query()->create([
+            'name' => 'Shopping',
+            'slug' => 'shopping',
+            'sort_order' => 1,
+        ]);
+
+        $suffix = uniqid();
+        $listing = Listing::query()->create([
+            'title' => 'Cedar Crafts',
+            'slug' => 'cedar-crafts-'.$suffix,
+            'category_id' => $category->id,
+            'status' => 'published',
+            'tier' => 'premium',
+            'priority' => 3,
+            'is_featured' => true,
+            'claim_status' => 'unclaimed',
+            'is_published' => true,
+            'logo_url' => '/storage/listings/logos/cedar.webp',
+            'image_url' => '/storage/listings/covers/cedar.webp',
+            'gallery' => [
+                '/storage/listings/gallery/a.webp',
+                '/storage/listings/gallery/b.webp',
+                '/storage/listings/gallery/c.webp',
+            ],
+            'tagline' => 'Handmade goods',
+            'email' => 'shop@example.com',
+            'whatsapp' => '0712345678',
+            'website' => 'https://example.com',
+            'details' => [
+                'specialty' => 'Crafts',
+                'products' => [['name' => 'Bowl', 'currency' => 'KES']],
+            ],
+        ]);
+
+        $this->actingAsAdmin($admin)
+            ->put(route('admin.listings.update', $listing->slug), [
+                'title' => $listing->title,
+                'slug' => $listing->slug,
+                'category_id' => $category->id,
+                'location' => 'Nanyuki',
+                'city' => 'Nanyuki',
+                'description' => '<p>'.implode(' ', array_fill(0, 40, 'craft')).'</p>',
+                'status' => 'published',
+                'tier' => 'free',
+                'claim_status' => 'unclaimed',
+                'is_published' => true,
+                'is_featured' => false,
+                'is_trending' => false,
+                'priority' => 1,
+                'logo_url' => $listing->logo_url,
+                'image_url' => $listing->image_url,
+                'gallery_urls' => $listing->gallery,
+                'tagline' => $listing->tagline,
+                'email' => $listing->email,
+                'whatsapp' => $listing->whatsapp,
+                'website' => $listing->website,
+                'details' => $listing->details,
+                'amenities' => ['parking'],
+                'social_links' => [
+                    'instagram' => 'https://instagram.com/cedar',
+                    'links' => [],
+                ],
+            ])
+            ->assertRedirect();
+
+        $free = $listing->fresh();
+        $this->assertSame('free', $free->tier);
+        $this->assertSame('/storage/listings/logos/cedar.webp', $free->logo_url);
+        $this->assertSame([
+            '/storage/listings/gallery/a.webp',
+            '/storage/listings/gallery/b.webp',
+            '/storage/listings/gallery/c.webp',
+        ], $free->gallery);
+        $this->assertSame('Handmade goods', $free->tagline);
+        $this->assertSame('shop@example.com', $free->email);
+        $this->assertSame('Crafts', $free->details['specialty'] ?? null);
+        $this->assertNotEmpty($free->details['products'] ?? []);
+
+        $this->actingAsAdmin($admin)
+            ->post(route('admin.listings.bulk'), [
+                'ids' => [$listing->id],
+                'action' => 'tier',
+                'tier' => 'premium',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $premium = $listing->fresh();
+        $this->assertSame('premium', $premium->tier);
+        $this->assertSame('/storage/listings/logos/cedar.webp', $premium->logo_url);
+        $this->assertCount(3, $premium->gallery ?? []);
+        $this->assertSame('Handmade goods', $premium->tagline);
+        $this->assertSame('Crafts', $premium->details['specialty'] ?? null);
+    }
 }

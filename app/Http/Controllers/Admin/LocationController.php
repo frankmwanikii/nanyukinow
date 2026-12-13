@@ -89,14 +89,14 @@ class LocationController extends Controller
             ->where('location', $location->name)
             ->orderByDesc('updated_at')
             ->limit(100)
-            ->get(['id', 'title', 'slug', 'status', 'tier', 'image_url', 'location', 'updated_at'])
+            ->get(['id', 'title', 'slug', 'status', 'tier', 'image_url', 'logo_url', 'location', 'updated_at'])
             ->map(fn (Listing $listing) => [
                 'id' => $listing->id,
                 'title' => $listing->title ?: 'Untitled',
                 'slug' => $listing->slug,
                 'status' => $listing->status,
                 'tier' => $listing->tier,
-                'image_url' => $listing->image_url,
+                'image_url' => $listing->image_url ?: $listing->logo_url,
                 'location' => $listing->location,
                 'edit_href' => route('admin.listings.edit', $listing->slug),
                 'updated_at' => $listing->updated_at?->toIso8601String(),
