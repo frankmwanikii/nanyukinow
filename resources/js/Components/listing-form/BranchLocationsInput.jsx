@@ -1,5 +1,11 @@
 import { PinMark } from '@/Components/site/Mark';
-import { Loader2, Search, X } from '@/Components/site/LucideCompat';
+import {
+    ChevronDown,
+    Loader2,
+    Search,
+    X,
+} from '@/Components/site/LucideCompat';
+import { LOOK_LOCATIONS } from '@/data/listings';
 import { mapPinDataUrl } from '@/utils/mapPin';
 import { useMapProvider } from '@/utils/mapProvider';
 import { useEffect, useRef, useState } from 'react';
@@ -7,8 +13,130 @@ import { field, help, label } from './fieldStyles';
 
 export const MAX_BRANCHES = 10;
 
-const EMPTY_BRANCH = { label: '', address: '', latitude: null, longitude: null };
+const EMPTY_BRANCH = {
+    label: '',
+    location: '',
+    address: '',
+    latitude: null,
+    longitude: null,
+};
 const SUGGESTION_PIN_SRC = mapPinDataUrl({ fill: '#f2b82e' });
+
+function parseAreas(value) {
+    if (!value || typeof value !== 'string') return [];
+    return value
+        .split(/[,·|/]+/)
+        .map((part) => part.trim())
+        .filter((part) => LOOK_LOCATIONS.includes(part));
+}
+
+function AreaSelect({ id, value, onChange }) {
+    const [open, setOpen] = useState(false);
+    const triggerRef = useRef(null);
+    const menuRef = useRef(null);
+    const selected = parseAreas(value);
+
+    useEffect(() => {
+        if (!open) return undefined;
+
+        const onPointerDown = (event) => {
+            if (
+                triggerRef.current?.contains(event.target) ||
+                menuRef.current?.contains(event.target)
+            ) {
+                return;
+            }
+            setOpen(false);
+        };
+        const onKey = (event) => {
+            if (event.key === 'Escape') setOpen(false);
+        };
+
+        document.addEventListener('mousedown', onPointerDown);
+        document.addEventListener('keydown', onKey);
+        return () => {
+            document.removeEventListener('mousedown', onPointerDown);
+            document.removeEventListener('keydown', onKey);
+        };
+    }, [open]);
+
+    const toggle = (area) => {
+        const next = selected.includes(area)
+            ? selected.filter((a) => a !== area)
+            : [...selected, area];
+        onChange(next.join(', '));
+    };
+
+    const summary =
+        selected.length === 0
+            ? 'Select areas…'
+            : selected.length === LOOK_LOCATIONS.length
+              ? 'All areas'
+              : selected.join(', ');
+
+    return (
+        <div>
+            <span className={label} id={`${id}_label`}>
+                Area / location
+            </span>
+            <div className="relative">
+                <button
+                    ref={triggerRef}
+                    type="button"
+                    id={id}
+                    aria-labelledby={`${id}_label`}
+                    aria-haspopup="listbox"
+                    aria-expanded={open}
+                    onClick={() => setOpen((v) => !v)}
+                    className={`${field} flex items-center justify-between gap-3 text-left ${
+                        selected.length ? '' : 'text-olive-400 dark:text-olive-500'
+                    }`}
+                >
+                    <span className="min-w-0 flex-1 truncate">{summary}</span>
+                    <ChevronDown
+                        className={`h-4 w-4 shrink-0 text-olive-500 transition dark:text-olive-400 ${
+                            open ? 'rotate-180' : ''
+                        }`}
+                        strokeWidth={2}
+                    />
+                </button>
+
+                {open ? (
+                    <div
+                        ref={menuRef}
+                        role="listbox"
+                        aria-multiselectable="true"
+                        aria-labelledby={`${id}_label`}
+                        className="absolute left-0 right-0 z-30 mt-1.5 overflow-hidden border border-olive-900/20 bg-white py-1 dark:border-olive-700 dark:bg-olive-900"
+                    >
+                        {LOOK_LOCATIONS.map((area) => {
+                            const active = selected.includes(area);
+                            return (
+                                <button
+                                    key={area}
+                                    type="button"
+                                    role="option"
+                                    aria-selected={active}
+                                    onClick={() => toggle(area)}
+                                    className={`w-full px-3.5 py-2.5 text-left text-sm transition ${
+                                        active
+                                            ? 'bg-mustard/20 font-semibold text-earth-dusk dark:bg-mustard/15 dark:text-mustard'
+                                            : 'text-olive-800 hover:bg-olive-50 dark:text-olive-100 dark:hover:bg-olive-800'
+                                    }`}
+                                >
+                                    {area}
+                                </button>
+                            );
+                        })}
+                    </div>
+                ) : null}
+            </div>
+            <p className={help}>
+                Select one or more: Nanyuki, Naromoru, or Timau.
+            </p>
+        </div>
+    );
+}
 
 function parseCoord(value) {
     const n = typeof value === 'number' ? value : Number.parseFloat(value);
@@ -164,6 +292,12 @@ function BranchRow({ index, branch, providerLabel, onChange, onRemove }) {
                     autoComplete="off"
                 />
             </div>
+
+            <AreaSelect
+                id={`${idBase}_location`}
+                value={branch.location || ''}
+                onChange={(location) => onChange({ location })}
+            />
 
             <div>
                 <label className={label} htmlFor={`${idBase}_address`}>

@@ -47,14 +47,16 @@ export function resolveBranches(listing) {
             const lng = parseCoord(branch?.longitude);
             const hasPin = lat !== null && lng !== null;
             const label = String(branch?.label || '').trim() || null;
+            const location = String(branch?.location || '').trim() || null;
             const address = stripPlusCodes(branch?.address) || null;
 
-            if (!hasPin && !address) {
+            if (!hasPin && !address && !location) {
                 return null;
             }
 
             return {
                 label,
+                location,
                 address,
                 lat: hasPin ? lat : null,
                 lng: hasPin ? lng : null,
@@ -797,13 +799,24 @@ export default function DirectionsMap({ listing }) {
                                         {branch.address}
                                     </span>
                                 ) : null}
+                                {branch.location &&
+                                !String(branch.address || '')
+                                    .toLowerCase()
+                                    .includes(branch.location.toLowerCase()) ? (
+                                    <span className="mt-0.5 block text-xs font-medium uppercase tracking-wide text-olive-500">
+                                        {branch.location}
+                                    </span>
+                                ) : null}
                             </span>
                         </span>
                         <a
                             href={directionsUrlFor(provider, {
                                 lat: branch.lat ?? undefined,
                                 lng: branch.lng ?? undefined,
-                                query: branch.address || listing.title,
+                                query:
+                                    [branch.address, branch.location]
+                                        .filter(Boolean)
+                                        .join(', ') || listing.title,
                                 origin: userLocation,
                             })}
                             target="_blank"

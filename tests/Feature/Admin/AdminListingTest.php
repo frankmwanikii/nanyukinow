@@ -480,7 +480,7 @@ class AdminListingTest extends TestCase
                 'latitude' => 0.0123,
                 'longitude' => 37.0734,
                 'branches' => json_encode([
-                    ['label' => 'Timau branch', 'address' => 'Timau town', 'latitude' => 0.0871, 'longitude' => 37.2403],
+                    ['label' => 'Timau branch', 'location' => 'Timau', 'address' => 'Timau town', 'latitude' => 0.0871, 'longitude' => 37.2403],
                     ['label' => '', 'address' => '', 'latitude' => null, 'longitude' => null],
                     ['label' => 'Half pin', 'address' => 'Naromoru', 'latitude' => 0.1, 'longitude' => ''],
                 ]),
@@ -491,6 +491,7 @@ class AdminListingTest extends TestCase
         $branches = $listing->fresh()->branches;
         $this->assertCount(2, $branches);
         $this->assertSame('Timau branch', $branches[0]['label']);
+        $this->assertSame('Timau', $branches[0]['location']);
         $this->assertEquals(0.0871, $branches[0]['latitude']);
         $this->assertSame('Naromoru', $branches[1]['address']);
         $this->assertNull($branches[1]['latitude']);

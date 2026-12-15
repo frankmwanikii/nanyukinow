@@ -20,6 +20,7 @@ final class ListingBranches
         return [
             'branches' => ['nullable', 'array', 'max:'.self::MAX],
             'branches.*.label' => ['nullable', 'string', 'max:80'],
+            'branches.*.location' => ['nullable', 'string', 'max:120'],
             'branches.*.address' => ['nullable', 'string', 'max:255'],
             'branches.*.latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'branches.*.longitude' => ['nullable', 'numeric', 'between:-180,180'],
@@ -27,9 +28,9 @@ final class ListingBranches
     }
 
     /**
-     * Keep entries that have a full pin or an address. Drops blank rows.
+     * Keep entries that have a full pin, an address, or an area. Drops blank rows.
      *
-     * @return list<array{label: string|null, address: string|null, latitude: float|null, longitude: float|null}>|null
+     * @return list<array{label: string|null, location: string|null, address: string|null, latitude: float|null, longitude: float|null}>|null
      */
     public static function normalize(mixed $branches): ?array
     {
@@ -55,12 +56,14 @@ final class ListingBranches
             }
 
             $address = self::text($branch['address'] ?? null, 255);
-            if ($address === null && $latitude === null) {
+            $location = self::text($branch['location'] ?? null, 120);
+            if ($address === null && $latitude === null && $location === null) {
                 continue;
             }
 
             $normalized[] = [
                 'label' => self::text($branch['label'] ?? null, 80),
+                'location' => $location,
                 'address' => $address,
                 'latitude' => $latitude,
                 'longitude' => $longitude,
