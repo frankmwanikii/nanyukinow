@@ -543,7 +543,7 @@ function HomeContent({
                 </div>
             </section>
 
-            <section className="relative z-0 flex h-[100svh] items-center justify-center overflow-hidden lg:sticky lg:top-0">
+            <section className="sticky top-0 z-0 flex h-[58svh] min-h-[22rem] items-center justify-center overflow-hidden sm:h-[72svh] lg:h-[100svh] lg:min-h-0">
                 <img
                     src={CTA_IMAGE}
                     alt="Highland stone home at dusk"
@@ -557,7 +557,7 @@ function HomeContent({
                         <h2 className="font-display text-3xl font-semibold text-white sm:text-4xl md:text-5xl">
                             Designed for you
                         </h2>
-                        <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-white/80 sm:text-base">
+                        <p className="mx-auto mt-3 max-w-xl text-[15px] leading-relaxed text-white/80 sm:mt-4 sm:text-base">
                             Whether you are planning a weekend or growing a
                             local business, Nanyuki Now keeps the city at your
                             fingertips.
@@ -565,7 +565,7 @@ function HomeContent({
                         <Link
                             href="/explore"
                             prefetch
-                            className="mt-8 inline-flex min-h-11 items-center rounded-md bg-mint px-10 py-3.5 text-base font-semibold text-olive-950 transition hover:bg-mint-soft sm:px-12 sm:text-lg"
+                            className="mt-6 inline-flex min-h-11 items-center rounded-md bg-mint px-10 py-3.5 text-base font-semibold text-olive-950 transition hover:bg-mint-soft sm:mt-8 sm:px-12 sm:text-lg"
                         >
                             Explore
                         </Link>
