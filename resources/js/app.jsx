@@ -7,11 +7,13 @@ import { createRoot } from 'react-dom/client';
 import PageLoadingSpinner from '@/Components/site/PageLoadingSpinner';
 import MerchCartDrawer from '@/Components/site/MerchCartDrawer';
 import { MerchCartProvider } from '@/hooks/useMerchCart';
+import { initAnalytics } from '@/lib/analytics';
 import { pinScrollTopOnLoad } from '@/lib/scrollTop';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 pinScrollTopOnLoad();
+initAnalytics();
 
 createInertiaApp({
     title: (title) =>

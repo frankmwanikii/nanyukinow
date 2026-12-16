@@ -75,6 +75,10 @@ return [
         'client_id' => env('ADSENSE_CLIENT_ID', 'ca-pub-4761783639679472'),
     ],
 
+    'gtm' => [
+        'container_id' => env('GTM_CONTAINER_ID', 'GTM-5ZTTHCP7'),
+    ],
+
     /*
     | Mobitech SMS — https://text.mobitechtechnologies.com/dev/sms
     | API: POST https://textapi.mobitechtechnologies.com/sms/sendsms

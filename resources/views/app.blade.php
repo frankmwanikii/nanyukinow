@@ -2,6 +2,20 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
+        @php
+            $onAdmin = \App\Support\AdminArea::requestIsAdmin(request());
+            $gtmContainerId = config('services.gtm.container_id');
+        @endphp
+        @if (! $onAdmin && filled($gtmContainerId))
+            {{-- Google Tag Manager --}}
+            <script async src="https://www.googletagmanager.com/gtm.js?id={{ $gtmContainerId }}"></script>
+            <script>
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', @json($gtmContainerId));
+            </script>
+        @endif
         {{-- Must run before paint so mobile refresh does not restore mid-page. --}}
         <script>
             (function () {
@@ -44,9 +58,6 @@
         <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
         <link href="https://fonts.bunny.net/css?family=dm-sans:400,500,600,700&display=swap" rel="stylesheet" />
 
-        @php
-            $onAdmin = \App\Support\AdminArea::requestIsAdmin(request());
-        @endphp
         @if (! $onAdmin && filled(config('services.plausible.script_url')))
             <script async src="{{ config('services.plausible.script_url') }}"></script>
             <script>
@@ -121,6 +132,18 @@
         </style>
     </head>
     <body class="font-sans antialiased">
+        @if (! $onAdmin && filled($gtmContainerId))
+            {{-- Google Tag Manager (noscript) --}}
+            <noscript>
+                <iframe
+                    src="https://www.googletagmanager.com/ns.html?id={{ $gtmContainerId }}"
+                    height="0"
+                    width="0"
+                    style="display:none;visibility:hidden"
+                    title="Google Tag Manager"
+                ></iframe>
+            </noscript>
+        @endif
         @inertia
         <script>
             (function () {

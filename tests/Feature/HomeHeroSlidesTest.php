@@ -61,6 +61,36 @@ class HomeHeroSlidesTest extends TestCase
             );
     }
 
+    public function test_home_loads_google_tag_manager(): void
+    {
+        config([
+            'services.gtm.container_id' => 'GTM-5ZTTHCP7',
+        ]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee(
+                'https://www.googletagmanager.com/gtm.js?id=GTM-5ZTTHCP7',
+                false,
+            )
+            ->assertSee("gtag('config', \"GTM-5ZTTHCP7\")", false)
+            ->assertSee(
+                'https://www.googletagmanager.com/ns.html?id=GTM-5ZTTHCP7',
+                false,
+            );
+    }
+
+    public function test_home_omits_google_tag_manager_when_disabled(): void
+    {
+        config([
+            'services.gtm.container_id' => null,
+        ]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertDontSee('googletagmanager.com/gtm.js', false);
+    }
+
     public function test_home_uses_saved_hero_slides(): void
     {
         HeroSlides::save([
