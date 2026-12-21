@@ -123,7 +123,7 @@ export default function MobileBottomNav() {
                 <div
                     key="mobile-search-panel"
                     ref={searchPanelRef}
-                    className="fixed inset-x-0 top-[4.25rem] z-[1098] border-b border-white/10 bg-[#4f5a3e]/98 px-3 pb-3.5 pt-3 shadow-lg backdrop-blur-md sm:top-[4.75rem] sm:px-5 sm:pb-4 sm:pt-3.5 lg:hidden"
+                    className="fixed inset-x-0 top-[4.25rem] z-[1098] border-b border-white/10 bg-olive-800/98 px-3 pb-3.5 pt-3 shadow-lg backdrop-blur-md sm:top-[4.75rem] sm:px-5 sm:pb-4 sm:pt-3.5 lg:hidden"
                     role="search"
                 >
                     <form
@@ -196,7 +196,7 @@ export default function MobileBottomNav() {
                             'max(0.75rem, env(safe-area-inset-bottom, 0px))',
                     }}
                 >
-                    <ul className="grid min-w-0 flex-1 grid-cols-4 items-center rounded-full bg-[#4f5a3e] px-1.5 py-1 shadow-[0_10px_28px_rgba(28,23,18,0.28)]">
+                    <ul className="grid min-w-0 flex-1 grid-cols-4 items-center rounded-full bg-olive-800 px-1.5 py-1 shadow-[0_10px_28px_rgba(28,23,18,0.28)]">
                         <li className="min-w-0">
                             <Link
                                 href={route('home')}

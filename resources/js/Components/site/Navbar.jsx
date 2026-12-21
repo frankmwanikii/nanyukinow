@@ -426,7 +426,7 @@ export default function Navbar({ compact = false, solid = false }) {
                         />
                         <aside
                             key="mobile-nav-drawer"
-                            className="fixed inset-y-0 left-0 z-[2001] flex h-[100dvh] w-[min(20rem,86vw)] flex-col bg-[#4f5a3e] font-sans shadow-lift xl:hidden"
+                            className="fixed inset-y-0 left-0 z-[2001] flex h-[100dvh] w-[min(20rem,86vw)] flex-col bg-olive-800 font-sans shadow-lift xl:hidden"
                             role="dialog"
                             aria-modal="true"
                             aria-label="Main menu"
@@ -507,10 +507,10 @@ export default function Navbar({ compact = false, solid = false }) {
             data-site-nav
             className={`fixed inset-x-0 top-0 z-[1100] transition-all duration-300 ${
                 solid
-                    ? 'bg-[#4f5a3e] shadow-lg shadow-earth-dusk/20'
+                    ? 'bg-olive-800 shadow-lg shadow-earth-dusk/20'
                     : scrolled || compact
-                    ? 'bg-[#4f5a3e] shadow-lg shadow-earth-dusk/20'
-                    : 'bg-[#4f5a3e] xl:bg-transparent'
+                    ? 'bg-olive-800 shadow-lg shadow-earth-dusk/20'
+                    : 'bg-olive-800 xl:bg-transparent'
             }`}
         >
             <div className="relative mx-auto flex max-w-site items-center gap-3 px-3 py-3.5 sm:px-5 sm:py-5 xl:gap-5 xl:px-6">
