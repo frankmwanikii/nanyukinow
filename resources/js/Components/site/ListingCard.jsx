@@ -1,5 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
     BookmarkMark,
     EatMark,
@@ -16,8 +16,14 @@ import {
 } from '@/Components/site/Mark';
 import ListingTierBadge from '@/Components/site/ListingTierBadge';
 import { explorePath } from '@/data/categories';
-import { listingHref } from '@/data/listings';
+import {
+    distanceKm as haversineKm,
+    formatDistanceAway,
+    listingHasCoordinates,
+    listingHref,
+} from '@/data/listings';
 import { eventCardDateLabel } from '@/Components/listing/eventDates';
+import { useUserCoords } from '@/hooks/useUserCoords';
 import { toggleListingBookmark } from '@/utils/listingBookmark';
 import {
     listingSubcategories,
@@ -53,6 +59,7 @@ export default function ListingCard({
     footerTone = 'white',
 }) {
     const { auth, likedListingIds = [] } = usePage().props;
+    const { coords: userCoords } = useUserCoords();
     const bookmarkedIds = auth?.user?.bookmarkedListingIds ?? [];
     const bookmarkKey = Array.isArray(bookmarkedIds)
         ? bookmarkedIds.map(Number).sort((a, b) => a - b).join(',')
@@ -94,25 +101,32 @@ export default function ListingCard({
     const showRating = ratingValue > 0 || reviewsCount > 0;
     const ratingLabel =
         ratingValue > 0 ? ratingValue.toFixed(1) : null;
-    // Properties keep a mustard cover ribbon. Other categories use the meta row.
+    // Properties keep a mustard cover ribbon for sale/rent amounts.
     const priceLabel =
         listing.categoryKey === 'properties'
             ? listing.details?.price || listing.price || null
             : null;
-    const priceMeta =
-        listing.categoryKey === 'properties' || isEvent
-            ? null
-            : listing.priceLevel || listing.price_range || null;
-    const distanceKm =
-        listing.distanceKm != null && Number.isFinite(Number(listing.distanceKm))
-            ? Number(listing.distanceKm)
-            : null;
-    const distanceLabel =
-        distanceKm == null
-            ? null
-            : distanceKm < 1
-              ? `${Math.round(distanceKm * 1000)} m away`
-              : `${distanceKm < 10 ? distanceKm.toFixed(1) : Math.round(distanceKm)} km away`;
+    const distanceLabel = useMemo(() => {
+        const passed =
+            listing.distanceKm != null &&
+            Number.isFinite(Number(listing.distanceKm))
+                ? Number(listing.distanceKm)
+                : null;
+        if (passed != null) {
+            return formatDistanceAway(passed);
+        }
+        if (
+            !userCoords ||
+            !listingHasCoordinates(listing)
+        ) {
+            return null;
+        }
+        const lat = Number(listing.lat ?? listing.latitude);
+        const lng = Number(listing.lng ?? listing.longitude);
+        return formatDistanceAway(
+            haversineKm(userCoords.lat, userCoords.lng, lat, lng),
+        );
+    }, [listing, userCoords]);
     const openLabel =
         listing.isOpen === true
             ? 'Open'
@@ -120,9 +134,8 @@ export default function ListingCard({
               ? 'Closed'
               : null;
     const eventMeta = isEvent
-        ? [listing.venue || regionLabel, listing.ticketPrice]
-              .filter(Boolean)
-              .join(' · ')
+        ? [listing.venue, listing.ticketPrice].filter(Boolean).join(' · ') ||
+          null
         : null;
     const categoryHref = listing.categoryKey
         ? explorePath(
@@ -343,7 +356,10 @@ export default function ListingCard({
                                     </span>
                                 </span>
                             </h3>
-                            {regionLabel || showRating || distanceLabel ? (
+                            {regionLabel ||
+                            distanceLabel ||
+                            showRating ||
+                            eventMeta ? (
                                 <p
                                     className={`mt-1 flex min-w-0 items-center gap-2 text-[15px] ${
                                         oliveFooter
@@ -351,27 +367,18 @@ export default function ListingCard({
                                             : 'text-olive-700'
                                     }`}
                                 >
-                                    {regionLabel ? (
+                                    {regionLabel || distanceLabel ? (
                                         <span className="flex min-w-0 flex-1 items-center gap-1 truncate">
                                             <PinMark className="h-4 w-4 shrink-0" />
                                             <span className="truncate">
-                                                {regionLabel}
+                                                {[regionLabel, distanceLabel]
+                                                    .filter(Boolean)
+                                                    .join(' · ')}
                                             </span>
                                         </span>
                                     ) : (
                                         <span className="min-w-0 flex-1" />
                                     )}
-                                    {distanceLabel ? (
-                                        <span
-                                            className={`shrink-0 tabular-nums ${
-                                                oliveFooter
-                                                    ? 'text-mustard'
-                                                    : 'text-olive-800'
-                                            }`}
-                                        >
-                                            {distanceLabel}
-                                        </span>
-                                    ) : null}
                                     {showRating ? (
                                         <span
                                             className={`inline-flex shrink-0 items-center gap-1 tabular-nums ${
@@ -410,7 +417,7 @@ export default function ListingCard({
                                     ) : null}
                                 </p>
                             ) : null}
-                            {eventMeta || priceMeta ? (
+                            {eventMeta ? (
                                 <p
                                     className={`mt-1 line-clamp-1 text-[13px] sm:text-sm ${
                                         oliveFooter
@@ -418,7 +425,7 @@ export default function ListingCard({
                                             : 'text-olive-600'
                                     }`}
                                 >
-                                    {eventMeta || priceMeta}
+                                    {eventMeta}
                                 </p>
                             ) : null}
                         </div>

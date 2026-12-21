@@ -22,6 +22,7 @@ import {
     NEAR_ME_LOCATION,
     NEAR_ME_RADIUS_KM,
 } from '@/data/listings';
+import { ensureUserCoords } from '@/hooks/useUserCoords';
 
 const PAGE_SIZE = 12;
 
@@ -39,29 +40,6 @@ function syncUrl({ category, subcategory, propertyType, q, location }) {
     }
 }
 
-function requestUserCoords() {
-    return new Promise((resolve, reject) => {
-        if (!navigator?.geolocation) {
-            reject(new Error('Geolocation is not supported.'));
-            return;
-        }
-
-        navigator.geolocation.getCurrentPosition(
-            (position) => {
-                resolve({
-                    lat: Number(position.coords.latitude.toFixed(7)),
-                    lng: Number(position.coords.longitude.toFixed(7)),
-                });
-            },
-            (error) => reject(error),
-            {
-                enableHighAccuracy: true,
-                timeout: 15000,
-                maximumAge: 60_000,
-            },
-        );
-    });
-}
 
 function ExploreContent({
     catalogue = [],
@@ -146,7 +124,7 @@ function ExploreContent({
         let cancelled = false;
         setNearMeStatus('loading');
 
-        requestUserCoords()
+        ensureUserCoords()
             .then((coords) => {
                 if (cancelled) return;
                 setUserCoords(coords);

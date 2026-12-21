@@ -1231,6 +1231,21 @@ export function distanceKm(lat1, lng1, lat2, lng2) {
     return 2 * earthRadiusKm * Math.asin(Math.sqrt(a));
 }
 
+/** Human label for card rows, e.g. "850 m away" / "12 km away". */
+export function formatDistanceAway(km) {
+    const value = Number(km);
+    if (!Number.isFinite(value) || value < 0) {
+        return null;
+    }
+    if (value < 1) {
+        return `${Math.max(1, Math.round(value * 1000))} m away`;
+    }
+    if (value < 10) {
+        return `${value.toFixed(1)} km away`;
+    }
+    return `${Math.round(value)} km away`;
+}
+
 function resolveLocation(item, index = 0) {
     if (LOOK_LOCATIONS.includes(item.location)) {
         return item.location;
