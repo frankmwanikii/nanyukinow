@@ -209,7 +209,6 @@ export default function TrendingCarousel({ items = [] }) {
                         <ListingCard
                             listing={listing}
                             featured
-                            footerTone="olive"
                             allowClick={allowClick}
                             inert={canLoop && i >= uniqueItems.length}
                         />

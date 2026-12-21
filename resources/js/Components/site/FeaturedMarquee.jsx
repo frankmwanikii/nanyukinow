@@ -164,7 +164,6 @@ export default function FeaturedMarquee({ items = [] }) {
                         key={`m-${item.id}`}
                         listing={item}
                         className={cardClass}
-                        footerTone="olive"
                         inert
                     />
                 ))}
@@ -189,7 +188,6 @@ export default function FeaturedMarquee({ items = [] }) {
                         key={`${item.id}-${i}`}
                         listing={item}
                         className={cardClass}
-                        footerTone="olive"
                         allowClick={allowClick}
                         inert={i >= segment.length}
                     />
