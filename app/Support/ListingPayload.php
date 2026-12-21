@@ -57,6 +57,10 @@ class ListingPayload
             'priceLevel' => $listing->price_range,
             'price' => $price,
             'details' => $price !== null ? ['price' => $price] : [],
+            'venue' => filled($listing->venue) ? (string) $listing->venue : null,
+            'isOpen' => ListingOpenStatus::isOpenNow(
+                is_array($listing->hours) ? $listing->hours : null,
+            ),
             'startDate' => $listing->start_at?->toIso8601String(),
             'endDate' => $listing->end_at?->toIso8601String(),
             'ticketPrice' => $listing->ticket_price

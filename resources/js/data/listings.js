@@ -1358,7 +1358,13 @@ export function enrichListing(item, index = 0) {
             : center
               ? jitterCoord(center.lng, index + 2, 0.022)
               : item.lng,
-        isOpen: item.isOpen ?? true,
+        // null = hours unknown. Do not invent "open" for catalogue cards.
+        isOpen:
+            item.isOpen === true
+                ? true
+                : item.isOpen === false
+                  ? false
+                  : null,
         phone: item.phone ?? phones[index % phones.length],
         tagline:
             typeof item.tagline === 'string' && item.tagline.trim() !== ''

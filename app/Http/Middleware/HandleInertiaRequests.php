@@ -124,6 +124,16 @@ class HandleInertiaRequests extends Middleware
                     ],
                 ];
             },
+            'likedListingIds' => function () use ($request, $isAdminArea) {
+                if ($isAdminArea) {
+                    return [];
+                }
+
+                return array_values(array_map(
+                    'intval',
+                    $request->session()->get('liked_listing_ids', []),
+                ));
+            },
             'flash' => [
                 'status' => fn () => $request->session()->get('status'),
                 'success' => fn () => $request->session()->get('success'),

@@ -52,12 +52,19 @@ export default function ListingCard({
     inert = false,
     footerTone = 'white',
 }) {
-    const { auth } = usePage().props;
+    const { auth, likedListingIds = [] } = usePage().props;
     const bookmarkedIds = auth?.user?.bookmarkedListingIds ?? [];
     const bookmarkKey = Array.isArray(bookmarkedIds)
         ? bookmarkedIds.map(Number).sort((a, b) => a - b).join(',')
         : '';
-    const [liked, setLiked] = useState(false);
+    const likedKey = Array.isArray(likedListingIds)
+        ? likedListingIds.map(Number).sort((a, b) => a - b).join(',')
+        : '';
+    const [liked, setLiked] = useState(() =>
+        (Array.isArray(likedListingIds) ? likedListingIds : []).includes(
+            Number(listing.id),
+        ),
+    );
     const [bookmarked, setBookmarked] = useState(() =>
         bookmarkedIds.includes(Number(listing.id)),
     );
@@ -87,11 +94,36 @@ export default function ListingCard({
     const showRating = ratingValue > 0 || reviewsCount > 0;
     const ratingLabel =
         ratingValue > 0 ? ratingValue.toFixed(1) : null;
-    // Events keep the poster clear: date on top, no price ribbon on the cover.
+    // Properties keep a mustard cover ribbon. Other categories use the meta row.
     const priceLabel =
         listing.categoryKey === 'properties'
             ? listing.details?.price || listing.price || null
             : null;
+    const priceMeta =
+        listing.categoryKey === 'properties' || isEvent
+            ? null
+            : listing.priceLevel || listing.price_range || null;
+    const distanceKm =
+        listing.distanceKm != null && Number.isFinite(Number(listing.distanceKm))
+            ? Number(listing.distanceKm)
+            : null;
+    const distanceLabel =
+        distanceKm == null
+            ? null
+            : distanceKm < 1
+              ? `${Math.round(distanceKm * 1000)} m away`
+              : `${distanceKm < 10 ? distanceKm.toFixed(1) : Math.round(distanceKm)} km away`;
+    const openLabel =
+        listing.isOpen === true
+            ? 'Open'
+            : listing.isOpen === false
+              ? 'Closed'
+              : null;
+    const eventMeta = isEvent
+        ? [listing.venue || regionLabel, listing.ticketPrice]
+              .filter(Boolean)
+              .join(' · ')
+        : null;
     const categoryHref = listing.categoryKey
         ? explorePath(
               listing.categoryKey === 'properties' && listing.propertyType
@@ -116,6 +148,11 @@ export default function ListingCard({
             : [];
         setBookmarked(ids.includes(Number(listing.id)));
     }, [bookmarkKey, listing.id]);
+
+    useEffect(() => {
+        const ids = likedKey ? likedKey.split(',').map(Number) : [];
+        setLiked(ids.includes(Number(listing.id)));
+    }, [likedKey, listing.id]);
 
     const toggleBookmark = async (e) => {
         e.preventDefault();
@@ -198,6 +235,7 @@ export default function ListingCard({
         >
             <Link
                 href={href}
+                prefetch
                 className="flex min-h-0 min-w-0 flex-1 flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-mustard"
                 tabIndex={inert ? -1 : undefined}
                 draggable={false}
@@ -212,7 +250,7 @@ export default function ListingCard({
                     {cover ? (
                         <img
                             src={cover}
-                            alt=""
+                            alt={`${listing.title} cover`}
                             className="absolute inset-0 h-full w-full object-cover motion-safe:transition motion-safe:duration-700 motion-safe:ease-out motion-safe:group-hover:scale-[1.04]"
                             loading="lazy"
                             decoding="async"
@@ -238,7 +276,7 @@ export default function ListingCard({
                         </>
                     ) : null}
 
-                    {(showTierBadge || dateLabel || priceLabel) && (
+                    {(showTierBadge || dateLabel || priceLabel || openLabel) && (
                         <div className="absolute left-0 top-0 z-10 flex max-w-[85%] flex-wrap gap-px">
                             {showTierBadge ? (
                                 <ListingTierBadge tier={tier} />
@@ -251,6 +289,17 @@ export default function ListingCard({
                             {priceLabel ? (
                                 <span className="bg-mustard px-2.5 py-1 text-xs font-semibold text-earth-dusk">
                                     {priceLabel}
+                                </span>
+                            ) : null}
+                            {openLabel ? (
+                                <span
+                                    className={`px-2.5 py-1 text-xs font-semibold ${
+                                        listing.isOpen
+                                            ? 'bg-mint text-olive-950'
+                                            : 'bg-earth-dusk/80 text-white'
+                                    }`}
+                                >
+                                    {openLabel}
                                 </span>
                             ) : null}
                         </div>
@@ -286,7 +335,7 @@ export default function ListingCard({
                                             className="mt-0.5 inline-flex shrink-0"
                                             aria-label="Verified listing"
                                         >
-                                            <VerifiedMark className="h-4 w-4 text-[#0095F6] sm:h-[1.125rem] sm:w-[1.125rem]" />
+                                            <VerifiedMark className="h-4 w-4 text-mustard sm:h-[1.125rem] sm:w-[1.125rem]" />
                                         </span>
                                     ) : null}
                                     <span className="line-clamp-2 min-w-0">
@@ -294,7 +343,7 @@ export default function ListingCard({
                                     </span>
                                 </span>
                             </h3>
-                            {regionLabel || showRating ? (
+                            {regionLabel || showRating || distanceLabel ? (
                                 <p
                                     className={`mt-1 flex min-w-0 items-center gap-2 text-[15px] ${
                                         oliveFooter
@@ -312,6 +361,17 @@ export default function ListingCard({
                                     ) : (
                                         <span className="min-w-0 flex-1" />
                                     )}
+                                    {distanceLabel ? (
+                                        <span
+                                            className={`shrink-0 tabular-nums ${
+                                                oliveFooter
+                                                    ? 'text-mustard'
+                                                    : 'text-olive-800'
+                                            }`}
+                                        >
+                                            {distanceLabel}
+                                        </span>
+                                    ) : null}
                                     {showRating ? (
                                         <span
                                             className={`inline-flex shrink-0 items-center gap-1 tabular-nums ${
@@ -348,6 +408,17 @@ export default function ListingCard({
                                             ) : null}
                                         </span>
                                     ) : null}
+                                </p>
+                            ) : null}
+                            {eventMeta || priceMeta ? (
+                                <p
+                                    className={`mt-1 line-clamp-1 text-[13px] sm:text-sm ${
+                                        oliveFooter
+                                            ? 'text-white/70'
+                                            : 'text-olive-600'
+                                    }`}
+                                >
+                                    {eventMeta || priceMeta}
                                 </p>
                             ) : null}
                         </div>

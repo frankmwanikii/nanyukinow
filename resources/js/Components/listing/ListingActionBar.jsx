@@ -1,4 +1,4 @@
-import { Globe, Share2, ShieldCheck, Bookmark, Heart, Flag } from '@/Components/site/LucideCompat';
+import { Globe, Share2, ShieldCheck, Bookmark, Flag } from '@/Components/site/LucideCompat';
 import { router, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import ShareListingModal from './ShareListingModal';
@@ -91,8 +91,8 @@ export default function ListingActionBar({ listing }) {
             : null,
         {
             id: 'bookmark',
-            label: saved ? 'Saved' : 'Bookmark',
-            icon: saved ? Heart : Bookmark,
+            label: saved ? 'Bookmarked' : 'Bookmark',
+            icon: Bookmark,
             onClick: toggleBookmark,
             active: saved,
             disabled: bookmarkBusy,

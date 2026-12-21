@@ -236,6 +236,7 @@ function GoldListSection({ items = [], title, subtitle }) {
                                     <ListingCard
                                         listing={listing}
                                         featured
+                                        footerTone="olive"
                                     />
                                 </div>
                             ))}
@@ -334,7 +335,10 @@ function AirbnbsSection({ items = [], title, subtitle }) {
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
                             {shown.map((listing) => (
                                 <div key={listing.id} className="min-w-0">
-                                    <ListingCard listing={listing} />
+                                    <ListingCard
+                                        listing={listing}
+                                        footerTone="olive"
+                                    />
                                 </div>
                             ))}
                         </div>
@@ -429,7 +433,10 @@ function EventsSection({ items = [] }) {
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
                             {shown.map((listing) => (
                                 <div key={listing.id} className="min-w-0">
-                                    <ListingCard listing={listing} />
+                                    <ListingCard
+                                        listing={listing}
+                                        footerTone="olive"
+                                    />
                                 </div>
                             ))}
                         </div>

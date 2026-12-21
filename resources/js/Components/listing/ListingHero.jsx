@@ -1,7 +1,10 @@
+import { useMemo, useState } from 'react';
 import { ExternalLink, MessageCircle, Phone, Ticket } from '@/Components/site/LucideCompat';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { VerifiedMark } from '@/Components/site/Mark';
+import GalleryLightbox from '@/Components/listing/GalleryLightbox';
 import { listingSubcategories } from '@/utils/listingSubcategories';
+import { listingGalleryItems } from '@/utils/listingGalleryItems';
 import { plainText } from '@/utils/plainText';
 
 const primaryBtn =
@@ -25,6 +28,14 @@ export default function ListingHero({
     secondaryCta,
     onMessage = null,
 }) {
+    const reduceMotion = useReducedMotion();
+    const [lightboxIndex, setLightboxIndex] = useState(null);
+    const galleryItems = useMemo(
+        () => listingGalleryItems(listing),
+        [listing],
+    );
+    const photoCount = galleryItems.length;
+
     const tel = listing.phone
         ? `tel:${String(listing.phone).replace(/\s+/g, '')}`
         : null;
@@ -56,11 +67,11 @@ export default function ListingHero({
     const subtitle = plainText(listing.tagline) || null;
 
     return (
-        <header className="relative flex min-h-[62svh] items-end overflow-hidden bg-olive-900 pt-24 sm:min-h-[78svh] sm:pt-28 lg:min-h-[82svh]">
+        <header className="relative flex min-h-[52svh] items-end overflow-hidden bg-olive-900 pt-24 sm:min-h-[72svh] sm:pt-28 lg:min-h-[82svh]">
             <div className="pointer-events-none absolute inset-0">
                 {heroImage ? (
                     <motion.img
-                        initial={{ scale: 1.06 }}
+                        initial={reduceMotion ? false : { scale: 1.06 }}
                         animate={{ scale: 1 }}
                         transition={{ duration: 1.2, ease: 'easeOut' }}
                         src={heroImage}
@@ -71,6 +82,16 @@ export default function ListingHero({
                 <div className="absolute inset-0 z-[2] bg-gradient-to-t from-earth-dusk via-earth-dusk/55 to-earth-dusk/20" />
                 <div className="absolute inset-0 z-[2] bg-grain opacity-40 mix-blend-overlay" />
             </div>
+
+            {photoCount > 0 ? (
+                <button
+                    type="button"
+                    onClick={() => setLightboxIndex(0)}
+                    className="absolute bottom-auto right-4 top-[max(5.5rem,env(safe-area-inset-top))] z-20 inline-flex min-h-10 items-center rounded-full border border-white/25 bg-earth-dusk/45 px-3.5 py-2 text-xs font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-md transition hover:border-white/50 hover:bg-white hover:text-olive-950 sm:right-6 sm:top-auto sm:bottom-10 sm:text-sm"
+                >
+                    {photoCount === 1 ? '1 photo' : `${photoCount} photos`}
+                </button>
+            ) : null}
 
             <div className="relative z-10 mx-auto w-full max-w-site px-4 pb-7 sm:px-6 sm:pb-10">
                 <div className="flex flex-col gap-4 sm:gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
@@ -110,7 +131,7 @@ export default function ListingHero({
                                             className="inline-flex shrink-0"
                                             aria-label="Verified listing"
                                         >
-                                            <VerifiedMark className="h-5 w-5 text-[#0095F6] sm:h-7 sm:w-7" />
+                                            <VerifiedMark className="h-5 w-5 text-mustard sm:h-7 sm:w-7" />
                                         </span>
                                     ) : null}
                                     <span>{listing.title}</span>
@@ -199,6 +220,17 @@ export default function ListingHero({
                     </div>
                 </div>
             </div>
+
+            {lightboxIndex != null && galleryItems.length > 0 ? (
+                <GalleryLightbox
+                    items={galleryItems}
+                    index={lightboxIndex}
+                    onClose={() => setLightboxIndex(null)}
+                    onIndexChange={setLightboxIndex}
+                    title={listing.title}
+                    padBlur
+                />
+            ) : null}
         </header>
     );
 }

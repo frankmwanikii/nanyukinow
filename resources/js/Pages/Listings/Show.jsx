@@ -7,6 +7,7 @@ import ListingActionBar from '@/Components/listing/ListingActionBar';
 import RelatedListings from '@/Components/listing/RelatedListings';
 import ContactInfoPage from '@/Components/listing/ContactInfoPage';
 import MessageListingModal from '@/Components/listing/MessageListingModal';
+import MobileStickyCta from '@/Components/listing/MobileStickyCta';
 import ProductsPage from '@/Components/listing/ProductsPage';
 import ServicesPage from '@/Components/listing/ServicesPage';
 import PortfolioPage from '@/Components/listing/PortfolioPage';
@@ -29,10 +30,17 @@ function readTabFromHash(allowed) {
  * Same Stay-style reading layout for every category.
  */
 function ListingOverview({ listing, layout }) {
+    const sideHasHours = (layout.side || []).includes('hours');
+
     return (
         <div className="mx-auto grid max-w-site gap-5 px-4 sm:gap-6 sm:px-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(280px,1fr)] lg:items-start lg:gap-8">
             <DetailSectionToneContext.Provider value="open">
                 <div className="flex min-w-0 flex-col divide-y divide-olive-900/15">
+                    {sideHasHours ? (
+                        <div className="pb-5 lg:hidden">
+                            {renderListingSection('hours', listing)}
+                        </div>
+                    ) : null}
                     {layout.main.map((key) =>
                         renderListingSection(key, listing),
                     )}
@@ -41,9 +49,16 @@ function ListingOverview({ listing, layout }) {
 
             <DetailSectionToneContext.Provider value="rail">
                 <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-36">
-                    {layout.side.map((key) =>
-                        renderListingSection(key, listing),
-                    )}
+                    {layout.side.map((key) => (
+                        <div
+                            key={key}
+                            className={
+                                key === 'hours' ? 'hidden lg:block' : undefined
+                            }
+                        >
+                            {renderListingSection(key, listing)}
+                        </div>
+                    ))}
                 </aside>
             </DetailSectionToneContext.Provider>
         </div>
@@ -196,10 +211,15 @@ export default function ListingShow({
                 onClose={() => setMessageOpen(false)}
                 listing={listing}
             />
+            <MobileStickyCta
+                listing={listing}
+                secondaryCta={layout.ctaSecondary}
+                onMessage={() => setMessageOpen(true)}
+            />
 
             <div
                 id="listing-tab-panel"
-                className="scroll-mt-[7.25rem] bg-white pb-8 pt-4 sm:scroll-mt-[8rem] sm:pt-6 lg:pb-14"
+                className="scroll-mt-[7.25rem] bg-white pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] pt-4 sm:scroll-mt-[8rem] sm:pt-6 lg:pb-14"
             >
                 {tab === 'overview' ? (
                     <ListingOverview listing={listing} layout={layout} />

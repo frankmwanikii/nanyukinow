@@ -1,41 +1,112 @@
-import { MessageCircle, Phone, Ticket } from '@/Components/site/LucideCompat';
-import { Link } from '@inertiajs/react';
+import { ExternalLink, MessageCircle, Phone, Ticket } from '@/Components/site/LucideCompat';
 
-export default function MobileStickyCta({ listing }) {
-    const tel = listing?.phone
+function actionUrl(listing) {
+    return (
+        listing?.bookingUrl ||
+        listing?.enquiryUrl ||
+        listing?.onlineStoreUrl ||
+        listing?.whatsappCatalogUrl ||
+        listing?.ticketUrl ||
+        null
+    );
+}
+
+/**
+ * Mobile conversion bar under the site dock. Mirrors ListingHero primary actions.
+ */
+export default function MobileStickyCta({
+    listing,
+    secondaryCta,
+    onMessage = null,
+}) {
+    if (!listing) {
+        return null;
+    }
+
+    const tel = listing.phone
         ? `tel:${String(listing.phone).replace(/\s+/g, '')}`
         : null;
-    const ticketUrl = listing?.ticketUrl;
+    const ticketUrl = listing.ticketUrl;
+    const bookUrl = actionUrl(listing);
+    const showBookCta = Boolean(
+        bookUrl && !ticketUrl && secondaryCta !== 'Call store',
+    );
+    const showCallPrimary = Boolean(tel && !ticketUrl && !showBookCta);
+    const showCallSecondary = Boolean(tel && (ticketUrl || showBookCta));
+
+    const primary = ticketUrl
+        ? {
+              href: ticketUrl,
+              external: true,
+              label: 'Buy tickets',
+              Icon: Ticket,
+          }
+        : showBookCta
+          ? {
+                href: bookUrl,
+                external: true,
+                label: secondaryCta || 'Book now',
+                Icon: /wa\.me\//i.test(String(bookUrl))
+                    ? MessageCircle
+                    : ExternalLink,
+            }
+          : showCallPrimary
+            ? {
+                  href: tel,
+                  external: false,
+                  label:
+                      secondaryCta === 'Call store' ? 'Call store' : 'Call now',
+                  Icon: Phone,
+              }
+            : null;
+
+    const secondary = showCallSecondary
+        ? { href: tel, label: 'Call', Icon: Phone }
+        : null;
+
+    if (!primary && !onMessage) {
+        return null;
+    }
 
     return (
         <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] z-[1080] border-t border-olive-200 bg-white/95 p-3 backdrop-blur lg:hidden">
             <div className="mx-auto flex max-w-lg gap-2">
-                {ticketUrl ? (
+                {primary ? (
                     <a
-                        href={ticketUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-mustard py-3 text-sm font-bold text-olive-950"
+                        href={primary.href}
+                        {...(primary.external
+                            ? {
+                                  target: '_blank',
+                                  rel: 'noopener noreferrer',
+                              }
+                            : {})}
+                        className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-mustard px-3 py-3 text-sm font-bold text-olive-950"
                     >
-                        <Ticket className="h-4 w-4" />
-                        Buy tickets
-                    </a>
-                ) : tel ? (
-                    <a
-                        href={tel}
-                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-mustard py-3 text-sm font-bold text-olive-950"
-                    >
-                        <Phone className="h-4 w-4" />
-                        Call
+                        <primary.Icon className="h-4 w-4 shrink-0" />
+                        <span className="truncate">{primary.label}</span>
                     </a>
                 ) : null}
-                <Link
-                    href="/explore"
-                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-olive-700 py-3 text-sm font-semibold text-white"
-                >
-                    <MessageCircle className="h-4 w-4" />
-                    Message
-                </Link>
+                {secondary ? (
+                    <a
+                        href={secondary.href}
+                        className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-olive-800 px-3 py-3 text-sm font-semibold text-white"
+                    >
+                        <secondary.Icon className="h-4 w-4 shrink-0" />
+                        <span className="truncate">{secondary.label}</span>
+                    </a>
+                ) : null}
+                {onMessage ? (
+                    <button
+                        type="button"
+                        onClick={onMessage}
+                        className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-olive-800 px-3 py-3 text-sm font-semibold text-white ${
+                            primary || secondary ? 'flex-1' : 'w-full'
+                        }`}
+                    >
+                        <MessageCircle className="h-4 w-4 shrink-0" />
+                        <span className="truncate">Message</span>
+                    </button>
+                ) : null}
             </div>
         </div>
     );
