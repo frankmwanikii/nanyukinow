@@ -87,7 +87,7 @@ export default function ListingHero({
                 <button
                     type="button"
                     onClick={() => setLightboxIndex(0)}
-                    className="absolute bottom-auto right-4 top-[max(5.5rem,env(safe-area-inset-top))] z-20 inline-flex min-h-10 items-center rounded-full border border-white/25 bg-earth-dusk/45 px-3.5 py-2 text-xs font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-md transition hover:border-white/50 hover:bg-white hover:text-olive-950 sm:right-6 sm:top-auto sm:bottom-10 sm:text-sm"
+                    className="absolute right-4 top-[max(5.5rem,env(safe-area-inset-top))] z-20 inline-flex min-h-10 items-center rounded-full border border-white/25 bg-earth-dusk/45 px-3.5 py-2 text-xs font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-md transition hover:border-white/50 hover:bg-white hover:text-olive-950 sm:right-6 sm:top-[max(6.5rem,env(safe-area-inset-top))] sm:text-sm lg:right-8"
                 >
                     {photoCount === 1 ? '1 photo' : `${photoCount} photos`}
                 </button>
