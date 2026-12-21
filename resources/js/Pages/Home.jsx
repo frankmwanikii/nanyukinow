@@ -551,24 +551,26 @@ function HomeContent({
                     loading="lazy"
                     decoding="async"
                 />
-                <div className="absolute inset-0 bg-earth-dusk/65" />
-                <div className="relative z-10 px-4 text-center sm:px-6">
+                <div className="absolute inset-0 bg-earth-dusk/40" />
+                <div className="relative z-10 px-4 sm:px-6">
                     <Reveal>
-                        <h2 className="font-display text-3xl font-semibold text-white sm:text-4xl md:text-5xl">
-                            Designed for you
-                        </h2>
-                        <p className="mx-auto mt-3 max-w-xl text-[15px] leading-relaxed text-white/80 sm:mt-4 sm:text-base">
-                            Whether you are planning a weekend or growing a
-                            local business, Nanyuki Now keeps the city at your
-                            fingertips.
-                        </p>
-                        <Link
-                            href="/explore"
-                            prefetch
-                            className="mt-6 inline-flex min-h-11 items-center rounded-md bg-mint px-10 py-3.5 text-base font-semibold text-olive-950 transition hover:bg-mint-soft sm:mt-8 sm:px-12 sm:text-lg"
-                        >
-                            Explore
-                        </Link>
+                        <div className="mx-auto max-w-xl rounded-2xl border border-white/15 bg-earth-dusk/45 px-6 py-8 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-xl sm:px-10 sm:py-10">
+                            <h2 className="font-display text-3xl font-semibold text-white sm:text-4xl md:text-5xl">
+                                Designed for you
+                            </h2>
+                            <p className="mx-auto mt-3 max-w-xl text-[15px] leading-relaxed text-white/80 sm:mt-4 sm:text-base">
+                                Whether you are planning a weekend or growing a
+                                local business, Nanyuki Now keeps the city at your
+                                fingertips.
+                            </p>
+                            <Link
+                                href="/explore"
+                                prefetch
+                                className="mt-6 inline-flex min-h-11 items-center rounded-md bg-mint px-10 py-3.5 text-base font-semibold text-olive-950 transition hover:bg-mint-soft sm:mt-8 sm:px-12 sm:text-lg"
+                            >
+                                Explore
+                            </Link>
+                        </div>
                     </Reveal>
                 </div>
             </section>

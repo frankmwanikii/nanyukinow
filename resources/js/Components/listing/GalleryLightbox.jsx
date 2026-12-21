@@ -242,9 +242,9 @@ export default function GalleryLightbox({
                 </>
             ) : null}
 
-            <div className="pointer-events-none absolute inset-x-0 top-0 z-40 bg-gradient-to-b from-black/75 via-black/35 to-transparent pb-16 pt-[max(0.75rem,env(safe-area-inset-top))]">
+            <div className="pointer-events-none absolute inset-x-0 top-0 z-40 pt-[max(0.75rem,env(safe-area-inset-top))]">
                 <div
-                    className="pointer-events-auto flex items-start justify-between gap-3 px-4 sm:px-6"
+                    className="pointer-events-auto mx-3 flex items-start justify-between gap-3 rounded-2xl border border-white/15 bg-earth-dusk/50 px-3.5 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-xl sm:mx-5 sm:px-4 sm:py-3.5"
                     onClick={(e) => e.stopPropagation()}
                 >
                     <div className="min-w-0 pt-0.5">
@@ -265,15 +265,15 @@ export default function GalleryLightbox({
                         size="md"
                         tone="onDark"
                         label="Close gallery"
-                        className="rounded-full bg-white/10 ring-1 ring-white/20 hover:bg-white/20"
+                        className="rounded-full border border-white/20 bg-white/10 hover:bg-white/20"
                     />
                 </div>
             </div>
 
             {footer ? (
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-40 bg-gradient-to-t from-black/80 via-black/40 to-transparent pt-20 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-40 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                     <div
-                        className="pointer-events-auto px-4 sm:px-6"
+                        className="pointer-events-auto mx-3 rounded-2xl border border-white/15 bg-earth-dusk/50 px-3.5 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-xl sm:mx-5 sm:px-4 sm:py-3.5"
                         onClick={(e) => e.stopPropagation()}
                     >
                         {footer}

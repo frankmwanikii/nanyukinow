@@ -602,7 +602,7 @@ export default function HeroSlider({ photos = null }) {
                                 className="nn-hero-search-glow__spin"
                                 aria-hidden="true"
                             />
-                            <span className="relative flex min-h-[3.25rem] items-center gap-3 rounded-full bg-earth-dusk/85 px-4 backdrop-blur-md sm:min-h-14 sm:gap-3.5 sm:px-5">
+                            <span className="relative flex min-h-[3.25rem] items-center gap-3 rounded-full border border-white/20 bg-earth-dusk/45 px-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl sm:min-h-14 sm:gap-3.5 sm:px-5">
                                 <SearchMark className="h-5 w-5 shrink-0 text-mustard sm:h-[1.35rem] sm:w-[1.35rem]" />
                                 <span className="min-w-0 truncate text-[15px] leading-none text-white/90 sm:text-base">
                                     Search{' '}

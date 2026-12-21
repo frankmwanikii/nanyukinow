@@ -509,7 +509,7 @@ export default function Navbar({ compact = false, solid = false }) {
                 solid
                     ? 'bg-[#4f5a3e] shadow-lg shadow-earth-dusk/20'
                     : scrolled || compact
-                    ? 'bg-[#4f5a3e]/95 shadow-lg shadow-earth-dusk/20 backdrop-blur-md'
+                    ? 'border-b border-white/10 bg-[#4f5a3e]/70 shadow-lg shadow-earth-dusk/20 backdrop-blur-xl'
                     : 'bg-[#4f5a3e] xl:bg-transparent'
             }`}
         >
