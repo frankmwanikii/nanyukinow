@@ -69,8 +69,8 @@ export default function MobileStickyCta({
     }
 
     return (
-        <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] z-[1080] border-t border-olive-200 bg-white/95 p-3 backdrop-blur lg:hidden">
-            <div className="mx-auto flex max-w-lg gap-2">
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] z-[1080] px-3 pb-2 pt-1 lg:hidden">
+            <div className="pointer-events-auto mx-auto flex max-w-lg gap-2">
                 {primary ? (
                     <a
                         href={primary.href}
@@ -80,7 +80,7 @@ export default function MobileStickyCta({
                                   rel: 'noopener noreferrer',
                               }
                             : {})}
-                        className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-mustard px-3 py-3 text-sm font-bold text-olive-950"
+                        className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-mustard px-3 py-3 text-sm font-bold text-olive-950 shadow-[0_8px_20px_rgba(28,23,18,0.22)]"
                     >
                         <primary.Icon className="h-4 w-4 shrink-0" />
                         <span className="truncate">{primary.label}</span>
@@ -89,7 +89,7 @@ export default function MobileStickyCta({
                 {secondary ? (
                     <a
                         href={secondary.href}
-                        className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-olive-800 px-3 py-3 text-sm font-semibold text-white"
+                        className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-olive-800 px-3 py-3 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(28,23,18,0.22)]"
                     >
                         <secondary.Icon className="h-4 w-4 shrink-0" />
                         <span className="truncate">{secondary.label}</span>
@@ -99,7 +99,7 @@ export default function MobileStickyCta({
                     <button
                         type="button"
                         onClick={onMessage}
-                        className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-olive-800 px-3 py-3 text-sm font-semibold text-white ${
+                        className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-olive-800 px-3 py-3 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(28,23,18,0.22)] ${
                             primary || secondary ? 'flex-1' : 'w-full'
                         }`}
                     >
