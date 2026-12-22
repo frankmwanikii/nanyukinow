@@ -34,7 +34,6 @@ export default function StoriesIndex({
     const [sort, setSort] = useState('latest');
     const [filtersOpen, setFiltersOpen] = useState(false);
     const [pageNum, setPage] = useState(1);
-    const content = page?.content || {};
 
     const filtered = useMemo(
         () =>
@@ -120,20 +119,9 @@ export default function StoriesIndex({
             description={page?.meta_description || undefined}
             solidNav
         >
-            <header className="bg-earth-sand pt-24 sm:pt-28">
-                <div className="mx-auto max-w-site px-4 pb-6 sm:px-6 sm:pb-8">
-                    <h1 className="max-w-3xl font-display text-3xl font-semibold tracking-tight text-earth-dusk sm:text-4xl md:text-[2.75rem] md:leading-tight">
-                        {content.headline || 'Nanyuki Stories'}
-                    </h1>
-                    <p className="mt-3 max-w-2xl text-sm leading-relaxed text-olive-700 sm:text-base">
-                        {content.subtext ||
-                            'Guides, weather wisdom, and local tips from around Nanyuki.'}
-                    </p>
-                </div>
-            </header>
-
-            <section className="bg-olive-50 pb-12 pt-5 sm:pb-16 sm:pt-6">
+            <section className="bg-olive-50 pb-12 pt-24 sm:pb-16 sm:pt-28">
                 <div className="mx-auto max-w-site px-4 sm:px-6">
+                    <h1 className="sr-only">Stories</h1>
                     {lead ? (
                         <div className="grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(16rem,0.9fr)] lg:items-stretch lg:gap-5">
                             <StoryCard
@@ -163,7 +151,7 @@ export default function StoriesIndex({
                         aria-label="Filter by category"
                     >
                         <CategoryChip
-                            label="All stories"
+                            label="All"
                             active={category === 'all'}
                             onClick={() => {
                                 setCategory('all');
@@ -407,10 +395,10 @@ function CategoryChip({ label, active, onClick }) {
         <button
             type="button"
             onClick={onClick}
-            className={`min-h-11 shrink-0 rounded-full px-4 text-sm transition ${
+            className={`inline-flex min-h-11 shrink-0 items-center justify-center rounded-md px-3.5 text-sm transition ${
                 active
                     ? 'bg-olive-800 font-semibold text-white'
-                    : 'border border-olive-200 bg-white font-medium text-olive-700 hover:border-olive-300 hover:text-earth-dusk'
+                    : 'border border-olive-200 bg-white font-medium text-olive-800 hover:border-olive-300 hover:bg-earth-sand hover:text-earth-dusk'
             }`}
         >
             {label}
