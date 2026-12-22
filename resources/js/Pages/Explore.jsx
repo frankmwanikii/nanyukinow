@@ -355,7 +355,7 @@ function ExploreContent({
     );
 
     return (
-        <div className="flex h-svh flex-col bg-[#f3f1ec] pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] pt-[4.25rem] sm:pt-[4.75rem] lg:pb-0 lg:pt-[6.75rem]">
+        <div className="flex h-svh flex-col bg-[#f3f1ec] pt-[4.25rem] sm:pt-[4.75rem] lg:pt-[6.75rem]">
             <div className="hidden shrink-0 bg-white lg:block">
                 <ExploreCategoryTabs
                     categoryKey={categoryKey}
@@ -390,7 +390,7 @@ function ExploreContent({
                       Mobile: one scroll. Category tabs leave; filter strip sticks.
                       Desktop: lg:contents restores the old flex column + nested list scroll.
                     */}
-                    <div className="relative isolate min-h-0 flex-1 overflow-y-auto overscroll-y-contain lg:contents">
+                    <div className="relative isolate min-h-0 flex-1 overflow-y-auto overscroll-y-contain pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:contents lg:pb-0">
                         <div className="relative z-0 bg-white lg:hidden">
                             <ExploreCategoryTabs
                                 categoryKey={categoryKey}
@@ -401,7 +401,7 @@ function ExploreContent({
 
                         {filterStrip}
 
-                        <div className="relative z-0 px-3 py-4 sm:px-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+                        <div className="relative z-0 px-3 py-4 sm:px-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pb-4">
                             {pageItems.length === 0 ? (
                                 <div className="flex h-full min-h-[240px] flex-col items-center justify-center border border-dashed border-olive-300 bg-white/70 px-6 text-center">
                                     <EmptyListingsMark className="mx-auto h-12 w-12 text-earth-dusk sm:h-14 sm:w-14" />
@@ -504,7 +504,7 @@ function ExploreContent({
 function ExploreListingsSkeleton() {
     return (
         <div
-            className="flex h-svh flex-col bg-[#f3f1ec] pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] pt-[4.25rem] sm:pt-[4.75rem] lg:pb-0 lg:pt-[6.75rem]"
+            className="flex h-svh flex-col bg-[#f3f1ec] pt-[4.25rem] sm:pt-[4.75rem] lg:pt-[6.75rem]"
             aria-busy="true"
             aria-label="Loading listings"
         >
@@ -529,7 +529,7 @@ function ExploreListingsSkeleton() {
                         ))}
                     </div>
                 </div>
-                <div className="min-h-0 min-w-0 flex-1 overflow-y-auto lg:overflow-hidden lg:p-4">
+                <div className="min-h-0 min-w-0 flex-1 overflow-y-auto pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:overflow-hidden lg:p-4 lg:pb-4">
                     <div className="bg-white px-4 py-3 lg:hidden">
                         <div className="mb-2 h-4 w-40 animate-pulse bg-olive-900/10" />
                         <div className="flex gap-2 overflow-hidden">
