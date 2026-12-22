@@ -10,6 +10,10 @@ import HeroSlider from '@/Components/site/HeroSlider';
 import FeaturedMarquee from '@/Components/site/FeaturedMarquee';
 import TrendingCarousel from '@/Components/site/TrendingCarousel';
 import StoriesSection from '@/Components/site/StoriesSection';
+import HomeListingRail, {
+    HomeListingRailItem,
+    HomeListingRailSkeleton,
+} from '@/Components/site/HomeListingRail';
 import { EmptyListingsMark, SendArrowMark } from '@/Components/site/Mark';
 import { explorePath } from '@/data/categories';
 import { forceScrollTop } from '@/lib/scrollTop';
@@ -141,24 +145,7 @@ function ListingsSoonPlaceholder({
 }
 
 function ListingGridSkeleton({ light = false }) {
-    const tone = light ? 'bg-white/10' : 'bg-olive-900/10';
-
-    return (
-        <div
-            className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-            aria-hidden="true"
-        >
-            {Array.from({ length: 3 }).map((_, i) => (
-                <div
-                    key={i}
-                    className={`overflow-hidden rounded-xl ${tone} animate-pulse`}
-                >
-                    <div className="aspect-[4/3]" />
-                    <div className="h-14" />
-                </div>
-            ))}
-        </div>
-    );
+    return <HomeListingRailSkeleton light={light} />;
 }
 
 function ListingSeeMore({ onClick, light = false }) {
@@ -230,16 +217,16 @@ function GoldListSection({ items = [], title, subtitle }) {
                     />
                 ) : (
                     <>
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+                        <HomeListingRail>
                             {shown.map((listing) => (
-                                <div key={listing.id} className="min-w-0">
+                                <HomeListingRailItem key={listing.id}>
                                     <ListingCard
                                         listing={listing}
                                         featured
                                     />
-                                </div>
+                                </HomeListingRailItem>
                             ))}
-                        </div>
+                        </HomeListingRail>
                         {hasMore ? (
                             <ListingSeeMore
                                 light
@@ -283,13 +270,13 @@ function PlacesToEatSection({ items = [] }) {
                     />
                 ) : (
                     <>
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+                        <HomeListingRail>
                             {shown.map((listing) => (
-                                <div key={listing.id} className="min-w-0">
+                                <HomeListingRailItem key={listing.id}>
                                     <ListingCard listing={listing} />
-                                </div>
+                                </HomeListingRailItem>
                             ))}
-                        </div>
+                        </HomeListingRail>
                         <ListingSeeAll
                             href={explorePath({ category: 'eatDrink' })}
                         />
@@ -331,13 +318,13 @@ function AirbnbsSection({ items = [], title, subtitle }) {
                     />
                 ) : (
                     <>
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+                        <HomeListingRail>
                             {shown.map((listing) => (
-                                <div key={listing.id} className="min-w-0">
+                                <HomeListingRailItem key={listing.id}>
                                     <ListingCard listing={listing} />
-                                </div>
+                                </HomeListingRailItem>
                             ))}
-                        </div>
+                        </HomeListingRail>
                         <ListingSeeAll
                             light
                             href={explorePath({ category: 'stay' })}
@@ -378,13 +365,13 @@ function WildlifeSafarisSection({ items = [] }) {
                     />
                 ) : (
                     <>
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+                        <HomeListingRail>
                             {shown.map((listing) => (
-                                <div key={listing.id} className="min-w-0">
+                                <HomeListingRailItem key={listing.id}>
                                     <ListingCard listing={listing} />
-                                </div>
+                                </HomeListingRailItem>
                             ))}
-                        </div>
+                        </HomeListingRail>
                         <ListingSeeAll
                             href={explorePath({
                                 category: 'thingsToDo',
@@ -426,13 +413,13 @@ function EventsSection({ items = [] }) {
                     />
                 ) : (
                     <>
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+                        <HomeListingRail>
                             {shown.map((listing) => (
-                                <div key={listing.id} className="min-w-0">
+                                <HomeListingRailItem key={listing.id}>
                                     <ListingCard listing={listing} />
-                                </div>
+                                </HomeListingRailItem>
                             ))}
-                        </div>
+                        </HomeListingRail>
                         <ListingSeeAll
                             light
                             href={explorePath({ category: 'events' })}
