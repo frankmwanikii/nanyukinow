@@ -1,5 +1,6 @@
 import { Expand } from '@/Components/site/LucideCompat';
 import MediaNavButton from '@/Components/site/MediaNavButton';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import GalleryLightbox from './GalleryLightbox';
 import DetailSection, { useDetailSectionTone } from './DetailSection';
@@ -123,9 +124,9 @@ function TabScrollChevron({ direction }) {
 function SpaceTabs({
     spaces,
     safeSpaceIndex,
-    openSurface,
     onSelect,
 }) {
+    const reduceMotion = useReducedMotion();
     const scrollerRef = useRef(null);
     const hideTimerRef = useRef(null);
     const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -230,9 +231,7 @@ function SpaceTabs({
         <div className="relative mb-3" onPointerDown={revealHints}>
             <div
                 ref={scrollerRef}
-                className={`flex overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
-                    openSurface ? 'gap-4 border-b border-olive-900/10' : 'gap-2'
-                }`}
+                className="flex gap-2 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
                 {spaces.map((item, index) => {
                     const selected = index === safeSpaceIndex;
@@ -241,27 +240,38 @@ function SpaceTabs({
                             key={`${item.kind}-${item.label}`}
                             type="button"
                             data-space-tab={selected ? 'active' : undefined}
+                            aria-current={selected ? 'true' : undefined}
                             onClick={() => onSelect(index)}
-                            className={`shrink-0 text-xs font-semibold transition sm:text-sm ${
-                                openSurface
-                                    ? `border-b-2 px-0.5 pb-2.5 ${
-                                          selected
-                                              ? 'border-earth-dusk text-earth-dusk'
-                                              : 'border-transparent text-olive-600 hover:text-olive-900'
-                                      }`
-                                    : `rounded-full px-3.5 py-1.5 ${
-                                          selected
-                                              ? 'bg-olive-800 text-white'
-                                              : 'bg-olive-50 text-olive-800 hover:bg-olive-100'
-                                      }`
+                            className={`nn-press relative shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold sm:px-4 sm:text-sm ${
+                                selected
+                                    ? 'text-earth-dusk'
+                                    : 'text-olive-700 hover:text-earth-dusk'
                             }`}
                         >
-                            {item.label}
-                            {item.images.length > 1 ? (
-                                <span className="ml-1.5 opacity-70">
-                                    {item.images.length}
-                                </span>
+                            {selected ? (
+                                <motion.span
+                                    layoutId="visual-tour-space-pill"
+                                    className="absolute inset-0 rounded-full border border-olive-200 bg-olive-100"
+                                    transition={
+                                        reduceMotion
+                                            ? { duration: 0 }
+                                            : {
+                                                  type: 'spring',
+                                                  stiffness: 420,
+                                                  damping: 32,
+                                              }
+                                    }
+                                    aria-hidden
+                                />
                             ) : null}
+                            <span className="relative z-10 whitespace-nowrap">
+                                {item.label}
+                                {item.images.length > 1 ? (
+                                    <span className="ml-1.5 font-medium text-olive-500">
+                                        {item.images.length}
+                                    </span>
+                                ) : null}
+                            </span>
                         </button>
                     );
                 })}
@@ -495,7 +505,6 @@ export default function VisualTour({
                 <SpaceTabs
                     spaces={spaces}
                     safeSpaceIndex={safeSpaceIndex}
-                    openSurface={openSurface}
                     onSelect={goSpace}
                 />
 
