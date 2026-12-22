@@ -134,8 +134,32 @@ export default function StoriesIndex({
 
             <section className="bg-olive-50 pb-12 pt-5 sm:pb-16 sm:pt-6">
                 <div className="mx-auto max-w-site px-4 sm:px-6">
+                    {lead ? (
+                        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(16rem,0.9fr)] lg:items-stretch lg:gap-5">
+                            <StoryCard
+                                article={lead}
+                                variant="overlay"
+                                featured
+                            />
+                            {highlights.length > 0 ? (
+                                <div className="grid gap-4 md:grid-cols-3 lg:h-full lg:grid-cols-1 lg:grid-rows-3">
+                                    {highlights.map((article) => (
+                                        <StoryCard
+                                            key={article.id}
+                                            article={article}
+                                            variant="overlay"
+                                            className="lg:min-h-0"
+                                        />
+                                    ))}
+                                </div>
+                            ) : null}
+                        </div>
+                    ) : null}
+
                     <nav
-                        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
+                        className={`-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden ${
+                            lead ? 'mt-6' : ''
+                        }`}
                         aria-label="Filter by category"
                     >
                         <CategoryChip
@@ -224,27 +248,6 @@ export default function StoriesIndex({
                                     );
                                 })}
                             </div>
-                        </div>
-                    ) : null}
-
-                    {lead ? (
-                        <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(16rem,0.9fr)] lg:gap-5">
-                            <StoryCard
-                                article={lead}
-                                variant="overlay"
-                                featured
-                            />
-                            {highlights.length > 0 ? (
-                                <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-1">
-                                    {highlights.map((article) => (
-                                        <StoryCard
-                                            key={article.id}
-                                            article={article}
-                                            variant="overlay"
-                                        />
-                                    ))}
-                                </div>
-                            ) : null}
                         </div>
                     ) : null}
 

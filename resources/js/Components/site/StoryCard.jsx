@@ -41,10 +41,10 @@ export default function StoryCard({
         return (
             <Link
                 href={storyHref(article)}
-                className={`group relative isolate flex min-w-0 overflow-hidden rounded-2xl bg-earth-dusk focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mustard ${
+                className={`group relative isolate flex h-full min-w-0 overflow-hidden rounded-2xl bg-earth-dusk focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mustard ${
                     featured
-                        ? 'min-h-[22rem] sm:min-h-[28rem] lg:min-h-[32rem]'
-                        : 'min-h-[16.5rem] sm:min-h-[18.5rem]'
+                        ? 'min-h-[20rem] sm:min-h-[26rem] lg:min-h-[28rem]'
+                        : 'min-h-[15.5rem] sm:min-h-[16.5rem]'
                 } ${className}`}
             >
                 <span className="absolute inset-0">

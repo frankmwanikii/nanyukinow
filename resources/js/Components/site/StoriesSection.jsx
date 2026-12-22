@@ -43,7 +43,7 @@ export default function StoriesSection({ stories = [] }) {
                         article={lead}
                         variant="overlay"
                         featured
-                        className="min-h-[22rem] lg:min-h-full"
+                        className="lg:min-h-full"
                     />
 
                     {rest.length > 0 ? (
