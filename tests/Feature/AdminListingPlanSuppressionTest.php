@@ -55,6 +55,57 @@ class AdminListingPlanSuppressionTest extends TestCase
         $this->assertTrue(Listing::query()->published()->whereKey($listing->id)->exists());
     }
 
+    public function test_renewal_cron_does_not_re_wipe_admin_repromoted_listing_tiers(): void
+    {
+        PricingPlan::ensureDefaults();
+
+        $admin = User::factory()->admin()->create([
+            'plan' => Membership::PREMIUM,
+            'last_paid_plan' => Membership::PREMIUM,
+            'plan_expires_at' => now()->subDay(),
+        ]);
+        $category = Category::query()->create([
+            'name' => 'Stay',
+            'slug' => 'stay',
+            'sort_order' => 1,
+        ]);
+        $listing = Listing::query()->create([
+            'user_id' => $admin->id,
+            'category_id' => $category->id,
+            'title' => 'Tha Nickolee Hotel',
+            'slug' => 'tha-nickolee-hotel',
+            'status' => 'published',
+            'tier' => Membership::PREMIUM,
+            'priority' => Membership::listingPriority(Membership::PREMIUM),
+            'is_published' => true,
+            'is_featured' => true,
+            'suppressed_by_plan_expiry' => false,
+        ]);
+
+        $this->artisan('membership:process-renewals')->assertSuccessful();
+
+        $admin->refresh();
+        $listing->refresh();
+
+        $this->assertSame(Membership::FREE, $admin->plan);
+        $this->assertSame(Membership::PREMIUM, $admin->last_paid_plan);
+        $this->assertSame(Membership::FREE, $listing->tier);
+
+        $listing->update([
+            'tier' => Membership::PREMIUM,
+            'priority' => Membership::listingPriority(Membership::PREMIUM),
+            'is_featured' => true,
+        ]);
+
+        $this->artisan('membership:process-renewals')->assertSuccessful();
+
+        $listing->refresh();
+
+        $this->assertSame(Membership::PREMIUM, $listing->tier);
+        $this->assertTrue((bool) $listing->is_featured);
+        $this->assertSame(Membership::listingPriority(Membership::PREMIUM), $listing->priority);
+    }
+
     public function test_admin_publish_clears_plan_expiry_suppression(): void
     {
         $admin = User::factory()->admin()->create();

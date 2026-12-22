@@ -853,6 +853,8 @@ export default function Form({
             append('user_id', data.user_id || '');
             append('claim_status', data.claim_status || 'unclaimed');
             append('priority', data.priority ?? 0);
+            append('expires_at', data.expires_at || '');
+            append('published_at', data.published_at || '');
         }
 
         // Events use the poster as cover; only upload poster to avoid duplicates.

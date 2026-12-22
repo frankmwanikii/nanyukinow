@@ -74,6 +74,8 @@ class SaveListingDraftRequest extends FormRequest
             'tier' => ['nullable', Rule::in([Membership::FREE, Membership::STANDARD, Membership::PREMIUM])],
             'claim_status' => ['nullable', Rule::in(['unclaimed', 'pending', 'claimed'])],
             'priority' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'expires_at' => ['nullable', 'date'],
+            'published_at' => ['nullable', 'date'],
         ];
     }
 
@@ -93,7 +95,7 @@ class SaveListingDraftRequest extends FormRequest
             'address' => $this->normalizeAddressField(),
         ];
 
-        foreach (['start_at', 'end_at'] as $dateField) {
+        foreach (['start_at', 'end_at', 'expires_at', 'published_at'] as $dateField) {
             if ($this->input($dateField) === '') {
                 $merge[$dateField] = null;
             }

@@ -975,6 +975,8 @@ class ListingController extends Controller
             'status' => $listing->status,
             'claim_status' => $listing->claim_status,
             'priority' => $listing->priority,
+            'expires_at' => $listing->expires_at?->format('Y-m-d\TH:i'),
+            'published_at' => $listing->published_at?->format('Y-m-d\TH:i'),
             'is_published' => $listing->is_published,
             'is_verified' => $listing->is_verified,
             'is_featured' => $listing->is_featured,

@@ -463,6 +463,25 @@ class Membership
         $wasTrial = (bool) $user->plan_is_trial;
         $stored = self::normalize($user->plan);
 
+        // Already on Free after a prior expiry: leave listing tiers alone.
+        // Admins (or the member) may have re-promoted listings; re-wiping
+        // them on every cron run undoes those changes.
+        if ($stored === self::FREE && ! $wasTrial) {
+            $lastPaid = self::normalize($user->last_paid_plan ?? null);
+
+            if ($lastPaid !== self::FREE) {
+                return false;
+            }
+
+            if (self::hasListingsNeedingFreeDowngrade($user)) {
+                self::downgradeListingsToFree($user);
+
+                return true;
+            }
+
+            return false;
+        }
+
         if ($wasTrial) {
             $user->forceFill([
                 'plan' => self::FREE,
@@ -477,16 +496,6 @@ class Membership
             $lastPaid = $stored !== self::FREE
                 ? $stored
                 : self::normalize($user->last_paid_plan ?? null);
-
-            if ($lastPaid === self::FREE) {
-                if (self::hasListingsNeedingFreeDowngrade($user)) {
-                    self::downgradeListingsToFree($user);
-
-                    return true;
-                }
-
-                return false;
-            }
 
             $user->forceFill([
                 'last_paid_plan' => $lastPaid,
