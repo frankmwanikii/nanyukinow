@@ -1,26 +1,10 @@
 import { useState } from 'react';
-import { UNICONS } from '@/Components/site/uniconsPaths';
+import { CheckMark } from '@/Components/site/Mark';
 import { resolveAmenityItem } from '@/utils/amenityIcons';
 import DetailSection, { useDetailSectionTone } from './DetailSection';
 import MobileFadeExpand from './MobileFadeExpand';
 
 const PREVIEW_COUNT = 8;
-
-function AmenityIcon({ name, className = 'h-5 w-5' }) {
-    const html = UNICONS[name] || UNICONS['check-circle'];
-    if (!html) return null;
-
-    return (
-        <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            className={`shrink-0 ${className}`}
-            aria-hidden="true"
-            fill="currentColor"
-            dangerouslySetInnerHTML={{ __html: html }}
-        />
-    );
-}
 
 export function amenitiesSectionTitle(categoryKey) {
     if (categoryKey === 'thingsToDo') {
@@ -33,6 +17,15 @@ export function amenitiesSectionTitle(categoryKey) {
         return 'Property amenities';
     }
     return 'Amenities';
+}
+
+function AmenityRow({ item }) {
+    return (
+        <li className="flex items-center gap-3 text-sm font-medium text-olive-800">
+            <CheckMark className="h-[1.15rem] w-[1.15rem] shrink-0 text-olive-700" />
+            <span className="min-w-0 leading-snug">{item.name}</span>
+        </li>
+    );
 }
 
 export default function AmenitiesGrid({
@@ -58,18 +51,7 @@ export default function AmenitiesGrid({
                 <MobileFadeExpand maxHeight={400}>
                     <ul className="grid grid-cols-1 gap-x-8 gap-y-3.5 sm:grid-cols-2">
                         {items.map((item) => (
-                            <li
-                                key={item.slug || item.name}
-                                className="flex items-center gap-3 text-sm font-medium text-olive-800"
-                            >
-                                <AmenityIcon
-                                    name={item.icon}
-                                    className="h-[1.15rem] w-[1.15rem] text-olive-700"
-                                />
-                                <span className="min-w-0 leading-snug">
-                                    {item.name}
-                                </span>
-                            </li>
+                            <AmenityRow key={item.slug || item.name} item={item} />
                         ))}
                     </ul>
                 </MobileFadeExpand>
@@ -84,16 +66,7 @@ export default function AmenitiesGrid({
         <DetailSection title={sectionTitle}>
             <ul className="grid grid-cols-1 gap-x-8 gap-y-3.5 sm:grid-cols-2">
                 {visible.map((item) => (
-                    <li
-                        key={item.slug || item.name}
-                        className="flex items-center gap-3 text-sm font-medium text-olive-800"
-                    >
-                        <AmenityIcon
-                            name={item.icon}
-                            className="h-[1.15rem] w-[1.15rem] text-olive-700"
-                        />
-                        <span className="min-w-0 leading-snug">{item.name}</span>
-                    </li>
+                    <AmenityRow key={item.slug || item.name} item={item} />
                 ))}
             </ul>
             {hasMore ? (
