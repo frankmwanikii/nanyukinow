@@ -1,18 +1,14 @@
 /**
- * Home listing sections: horizontal peek scroll on phone, grid from sm up.
- * Card width ~78vw (max 20rem) leaves ~22vw peek of the next card (~40–80px at typical phone widths).
+ * Home listing sections: full-width stack on phone, grid from sm up.
  */
 const RAIL_CLASS =
-    'flex gap-4 overflow-x-auto overscroll-x-contain pb-1 [-ms-overflow-style:none] [scrollbar-width:none] sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:pb-0 lg:grid-cols-3 xl:grid-cols-4 [&::-webkit-scrollbar]:hidden';
+    'grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4';
 
-const ITEM_CLASS =
-    'w-[min(78vw,20rem)] shrink-0 sm:w-auto sm:min-w-0';
+const ITEM_CLASS = 'min-w-0';
 
 export function HomeListingRailItem({ children, className = '' }) {
     return (
-        <div className={`${ITEM_CLASS} min-w-0 ${className}`.trim()}>
-            {children}
-        </div>
+        <div className={`${ITEM_CLASS} ${className}`.trim()}>{children}</div>
     );
 }
 

@@ -3,7 +3,26 @@ import ListingCard from '@/Components/site/ListingCard';
 
 const DRAG_THRESHOLD = 8;
 
+function useIsPhone() {
+    const [isPhone, setIsPhone] = useState(() =>
+        typeof window === 'undefined'
+            ? true
+            : window.matchMedia('(max-width: 639px)').matches,
+    );
+
+    useEffect(() => {
+        const media = window.matchMedia('(max-width: 639px)');
+        const sync = () => setIsPhone(media.matches);
+        sync();
+        media.addEventListener('change', sync);
+        return () => media.removeEventListener('change', sync);
+    }, []);
+
+    return isPhone;
+}
+
 export default function FeaturedMarquee({ items = [] }) {
+    const isPhone = useIsPhone();
     const viewportRef = useRef(null);
     const measureRef = useRef(null);
     const dragRef = useRef({
@@ -39,7 +58,7 @@ export default function FeaturedMarquee({ items = [] }) {
             ro.disconnect();
             window.removeEventListener('resize', update);
         };
-    }, [items.length]);
+    }, [items.length, isPhone]);
 
     const segment = useMemo(() => {
         const out = [];
@@ -78,7 +97,7 @@ export default function FeaturedMarquee({ items = [] }) {
         };
         rafId = window.requestAnimationFrame(tick);
         return () => window.cancelAnimationFrame(rafId);
-    }, [paused, items.length, setsPerSegment]);
+    }, [paused, items.length, setsPerSegment, isPhone]);
 
     const onPointerDown = (e) => {
         const track = viewportRef.current;
@@ -146,8 +165,24 @@ export default function FeaturedMarquee({ items = [] }) {
 
     if (items.length === 0) return null;
 
-    const cardClass =
-        'w-[min(78vw,20rem)] shrink-0 sm:w-[22rem] lg:w-[24rem]';
+    if (isPhone) {
+        return (
+            <section
+                className="relative z-10 -mt-8 bg-transparent px-4 pb-4"
+                aria-label="Featured highlights"
+            >
+                <div className="mx-auto grid max-w-site grid-cols-1 gap-4">
+                    {items.slice(0, 4).map((item) => (
+                        <div key={item.id} className="min-w-0">
+                            <ListingCard listing={item} />
+                        </div>
+                    ))}
+                </div>
+            </section>
+        );
+    }
+
+    const cardClass = 'w-[22rem] shrink-0 lg:w-[24rem]';
 
     return (
         <section

@@ -42,13 +42,13 @@ export default function StoriesSection({ stories = [] }) {
                 </Reveal>
 
                 <div
-                    className="mt-8 flex gap-4 overflow-x-auto px-4 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-6 sm:pb-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden"
+                    className="mt-8 grid grid-cols-1 gap-4 px-4 sm:grid-cols-2 sm:gap-5 sm:px-6 lg:grid-cols-4"
                     aria-label="Latest stories"
                 >
                     {items.map((article) => (
                         <div
                             key={article.id}
-                            className="w-[min(78vw,19rem)] shrink-0 sm:w-auto sm:min-w-0"
+                            className="min-w-0"
                         >
                             <StoryCard
                                 article={article}

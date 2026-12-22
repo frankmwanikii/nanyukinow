@@ -19,8 +19,8 @@ import { explorePath } from '@/data/categories';
 import { forceScrollTop } from '@/lib/scrollTop';
 
 const CTA_IMAGE = '/images/designed-for-you.webp';
-/** Horizontal peek rail on phone: first N listings per section. */
-const HOME_LISTING_MOBILE_RAIL_SIZE = 10;
+/** Full-width stacked cards on phone: first N listings per section. */
+const HOME_LISTING_MOBILE_PAGE_SIZE = 4;
 /** Tablet / laptop (1–3 cols): 6 cards. XL desktop (4 cols): 3 full rows = 12. */
 const GOLD_LIST_TABLET_PAGE_SIZE = 6;
 const GOLD_LIST_DESKTOP_PAGE_SIZE = 12;
@@ -33,12 +33,12 @@ function goldListPageSizeForWidth() {
         return GOLD_LIST_TABLET_PAGE_SIZE;
     }
 
-    return HOME_LISTING_MOBILE_RAIL_SIZE;
+    return HOME_LISTING_MOBILE_PAGE_SIZE;
 }
 
 /**
- * Two full rows for the shared listing grid from sm up; rail count on phone.
- * Phone rail / 2 / 3 / 4 cols → 10 / 4 / 6 / 8 cards.
+ * Two full rows for the shared listing grid from sm up; stacked count on phone.
+ * Phone stack / 2 / 3 / 4 cols → 4 / 4 / 6 / 8 cards.
  */
 function twoRowPageSizeForWidth() {
     if (window.matchMedia('(min-width: 1280px)').matches) {
@@ -51,11 +51,11 @@ function twoRowPageSizeForWidth() {
         return 4;
     }
 
-    return HOME_LISTING_MOBILE_RAIL_SIZE;
+    return HOME_LISTING_MOBILE_PAGE_SIZE;
 }
 
 function useGoldListPageSize() {
-    const [pageSize, setPageSize] = useState(HOME_LISTING_MOBILE_RAIL_SIZE);
+    const [pageSize, setPageSize] = useState(HOME_LISTING_MOBILE_PAGE_SIZE);
 
     useEffect(() => {
         const sync = () => setPageSize(goldListPageSizeForWidth());
@@ -77,7 +77,7 @@ function useGoldListPageSize() {
 }
 
 function useTwoRowPageSize() {
-    const [pageSize, setPageSize] = useState(HOME_LISTING_MOBILE_RAIL_SIZE);
+    const [pageSize, setPageSize] = useState(HOME_LISTING_MOBILE_PAGE_SIZE);
 
     useEffect(() => {
         const sync = () => setPageSize(twoRowPageSizeForWidth());
