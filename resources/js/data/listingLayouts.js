@@ -4,7 +4,9 @@
  * live listings never invent placeholder content for empty fields.
  *
  * About is always first in `main` so it leads the Overview on every
- * category (mobile and desktop).
+ * category (mobile and desktop). Hours never lead: on mobile they are
+ * injected before map (or at the end of main); on desktop they stay in
+ * the side rail.
  *
  * Map sits in `main` as Getting here (Stay-style open layout). Side rail
  * keeps hours, payments, host/agent, and event schedule.
@@ -69,7 +71,7 @@ export const categoryLayouts = {
             'map',
         ],
         side: ['hours', 'payments', 'host'],
-        ctaSecondary: 'Check availability',
+        ctaSecondary: 'Book',
     },
     thingsToDo: {
         subnav: listingPageTabs,

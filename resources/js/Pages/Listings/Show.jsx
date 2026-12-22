@@ -27,21 +27,35 @@ function readTabFromHash(allowed) {
 
 /**
  * Listing overview: open main column (no boxed cards) + quiet side rail.
- * Same Stay-style reading layout for every category.
+ * About always leads. On mobile, hours sit near the bottom (before map).
  */
 function ListingOverview({ listing, layout }) {
     const sideHasHours = (layout.side || []).includes('hours');
+    const mainKeys = layout.main || [];
+    const mobileMainKeys = useMemo(() => {
+        if (!sideHasHours) {
+            return mainKeys;
+        }
+        const keys = mainKeys.filter((key) => key !== 'hours');
+        const mapIdx = keys.indexOf('map');
+        if (mapIdx >= 0) {
+            keys.splice(mapIdx, 0, 'hours');
+        } else {
+            keys.push('hours');
+        }
+        return keys;
+    }, [mainKeys, sideHasHours]);
 
     return (
         <div className="mx-auto grid max-w-site gap-5 px-4 sm:gap-6 sm:px-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(280px,1fr)] lg:items-start lg:gap-8">
             <DetailSectionToneContext.Provider value="open">
-                <div className="flex min-w-0 flex-col divide-y divide-olive-900/15">
-                    {sideHasHours ? (
-                        <div className="pb-5 lg:hidden">
-                            {renderListingSection('hours', listing)}
-                        </div>
-                    ) : null}
-                    {layout.main.map((key) =>
+                <div className="flex min-w-0 flex-col divide-y divide-olive-900/15 lg:hidden">
+                    {mobileMainKeys.map((key) =>
+                        renderListingSection(key, listing),
+                    )}
+                </div>
+                <div className="hidden min-w-0 flex-col divide-y divide-olive-900/15 lg:flex">
+                    {mainKeys.map((key) =>
                         renderListingSection(key, listing),
                     )}
                 </div>
