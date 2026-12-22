@@ -20,15 +20,6 @@ const ICON = 'h-[1.4rem] w-[1.4rem]';
  */
 export const MOBILE_DOCK_CLEARANCE = '4.5rem';
 
-function ActiveIndicator() {
-    return (
-        <span
-            className="absolute left-1/2 top-0.5 h-0.5 w-3.5 -translate-x-1/2 rounded-full bg-mustard"
-            aria-hidden
-        />
-    );
-}
-
 export default function MobileBottomNav() {
     const page = usePage();
     const { auth } = page.props;
@@ -205,7 +196,6 @@ export default function MobileBottomNav() {
                                     homeActive ? 'page' : undefined
                                 }
                             >
-                                {homeActive ? <ActiveIndicator /> : null}
                                 <span className={iconWell}>
                                     <HomeMark className={ICON} />
                                 </span>
@@ -221,7 +211,6 @@ export default function MobileBottomNav() {
                                 aria-expanded={searchOpen}
                                 aria-controls="mobile-nav-search-suggestions"
                             >
-                                {searchActive ? <ActiveIndicator /> : null}
                                 <span className={iconWell}>
                                     <SearchMark className={ICON} />
                                 </span>
@@ -238,7 +227,6 @@ export default function MobileBottomNav() {
                                     exploreActive ? 'page' : undefined
                                 }
                             >
-                                {exploreActive ? <ActiveIndicator /> : null}
                                 <span className={iconWell}>
                                     <MapMark className={ICON} />
                                 </span>
@@ -255,7 +243,6 @@ export default function MobileBottomNav() {
                                     nyukiActive ? 'page' : undefined
                                 }
                             >
-                                {nyukiActive ? <ActiveIndicator /> : null}
                                 <span className={iconWell}>
                                     <NyukiMark className="h-[1.5rem] w-[1.5rem]" />
                                 </span>
