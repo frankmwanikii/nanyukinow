@@ -8,9 +8,9 @@ import { listingGalleryItems } from '@/utils/listingGalleryItems';
 import { plainText } from '@/utils/plainText';
 
 const primaryBtn =
-    'inline-flex items-center justify-center gap-1.5 rounded-full bg-mustard px-3.5 py-2.5 text-xs font-bold text-olive-950 shadow-lift transition hover:bg-white sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm';
+    'nn-press inline-flex items-center justify-center gap-1.5 rounded-full bg-mustard px-3.5 py-2.5 text-xs font-bold text-olive-950 shadow-lift hover:bg-white sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm';
 const secondaryBtn =
-    'inline-flex items-center justify-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-3.5 py-2.5 text-xs font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md transition hover:border-white/50 hover:bg-white hover:text-olive-950 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm';
+    'nn-press inline-flex items-center justify-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-3.5 py-2.5 text-xs font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md hover:border-white/50 hover:bg-white hover:text-olive-950 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm';
 
 function actionUrl(listing) {
     return (

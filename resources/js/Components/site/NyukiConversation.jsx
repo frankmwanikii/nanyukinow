@@ -84,7 +84,7 @@ export default function NyukiConversation({ messages, prompts, onAsk, busy, comp
                                             type="button"
                                             onClick={() => askFromConversation(prompt)}
                                             disabled={busy}
-                                            className="group flex h-full min-h-12 w-full items-center gap-2.5 rounded-2xl border border-olive-200/70 bg-white px-3 py-2 text-left text-sm font-medium leading-snug text-olive-900 transition hover:border-olive-400 hover:bg-olive-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-600 disabled:opacity-60"
+                                            className="nn-press group flex h-full min-h-12 w-full items-center gap-2.5 rounded-2xl border border-olive-200/70 bg-white px-3 py-2 text-left text-sm font-medium leading-snug text-olive-900 hover:border-olive-400 hover:bg-olive-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-600 disabled:opacity-60"
                                         >
                                             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-olive-50 text-olive-700 group-hover:bg-olive-100">
                                                 <PromptIcon className="h-4 w-4" />

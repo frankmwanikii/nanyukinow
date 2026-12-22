@@ -46,6 +46,94 @@
     }
 }
 
+/* ── Premium micro-interactions (public site) ── */
+@keyframes nn-page-enter {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@layer components {
+    @media (prefers-reduced-motion: no-preference) {
+        .nn-page-enter {
+            animation: nn-page-enter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        /* Shared ease for taps, hovers, and chrome */
+        .font-sans button:not(:disabled),
+        .font-sans a[href],
+        .font-sans [role='button']:not([aria-disabled='true']),
+        .font-sans summary {
+            transition-property: color, background-color, border-color,
+                opacity, transform, box-shadow, filter, text-decoration-color;
+            transition-duration: 220ms;
+            transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .font-sans button:not(:disabled):active,
+        .font-sans a[href]:active,
+        .font-sans [role='button']:not([aria-disabled='true']):active,
+        .font-sans summary:active {
+            transform: scale(0.97);
+        }
+
+        /* Map chrome should stay still under finger */
+        .leaflet-container button:active,
+        .leaflet-container a:active,
+        .leaflet-bar a:active {
+            transform: none;
+        }
+
+        /* Cards / tiles that should lift on hover */
+        .nn-lift {
+            transition:
+                transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .nn-lift:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 36px -14px rgba(28, 23, 18, 0.28);
+        }
+
+        .nn-lift:active {
+            transform: translateY(-1px) scale(0.995);
+        }
+
+        /* Dock / FAB / sticky CTA pills */
+        .nn-press {
+            transition:
+                transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .nn-press:active {
+            transform: scale(0.94);
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nn-page-enter,
+    .nn-lift,
+    .nn-press {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
+}
+
 @keyframes nn-flip-in {
     from {
         opacity: 0;
@@ -567,8 +655,10 @@ input[type='search']::-ms-clear {
     left: 0;
     z-index: 1031;
     width: 100%;
-    height: 3px;
+    height: 2.5px;
     background: #f2b82e;
+    box-shadow: 0 0 12px rgba(242, 184, 46, 0.55);
+    transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #nprogress .peg {

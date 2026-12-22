@@ -27,7 +27,7 @@ const FALLBACK_MORE_KEYS = ['services', 'shopping', 'properties', 'events'];
 
 /** Quiet linen CTA; mustard on hover. Keeps the nav action clear without a loud promo brick. */
 const LIST_WITH_US_CLASS =
-    'inline-flex min-h-9 items-center justify-center rounded-md bg-earth-sand px-3.5 text-[13px] font-medium tracking-[0.02em] text-earth-dusk shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_8px_18px_-10px_rgba(0,0,0,0.45)] transition duration-200 hover:bg-mustard hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_18px_-10px_rgba(0,0,0,0.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mustard';
+    'nn-press inline-flex min-h-9 items-center justify-center rounded-md bg-earth-sand px-3.5 text-[13px] font-medium tracking-[0.02em] text-earth-dusk shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_8px_18px_-10px_rgba(0,0,0,0.45)] hover:bg-mustard hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_18px_-10px_rgba(0,0,0,0.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mustard';
 
 function buildDropdownItems(categories) {
     const byKey = Object.fromEntries(

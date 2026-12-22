@@ -189,7 +189,7 @@ export default function PortfolioPage({ listing }) {
                         {pageItems.map((piece) => (
                             <li
                                 key={piece.id}
-                                className="group flex w-full flex-col overflow-hidden rounded-2xl border border-olive-200/70 bg-white shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift"
+                                className="nn-lift group flex w-full flex-col overflow-hidden rounded-2xl border border-olive-200/70 bg-white shadow-soft"
                             >
                                 <div className="relative overflow-hidden bg-olive-100">
                                     {piece.images.length ? (

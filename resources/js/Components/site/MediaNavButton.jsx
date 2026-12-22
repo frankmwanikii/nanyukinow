@@ -23,7 +23,7 @@ export default function MediaNavButton({
                 e.preventDefault();
                 onMouseDown?.(e);
             }}
-            className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-olive-900/12 bg-white text-olive-900 shadow-sm transition hover:border-olive-900/25 hover:bg-olive-50 disabled:pointer-events-none disabled:opacity-35 ${className}`}
+            className={`nn-press inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-olive-900/12 bg-white text-olive-900 shadow-sm hover:border-olive-900/25 hover:bg-olive-50 disabled:pointer-events-none disabled:opacity-35 ${className}`}
         >
             <svg
                 viewBox="0 0 24 24"

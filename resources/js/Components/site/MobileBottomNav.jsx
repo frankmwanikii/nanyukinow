@@ -92,7 +92,7 @@ export default function MobileBottomNav() {
     const nyukiActive = path.startsWith('/nyuki');
 
     const itemClass = (active) =>
-        `relative flex h-11 w-full items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard/70 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${
+        `nn-press relative flex h-11 w-full items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard/70 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${
             active ? 'text-mustard' : 'text-white/90 hover:text-white'
         }`;
 
@@ -252,7 +252,7 @@ export default function MobileBottomNav() {
 
                     <Link
                         href={addHref}
-                        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-mustard text-olive-950 shadow-[0_10px_24px_rgba(28,23,18,0.3)] ring-1 ring-white/35 transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${
+                        className={`nn-press flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-mustard text-olive-950 shadow-[0_10px_24px_rgba(28,23,18,0.3)] ring-1 ring-white/35 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${
                             addActive ? 'brightness-105' : ''
                         }`}
                         aria-label="Add listing"

@@ -22,7 +22,7 @@ export default function ListingVisit({
                     <div className="mx-auto flex max-w-site items-center gap-3 px-4 py-3 sm:px-6">
                         <Link
                             href={backHref}
-                            className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-mustard px-4 py-2.5 text-sm font-bold text-earth-dusk shadow-sm transition hover:bg-olive-900 hover:text-white hover:shadow-md sm:px-5"
+                            className="nn-press group inline-flex shrink-0 items-center gap-2 rounded-full bg-mustard px-4 py-2.5 text-sm font-bold text-earth-dusk shadow-sm hover:bg-olive-900 hover:text-white hover:shadow-md sm:px-5"
                         >
                             <ArrowLeft
                                 className="h-4 w-4 transition group-hover:-translate-x-0.5"

@@ -36,7 +36,7 @@ export default function CloseButton({
             type="button"
             onClick={onClick}
             aria-label={label}
-            className={`inline-flex ${dims.button} shrink-0 items-center justify-center border transition ${toneClass} ${className}`.trim()}
+            className={`nn-press inline-flex ${dims.button} shrink-0 items-center justify-center border ${toneClass} ${className}`.trim()}
         >
             <CloseMark className={dims.icon} />
         </button>

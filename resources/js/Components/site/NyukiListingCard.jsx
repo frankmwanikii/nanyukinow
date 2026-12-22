@@ -43,12 +43,12 @@ export default function NyukiListingCard({ listing, showPhotos = false }) {
         .join(' · ');
 
     return (
-        <div className="flex h-full min-w-0 flex-col rounded-2xl border border-olive-200/80 bg-white">
+        <div className="nn-lift flex h-full min-w-0 flex-col rounded-2xl border border-olive-200/80 bg-white">
             <Link
                 href={href}
                 prefetch
                 onClick={() => trackAnalyticsEvent('Nyuki Listing Opened')}
-                className="group flex min-w-0 flex-1 items-stretch rounded-xl p-1.5 transition hover:bg-olive-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-600"
+                className="group flex min-w-0 flex-1 items-stretch rounded-xl p-1.5 hover:bg-olive-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-600"
             >
                 {!hasGallery && <div className="relative min-h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-olive-50">
                     {cover ? (

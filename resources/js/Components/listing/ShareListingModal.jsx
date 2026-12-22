@@ -388,7 +388,7 @@ export default function ShareListingModal({ open, onClose, listing }) {
                             className="group flex flex-col items-center gap-2 text-center"
                         >
                             <span
-                                className={`flex h-14 w-14 items-center justify-center rounded-full text-white shadow-soft transition group-hover:scale-105 sm:h-16 sm:w-16 ${item.bg}`}
+                                className={`nn-press flex h-14 w-14 items-center justify-center rounded-full text-white shadow-soft motion-safe:transition motion-safe:duration-300 motion-safe:group-hover:scale-105 sm:h-16 sm:w-16 ${item.bg}`}
                             >
                                 <Icon className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={1.75} />
                             </span>

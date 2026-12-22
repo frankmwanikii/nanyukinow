@@ -9,14 +9,14 @@ export default function StoryCard({
     return (
         <Link
             href={`/stories/${article.slug}`}
-            className={`group flex h-full flex-col overflow-hidden rounded-xl border border-olive-200/90 bg-white transition hover:border-olive-300 ${className}`}
+            className={`nn-lift group flex h-full flex-col overflow-hidden rounded-xl border border-olive-200/90 bg-white hover:border-olive-300 ${className}`}
             data-category={article.categorySlug || article.category || ''}
             data-views={article.views ?? 0}
             data-date={article.publishedAt || ''}
             data-featured={article.isFeatured ? '1' : '0'}
         >
             <div
-                className={`bg-cover bg-center ${
+                className={`overflow-hidden bg-cover bg-center motion-safe:transition motion-safe:duration-700 motion-safe:ease-out motion-safe:group-hover:scale-[1.04] ${
                     compact ? 'h-40' : 'h-[12.5rem] sm:h-[13.5rem]'
                 }`}
                 style={{

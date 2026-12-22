@@ -3,6 +3,7 @@ import { lazy, Suspense } from 'react';
 import Navbar from '@/Components/site/Navbar';
 import Footer from '@/Components/site/Footer';
 import LocationSoftAsk from '@/Components/site/LocationSoftAsk';
+import SoftPageEnter from '@/Components/site/SoftPageEnter';
 import SuccessToastHost from '@/Components/site/SuccessToast';
 import {
     absoluteUrl,
@@ -131,7 +132,9 @@ export default function SiteLayout({
                 {hideNav ? null : (
                     <Navbar compact={compactNav} solid={solidNav} />
                 )}
-                <main>{children}</main>
+                <main>
+                    <SoftPageEnter>{children}</SoftPageEnter>
+                </main>
                 {hideFooter ? null : <Footer />}
             </div>
             {hideBottomNav ? null : (

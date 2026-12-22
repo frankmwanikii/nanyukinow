@@ -230,7 +230,7 @@ export default function ListingCard({
 
     return (
         <article
-            className={`group flex h-full min-w-0 max-w-full flex-col overflow-hidden rounded-2xl border border-olive-900/15 bg-white ${
+            className={`nn-lift group flex h-full min-w-0 max-w-full flex-col overflow-hidden rounded-2xl border border-olive-900/15 bg-white ${
                 featured ? 'border-olive-900/25' : ''
             } ${className}`}
             aria-hidden={inert ? true : undefined}

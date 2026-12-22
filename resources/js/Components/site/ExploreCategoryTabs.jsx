@@ -78,7 +78,7 @@ function TabButton({ active, label, icon: Icon, onClick, pillId }) {
             type="button"
             onClick={onClick}
             aria-current={active ? 'true' : undefined}
-            className={`relative flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3.5 py-2 text-[13px] font-semibold transition sm:min-h-11 sm:px-4 ${
+            className={`nn-press relative flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3.5 py-2 text-[13px] font-semibold sm:min-h-11 sm:px-4 ${
                 active
                     ? 'text-earth-dusk'
                     : 'text-earth-dusk/90 hover:text-earth-dusk'
