@@ -102,7 +102,9 @@ export default function MobileBottomNav() {
 
     const itemClass = (active) =>
         `relative flex h-11 w-full items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard/70 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${
-            active ? 'text-mustard' : 'text-white/90 hover:text-white'
+            active
+                ? 'text-mustard drop-shadow-[0_1px_2px_rgba(28,23,18,0.35)]'
+                : 'text-olive-900 drop-shadow-[0_1px_2px_rgba(243,241,236,0.9)] hover:text-olive-950'
         }`;
 
     const iconWell =
@@ -194,7 +196,7 @@ export default function MobileBottomNav() {
                             'max(0.75rem, env(safe-area-inset-bottom, 0px))',
                     }}
                 >
-                    <ul className="grid min-w-0 flex-1 grid-cols-4 items-center rounded-full bg-olive-800 px-1.5 py-1 shadow-[0_10px_28px_rgba(28,23,18,0.28)]">
+                    <ul className="grid min-w-0 flex-1 grid-cols-4 items-center">
                         <li className="min-w-0">
                             <Link
                                 href={route('home')}

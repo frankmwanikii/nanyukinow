@@ -274,8 +274,8 @@ function ExploreContent({
                     }
                     className={`inline-flex h-8 items-center justify-center gap-1 rounded-full px-2.5 text-[13px] font-semibold transition lg:hidden ${
                         mobilePanel === 'filters'
-                            ? 'bg-olive-600 text-white'
-                            : 'border border-olive-200/80 bg-transparent text-olive-800 hover:border-olive-400'
+                            ? 'border border-olive-600 bg-olive-600 text-white'
+                            : 'border border-olive-200 bg-olive-100 text-olive-800 hover:border-olive-300 hover:bg-olive-100/90'
                     }`}
                     aria-label="Filters"
                     aria-pressed={mobilePanel === 'filters'}
@@ -317,7 +317,7 @@ function ExploreContent({
                     type="button"
                     disabled={safePage <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-olive-200/80 bg-transparent text-olive-700 transition hover:border-olive-400 disabled:cursor-not-allowed disabled:opacity-35"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-olive-200 bg-olive-100 text-olive-800 transition hover:border-olive-300 hover:bg-olive-100/90 disabled:cursor-not-allowed disabled:opacity-35"
                     aria-label="Previous page"
                     title="Previous page"
                 >
@@ -329,7 +329,7 @@ function ExploreContent({
                     onClick={() =>
                         setPage((p) => Math.min(totalPages, p + 1))
                     }
-                    className="flex h-8 w-8 items-center justify-center rounded-full border border-olive-200/80 bg-transparent text-olive-700 transition hover:border-olive-400 disabled:cursor-not-allowed disabled:opacity-35"
+                    className="flex h-8 w-8 items-center justify-center rounded-full border border-olive-200 bg-olive-100 text-olive-800 transition hover:border-olive-300 hover:bg-olive-100/90 disabled:cursor-not-allowed disabled:opacity-35"
                     aria-label="Next page"
                     title="Next page"
                 >
@@ -341,7 +341,7 @@ function ExploreContent({
                     className={`flex h-8 w-8 items-center justify-center rounded-full border transition ${
                         mapOpen
                             ? 'border-mustard bg-mustard text-olive-950'
-                            : 'border-olive-200/80 bg-transparent text-olive-700 hover:border-olive-400'
+                            : 'border-olive-200 bg-olive-100 text-olive-800 hover:border-olive-300 hover:bg-olive-100/90'
                     }`}
                     aria-label={mapOpen ? 'Hide map' : 'Show map'}
                     title={
@@ -360,6 +360,7 @@ function ExploreContent({
                 <ExploreCategoryTabs
                     categoryKey={categoryKey}
                     onCategoryChange={handleCategoryChange}
+                    pillId="explore-category-pill-desktop"
                 />
             </div>
 
@@ -394,6 +395,7 @@ function ExploreContent({
                             <ExploreCategoryTabs
                                 categoryKey={categoryKey}
                                 onCategoryChange={handleCategoryChange}
+                                pillId="explore-category-pill-mobile"
                             />
                         </div>
 
