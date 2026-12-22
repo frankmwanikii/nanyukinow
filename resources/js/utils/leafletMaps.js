@@ -1,6 +1,7 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {
+    exploreDotDataUrl,
     listingTitleMarkerDataUrl,
     listingTitleMarkerMetrics,
     mapPinDataUrl,
@@ -23,6 +24,7 @@ export function leafletPinIcon({
     active = false,
     teardrop = false,
     title = '',
+    explore = false,
 } = {}) {
     if (teardrop && title) {
         const m = listingTitleMarkerMetrics(title);
@@ -36,11 +38,34 @@ export function leafletPinIcon({
         });
     }
 
+    if (explore) {
+        if (active && title) {
+            const m = listingTitleMarkerMetrics(title);
+            return L.icon({
+                iconUrl: listingTitleMarkerDataUrl(title),
+                iconSize: [m.width, m.height],
+                iconAnchor: [Math.round(m.width / 2), m.height - 2],
+                popupAnchor: [0, -(m.height - 8)],
+                className: 'nn-leaflet-pin nn-leaflet-explore-active',
+                alt: truncateMapLabel(title),
+            });
+        }
+
+        const size = active ? 22 : 16;
+        return L.icon({
+            iconUrl: exploreDotDataUrl({ active }),
+            iconSize: [size, size],
+            iconAnchor: [size / 2, size / 2],
+            className: 'nn-leaflet-pin nn-leaflet-explore-dot',
+            alt: truncateMapLabel(title || 'Place'),
+        });
+    }
+
     const size = [40, 48];
     const anchor = [20, 44];
 
     return L.icon({
-        // teardrop = listing/directions (mustard); else explore (olive / mustard when active).
+        // teardrop = listing/directions (mustard); else legacy pin.
         iconUrl: teardrop
             ? mapPinDataUrl({ fill: '#f2b82e' })
             : mapPinDataUrl({ active }),
@@ -51,7 +76,10 @@ export function leafletPinIcon({
     });
 }
 
-export function createOsmMap(container, { center = NANYUKI, zoom = 13 } = {}) {
+export function createOsmMap(
+    container,
+    { center = NANYUKI, zoom = 13, zoomControl = true } = {},
+) {
     const map = L.map(container, {
         center: [center.lat, center.lng],
         zoom,
@@ -60,13 +88,15 @@ export function createOsmMap(container, { center = NANYUKI, zoom = 13 } = {}) {
         preferCanvas: true,
     });
 
-    L.control
-        .zoom({
-            position: 'bottomright',
-            zoomInTitle: 'Zoom in',
-            zoomOutTitle: 'Zoom out',
-        })
-        .addTo(map);
+    if (zoomControl) {
+        L.control
+            .zoom({
+                position: 'bottomright',
+                zoomInTitle: 'Zoom in',
+                zoomOutTitle: 'Zoom out',
+            })
+            .addTo(map);
+    }
 
     L.tileLayer(ESRI_STREET, {
         attribution: ESRI_ATTR,

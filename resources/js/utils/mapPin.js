@@ -27,18 +27,110 @@ const BRAND_MARK_DATA_URI =
     'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAGqUlEQVR42tWXyY9U1xXGf/e+oV4NPQ8MDXQzNLMZDAY7iSMwxIptLC+wha04DmGRRf6CbKIsknWW3kSK4gxKHLCTWFaCIoyJQ2xHIDBT3A00xhh6qp6qq6te1RvuyaLosZpOY69yV6XSO/d855z7nfMdxUOe5StbpL6xhlQmgePaKBRhGOEXyly92KMe9r5FGbQsbZCOdctoWdJAMuWitAIBmXmJAhEo+wHD2RwfnbmivjKA2vqMbH10DctXNKO0IopijDHTnuc5Wmts2wIF2f5Rzpy8oL4UgNXr22T77nU4jk0QhJWP1eIyLFJB6Dg2IsJbv3lfPRSArY+uk83bOwiCEDGyaMfzAVFKkfAc3vzlqXkv0XP/2LJjrWzZ0UG5FIBZOGqlQC+AbdLWLwYcOXZQ/ieA9jXLZMvO1ZT8oGKs5nMoaAWWhnKoKARqQRCVd6EeCGIWgO17OgmDEDVPZbSCIIKJwKIYWowWFZuXh+xfX2aivDgQ5VLA4df2zwJhT/7Y840tkvAcgnJYlXZLQSFQtDXEvLRzmNjAmRu1PNYuLKsz3B2NuDlkk3YFETAPYolUPzsFUNeQkQPPPVah2Jwz6byzNeCnz94lkywBMf3jGf54sY2uAYsnVgec6kqQzWuUgpQrs/rEZPniGBzLoB2X4796T02VoH3tMmzHmqLPTKNypGitMfz42/1cHcgwmHfJ+Tb1XoGn1g/Tn7P58JbLvvUR61oinlwXUI6EWCr2k/f4gWJtS8izW338YM4bWLK8kTiKq1kpYFD86MA9evoUr/+jiVRCKhcrwXNi6lOKz4c1/8la/HBfnqc3+RzcGGFpIYxnskR4YXuJ64MOUTSdad3YXCfpmiRxbJhZektBvqx5cec4nUsC/mYeIbGqnr5RF8cGpRW5kmJgJKZtdZI+yfDzkyku99rcHrE59EhI2jWEMUyUNfs7C2iJOH/HI2XHHH7tKQHQdY0ZbEvPSr9SUIoU7Y0Rr+7q509dS7ndpymXoSubJqGF2Fg0JA2eIwShYdv+VjI1Lq1paEgEnOp22LcBGtOCYwmHtvr8+XISxxKE6fLodNqr5jtCaBTf35PFD+Gtc0mGrw4CcH2ilijWiCiaUmWaag35oZCbHw1x817M+1+kcFOagWHhnzcUrXUWr+yaoC9ncak3RdqRCkvux6sd167iezHQ7FxR4usbxjh+sYWhvCbT4FDom+BSt8VYKYFSQiZRZlVjSKkEQzfGWLq5Hn95C7fTS2nflGHMh8+yMd9cM87xT9IkbMFMhSiT/lQVVZVWvLprkOFxi5Of1pJJQ+e+VXTubSU7YdHVn8KxYpQ2bGgtIkrRtqMZDCQthR3HiEBiSS2v7MrzSa/HjWySpGOYQzR0GIZzolfsXuWztSPP25eayJUsdGy4d3mYyDdoR3H+TgqthDCCbcvypD0h25NnsHuM2+cGGfh0jN4bBdqiYfa2F3jzQh1pN8YYNTPMis9CoTxVD7kP4vC2IUZyHqe66/EcAyiGbue4+XEfLoaLdzMMjqeJxWZNS5GNzUXGczGpepfdL2zCS7sYpfjB10Y4ec2jf9zBteY2pvsAbnXfVXFssDT4oWJDq8/2lTnevVLHSMGeMrQdjePZuDYMTWj+dauBpGNACU9vHAOtiIOYz/59h4GRmOe3FfEcxdtXGqn1YuI5qT/xxoxOWCyUsCxNGCsObMxTChzeu16L5xgmu7NIZb4bAc8R/nqtht4xlzCCx9tzbGsrUfAVX9zMsyIT8J1dw7x+tgFjqke21np2J8z2jyLKpj4Z8uSaIqevN9Cbc0lYpkp9iVT6+eCEQ89wC7blkC8nObo3S9IV3ITFT54Z4N1rNVzu9UgnZNZwEhEsW8+ehhc+7lZLOlbKE+0+dV7IO1fqcG3BPECxiShsbTjbk2F1U0RdYoT1rT4/OxRR62mu9Gb43flG6j1DXD3fOPHGaVU1jvvvZjEdKX7xYTOfj7okHamizEyqOhac7bEZmajh6OPjtGYcmtMBf+9q4bfnmki71ZQTkYpgfZAmfP7lfRIaSNqykPCdRVs/VNgW1Hshpcgi51uk3EruZB6N+Jfff6AWFKUvHzsofjGoaP9FgjACsVEoJdh6fkFijPDOHz5Qi1LFR459S/xiGa0Xr4ZntpjFOl9wLzhy7KCUS+GUtP6yshyoSvuiN6PD390vSlV2v4deTARsx1pwKVn0bvjS0YMiYoijGGOmN8LptMusFmvbFid+ffqr74bznRe/V1EyItM0Vfcn6Ex+/9+c/wLSBfjJbXkqVAAAAABJRU5ErkJggg==';
 
 /**
- * Hide Google lodging/business POIs so they do not cover our listing marker.
+ * Exploration-first Google basemap (Airbnb / local-discovery pattern).
+ * Soft highland sand + olive water, muted roads, almost no POI chrome
+ * so our pins and sheets stay the hero.
  * @type {Array<object>}
  */
-export const LISTING_MAP_STYLES = [
-    { featureType: 'poi.business', stylers: [{ visibility: 'off' }] },
-    { featureType: 'poi.attraction', stylers: [{ visibility: 'off' }] },
+export const EXPLORE_MAP_STYLES = [
+    { elementType: 'geometry', stylers: [{ color: '#ebe6dc' }] },
+    { elementType: 'labels.text.fill', stylers: [{ color: '#5c6350' }] },
+    { elementType: 'labels.text.stroke', stylers: [{ color: '#ebe6dc' }] },
     {
-        featureType: 'poi',
+        featureType: 'administrative',
+        elementType: 'geometry.stroke',
+        stylers: [{ color: '#c8cbb8' }],
+    },
+    {
+        featureType: 'administrative.land_parcel',
+        stylers: [{ visibility: 'off' }],
+    },
+    {
+        featureType: 'administrative.neighborhood',
+        stylers: [{ visibility: 'off' }],
+    },
+    { featureType: 'poi', stylers: [{ visibility: 'off' }] },
+    {
+        featureType: 'poi.park',
+        elementType: 'geometry',
+        stylers: [{ visibility: 'on' }, { color: '#d5dbc6' }],
+    },
+    {
+        featureType: 'poi.park',
+        elementType: 'labels.text.fill',
+        stylers: [{ color: '#6a7358' }],
+    },
+    {
+        featureType: 'road',
+        elementType: 'geometry',
+        stylers: [{ color: '#f7f4ee' }],
+    },
+    {
+        featureType: 'road',
+        elementType: 'geometry.stroke',
+        stylers: [{ color: '#d9d3c4' }],
+    },
+    {
+        featureType: 'road',
         elementType: 'labels.icon',
         stylers: [{ visibility: 'off' }],
     },
+    {
+        featureType: 'road.highway',
+        elementType: 'geometry',
+        stylers: [{ color: '#efe4c4' }],
+    },
+    {
+        featureType: 'road.highway',
+        elementType: 'geometry.stroke',
+        stylers: [{ color: '#dccfa8' }],
+    },
+    {
+        featureType: 'road.local',
+        elementType: 'labels',
+        stylers: [{ visibility: 'off' }],
+    },
+    { featureType: 'transit', stylers: [{ visibility: 'off' }] },
+    {
+        featureType: 'water',
+        elementType: 'geometry',
+        stylers: [{ color: '#c4d2c6' }],
+    },
+    {
+        featureType: 'water',
+        elementType: 'labels.text.fill',
+        stylers: [{ color: '#6f7f72' }],
+    },
 ];
+
+/**
+ * Listing detail maps share the exploration palette, still hide competing POIs.
+ * @type {Array<object>}
+ */
+export const LISTING_MAP_STYLES = EXPLORE_MAP_STYLES;
+
+/** Keep Explore fits inside the highland corridor (avoids world zoom on bad rows). */
+export const EXPLORE_BOUNDS = {
+    minLat: -4.8,
+    maxLat: 5.2,
+    minLng: 33.2,
+    maxLng: 42.8,
+};
+
+/**
+ * @param {number} lat
+ * @param {number} lng
+ */
+export function isExploreCoordinate(lat, lng) {
+    return (
+        Number.isFinite(lat) &&
+        Number.isFinite(lng) &&
+        lat >= EXPLORE_BOUNDS.minLat &&
+        lat <= EXPLORE_BOUNDS.maxLat &&
+        lng >= EXPLORE_BOUNDS.minLng &&
+        lng <= EXPLORE_BOUNDS.maxLng
+    );
+}
 
 /**
  * @param {string} title
@@ -148,13 +240,39 @@ export function listingTitleMarkerDataUrl(title) {
 }
 
 /**
+ * Compact discovery dots (inactive) — modern map apps reserve tall pins for selection.
+ * @param {{ active?: boolean }} [options]
+ * @returns {string}
+ */
+export function exploreDotDataUrl({ active = false } = {}) {
+    const size = active ? 22 : 16;
+    const ring = active ? MUSTARD : '#ffffff';
+    const fill = active ? EARTH : OLIVE;
+    const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">` +
+        `<circle cx="${size / 2}" cy="${size / 2}" r="${size / 2 - 1}" fill="${fill}" stroke="${ring}" stroke-width="2"/>` +
+        `</svg>`;
+
+    return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+}
+
+/**
+ * Selected Explore pin: title pill + branded teardrop (Airbnb-style callout).
+ * @param {string} title
+ * @returns {string}
+ */
+export function exploreActiveMarkerDataUrl(title) {
+    return listingTitleMarkerDataUrl(title);
+}
+
+/**
  * Google Maps Marker icon — branded SVG pin (logo in the head).
  * @param {object} maps google.maps namespace
- * @param {{ active?: boolean, fill?: string, listing?: boolean, title?: string }} [options]
+ * @param {{ active?: boolean, fill?: string, listing?: boolean, title?: string, explore?: boolean }} [options]
  */
 export function googleMapPinIcon(
     maps,
-    { active = false, fill, listing = false, title = '' } = {},
+    { active = false, fill, listing = false, title = '', explore = false } = {},
 ) {
     if (listing && title) {
         const m = listingTitleMarkerMetrics(title);
@@ -165,7 +283,25 @@ export function googleMapPinIcon(
         };
     }
 
-    // Listing / form / explore pins: mustard for contrast on light tiles.
+    if (explore) {
+        if (active && title) {
+            const m = listingTitleMarkerMetrics(title);
+            return {
+                url: exploreActiveMarkerDataUrl(title),
+                scaledSize: new maps.Size(m.width, m.height),
+                anchor: new maps.Point(Math.round(m.width / 2), m.height - 2),
+            };
+        }
+
+        const size = active ? 22 : 16;
+        return {
+            url: exploreDotDataUrl({ active }),
+            scaledSize: new maps.Size(size, size),
+            anchor: new maps.Point(size / 2, size / 2),
+        };
+    }
+
+    // Listing / form pins: mustard for contrast on light tiles.
     const color = fill || (listing || active ? BRAND_PIN : OLIVE);
 
     return {

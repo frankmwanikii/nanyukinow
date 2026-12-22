@@ -492,8 +492,8 @@ function ExploreContent({
                         onClose={closeMap}
                         onSelect={(id) => {
                             setActiveId(id);
-                            setMobilePanel('list');
                         }}
+                        onDismissSelection={() => setActiveId(null)}
                     />
                 </div>
             </div>

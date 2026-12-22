@@ -354,6 +354,25 @@ input[type='search']::-ms-clear {
     filter: drop-shadow(0 2px 3px rgba(28, 23, 18, 0.28));
 }
 
+/* Explore: warm, exploration-first tiles (Leaflet / Esri) */
+.nn-explore-map .leaflet-tile-pane {
+    filter: saturate(0.88) brightness(1.03) sepia(0.06);
+}
+
+.nn-explore-map .leaflet-control-attribution {
+    margin: 0 0 0.35rem 0.35rem !important;
+    border-radius: 9999px !important;
+    overflow: hidden;
+}
+
+.nn-explore-map .nn-leaflet-explore-dot {
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nn-explore-map .nn-leaflet-explore-active {
+    filter: drop-shadow(0 6px 12px rgba(28, 23, 18, 0.32));
+}
+
 /* Rich text editor — restore lists (Tailwind Preflight zeros them) + content chrome */
 @layer components {
     /* Custom chevron only — kill the native select arrow (avoids double caret). */
