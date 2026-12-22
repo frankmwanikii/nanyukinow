@@ -173,6 +173,45 @@ class Story extends Model
     }
 
     /**
+     * Prefer stories in the same category, then fill with the latest others.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function related(int $limit = 3): array
+    {
+        $related = static::query()
+            ->published()
+            ->with('storyCategory')
+            ->whereKeyNot($this->id)
+            ->when(
+                $this->story_category_id,
+                fn (Builder $query) => $query->where('story_category_id', $this->story_category_id),
+                fn (Builder $query) => $query->where('category', $this->category),
+            )
+            ->orderByDesc('published_at')
+            ->limit($limit)
+            ->get();
+
+        if ($related->count() < $limit) {
+            $extra = static::query()
+                ->published()
+                ->with('storyCategory')
+                ->whereKeyNot($this->id)
+                ->whereNotIn('id', $related->pluck('id')->all())
+                ->orderByDesc('published_at')
+                ->limit($limit - $related->count())
+                ->get();
+
+            $related = $related->concat($extra);
+        }
+
+        return $related
+            ->map(fn (Story $story) => $story->toPublicArray())
+            ->values()
+            ->all();
+    }
+
+    /**
      * @return array{
      *     id: int,
      *     slug: string,

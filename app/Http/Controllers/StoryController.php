@@ -42,6 +42,7 @@ class StoryController extends Controller
             'categories' => $categories,
             'category' => $category,
             'q' => $q,
+            'popular' => Story::popular(5),
             'page' => SitePage::findBySlug('stories')?->toPublicArray(),
         ]);
     }
@@ -71,6 +72,7 @@ class StoryController extends Controller
         return Inertia::render('Stories/Show', [
             'article' => $story->toPublicArray(),
             'popular' => Story::popular(5, $story->id),
+            'related' => $story->related(3),
             'adjacent' => $story->adjacent(),
             'categories' => $categories,
         ]);

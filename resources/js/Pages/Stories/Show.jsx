@@ -11,6 +11,7 @@ import {
 import ShareListingModal from '@/Components/listing/ShareListingModal';
 import { useMemo, useState } from 'react';
 import SiteLayout from '@/Layouts/SiteLayout';
+import StoryCard from '@/Components/site/StoryCard';
 import { formatArticleDate } from '@/utils/formatArticleDate';
 
 const panelClass =
@@ -244,6 +245,7 @@ function NavCard({ story, direction }) {
 export default function StoryShow({
     article = null,
     popular = [],
+    related = [],
     adjacent = { prev: null, next: null },
     categories = [],
 }) {
@@ -473,6 +475,22 @@ export default function StoryShow({
                         </div>
                     </aside>
                 </div>
+
+                {related.length > 0 ? (
+                    <section
+                        className="mx-auto mt-12 max-w-site px-4 sm:mt-14 sm:px-6"
+                        aria-label="Related stories"
+                    >
+                        <h2 className="font-display text-2xl font-semibold text-earth-dusk">
+                            Related stories
+                        </h2>
+                        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                            {related.map((item) => (
+                                <StoryCard key={item.id} article={item} />
+                            ))}
+                        </div>
+                    </section>
+                ) : null}
             </section>
         </SiteLayout>
     );

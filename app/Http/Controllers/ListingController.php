@@ -403,16 +403,16 @@ class ListingController extends Controller
             ->featured()
             ->with('storyCategory')
             ->orderByDesc('published_at')
-            ->limit(4)
+            ->limit(6)
             ->get();
 
-        if ($featured->count() < 4) {
+        if ($featured->count() < 6) {
             $extra = Story::query()
                 ->published()
                 ->with('storyCategory')
                 ->whereNotIn('id', $featured->pluck('id')->all())
                 ->orderByDesc('published_at')
-                ->limit(4 - $featured->count())
+                ->limit(6 - $featured->count())
                 ->get();
             $featured = $featured->concat($extra);
         }

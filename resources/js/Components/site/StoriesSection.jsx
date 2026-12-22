@@ -4,30 +4,27 @@ import StoryCard from '@/Components/site/StoryCard';
 import { ForwardMark } from '@/Components/site/Mark';
 
 export default function StoriesSection({ stories = [] }) {
-    const items = stories.slice(0, 4);
+    const items = stories.slice(0, 6);
 
-    if (!items.length) return null;
+    if (!items.length) {
+        return null;
+    }
+
+    const [lead, ...rest] = items;
 
     return (
         <section
             id="stories"
-            className="relative z-10 overflow-hidden py-14 sm:py-20"
-            style={{
-                backgroundImage: "url('/images/stories/shopping-hero.webp')",
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-            }}
+            className="relative z-10 bg-earth-sand py-14 sm:py-20"
         >
-            <div className="absolute inset-0 bg-earth-dusk/80" />
-
-            <div className="relative mx-auto max-w-site">
+            <div className="mx-auto max-w-site px-4 sm:px-6">
                 <Reveal>
-                    <header className="flex items-end justify-between gap-3 px-4 sm:px-6">
+                    <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                         <div className="min-w-0 flex-1">
-                            <h2 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+                            <h2 className="font-display text-3xl font-semibold tracking-tight text-earth-dusk sm:text-4xl">
                                 Latest stories
                             </h2>
-                            <p className="mt-2 max-w-md text-[15px] leading-relaxed text-white/70 sm:text-base">
+                            <p className="mt-2 max-w-md text-[15px] leading-relaxed text-olive-700 sm:text-base">
                                 Guides and local tips from around Nanyuki.
                             </p>
                         </div>
@@ -41,22 +38,28 @@ export default function StoriesSection({ stories = [] }) {
                     </header>
                 </Reveal>
 
-                <div
-                    className="mt-8 grid grid-cols-1 gap-4 px-4 sm:grid-cols-2 sm:gap-5 sm:px-6 lg:grid-cols-4"
-                    aria-label="Latest stories"
-                >
-                    {items.map((article) => (
+                <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(18rem,0.9fr)] lg:items-stretch lg:gap-8">
+                    <StoryCard
+                        article={lead}
+                        variant="overlay"
+                        featured
+                        className="min-h-[22rem] lg:min-h-full"
+                    />
+
+                    {rest.length > 0 ? (
                         <div
-                            key={article.id}
-                            className="min-w-0"
+                            className="flex min-w-0 flex-col gap-4 rounded-2xl border border-olive-200/80 bg-white p-4 sm:p-5"
+                            aria-label="More latest stories"
                         >
-                            <StoryCard
-                                article={article}
-                                compact
-                                className="h-full bg-white"
-                            />
+                            {rest.map((article) => (
+                                <StoryCard
+                                    key={article.id}
+                                    article={article}
+                                    variant="compact"
+                                />
+                            ))}
                         </div>
-                    ))}
+                    ) : null}
                 </div>
             </div>
         </section>
