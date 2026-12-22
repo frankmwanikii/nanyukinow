@@ -205,7 +205,7 @@ export function renderListingSection(key, listing) {
                                         </p>
                                     ) : null}
                                     {item.description ? (
-                                        <p className="mt-0.5 text-sm text-olive-700 dark:text-olive-300">
+                                        <p className="mt-0.5 text-sm text-earth-dusk/80 dark:text-olive-300">
                                             {item.description}
                                         </p>
                                     ) : null}
@@ -296,13 +296,13 @@ export function renderListingSection(key, listing) {
                                         String(deal.description),
                                     ) ? (
                                         <div
-                                            className="nn-editor mt-1 text-sm text-olive-700 dark:text-olive-300"
+                                            className="nn-editor mt-1 text-sm text-earth-dusk/80 dark:text-olive-300"
                                             dangerouslySetInnerHTML={{
                                                 __html: deal.description,
                                             }}
                                         />
                                     ) : (
-                                        <p className="mt-1 text-sm text-olive-700 dark:text-olive-300">
+                                        <p className="mt-1 text-sm text-earth-dusk/80 dark:text-olive-300">
                                             {deal.description}
                                         </p>
                                     )

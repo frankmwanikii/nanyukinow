@@ -114,7 +114,7 @@ export default function ReportListingModal({ open, onClose, listing, initialReas
 
     return (
         <ListingModal open={open} onClose={onClose} title="Report listing" wide>
-            <p className="mb-5 text-sm leading-relaxed text-olive-600">
+            <p className="mb-5 text-sm leading-relaxed text-earth-dusk/80">
                 Help us keep Nanyuki Now accurate. Report an issue with{' '}
                 <span className="font-semibold text-olive-900">
                     {listing?.title}

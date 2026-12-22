@@ -24,7 +24,7 @@ export default function StoriesSection({ stories = [] }) {
                             <h2 className="font-display text-3xl font-semibold tracking-tight text-earth-dusk sm:text-4xl">
                                 Latest stories
                             </h2>
-                            <p className="mt-2 max-w-md text-[15px] leading-relaxed text-olive-700 sm:text-base">
+                            <p className="mt-2 max-w-md text-[15px] leading-relaxed text-earth-dusk/80 sm:text-base">
                                 Guides and local tips from around Nanyuki.
                             </p>
                         </div>

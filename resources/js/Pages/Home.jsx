@@ -125,7 +125,7 @@ function ListingsSoonPlaceholder({
             </p>
             <p
                 className={`mt-2 text-[15px] leading-relaxed sm:text-base ${
-                    light ? 'text-white/75' : 'text-olive-700'
+                    light ? 'text-white/75' : 'text-earth-dusk/80'
                 }`}
             >
                 Be the first to add one, or keep browsing.
@@ -474,7 +474,7 @@ function HomeContent({
                                 className="mx-auto mt-4 h-1 w-12 rounded-full bg-mustard sm:mt-5"
                                 aria-hidden
                             />
-                            <p className="mx-auto mt-5 max-w-md text-pretty text-base leading-relaxed text-olive-700/90 sm:mt-7 sm:max-w-xl sm:text-lg sm:leading-8 md:max-w-2xl md:text-xl md:leading-9">
+                            <p className="mx-auto mt-5 max-w-md text-pretty text-base leading-relaxed text-earth-dusk/80 sm:mt-7 sm:max-w-xl sm:text-lg sm:leading-8 md:max-w-2xl md:text-xl md:leading-9">
                                 The best of Nanyuki and nearby towns. Places to
                                 eat and stay, experiences, services, and events,
                                 all in one trusted space.

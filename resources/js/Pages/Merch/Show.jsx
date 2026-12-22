@@ -426,7 +426,7 @@ export default function MerchShow({
                         </p>
 
                         {product.description ? (
-                            <p className="mt-5 max-w-prose text-[15px] leading-relaxed text-olive-800">
+                            <p className="mt-5 max-w-prose text-[15px] leading-relaxed text-earth-dusk">
                                 {product.description}
                             </p>
                         ) : null}

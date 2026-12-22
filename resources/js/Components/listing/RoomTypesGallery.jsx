@@ -153,7 +153,7 @@ function RoomTypePanel({ room, onOpenImage, compact = false }) {
         };
     }, [aboutPreview, description, descExpanded, isHtml]);
 
-    const descriptionClassName = `leading-relaxed text-olive-700 ${
+    const descriptionClassName = `leading-relaxed text-earth-dusk ${
         editorial ? 'text-base sm:text-[1.05rem]' : 'text-sm'
     } ${
         descExpanded

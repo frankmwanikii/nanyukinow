@@ -639,7 +639,7 @@ export default function MerchCartDrawer() {
                     {step === 'pending' ? (
                         <div className="py-8 text-center">
                             <div className="mx-auto h-10 w-10 animate-pulse rounded-full bg-mustard" />
-                            <p className="mt-4 text-sm leading-relaxed text-olive-800">
+                            <p className="mt-4 text-sm leading-relaxed text-earth-dusk">
                                 {statusMessage}
                             </p>
                             {orderRef ? (

@@ -78,7 +78,7 @@ export default function LocationSoftAsk() {
                 <div className="space-y-4 px-4 py-4 sm:px-5 sm:py-5">
                     <p
                         id="nn-location-soft-ask-body"
-                        className="text-[15px] leading-relaxed text-olive-700"
+                        className="text-[15px] leading-relaxed text-earth-dusk/80"
                     >
                         Allow location once and we will show how far each place
                         is from you, like{' '}

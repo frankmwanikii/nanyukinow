@@ -89,7 +89,7 @@ export default function StoryComments({ slug }) {
                                     }).format(new Date(comment.createdAt))}
                                 </time>
                             </div>
-                            <p className="mt-2 text-sm leading-relaxed text-olive-800">
+                            <p className="mt-2 text-sm leading-relaxed text-earth-dusk">
                                 {comment.message}
                             </p>
                         </li>

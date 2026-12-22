@@ -229,7 +229,7 @@ export default function ClaimListingModal({ open, onClose, listing }) {
 
     return (
         <ListingModal open={open} onClose={onClose} title="Claim listing" wide>
-            <p className="mb-5 text-sm leading-relaxed text-olive-600">
+            <p className="mb-5 text-sm leading-relaxed text-earth-dusk/80">
                 Tell us why you should manage{' '}
                 <span className="font-semibold text-olive-900">
                     {listing?.title}
@@ -411,7 +411,7 @@ export default function ClaimListingModal({ open, onClose, listing }) {
                         required
                         className="mt-1 h-4 w-4 border-olive-900/30 text-olive-800 focus:ring-0 focus:ring-offset-0"
                     />
-                    <span className="text-sm leading-relaxed text-olive-800">
+                    <span className="text-sm leading-relaxed text-earth-dusk">
                         I confirm that the information and documents I have
                         provided are true and accurate to the best of my
                         knowledge, and that I am authorized to claim this

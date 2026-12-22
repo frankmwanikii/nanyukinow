@@ -23,7 +23,7 @@ function Section({ id, title, children }) {
             <h2 className="font-display text-xl font-semibold tracking-tight text-earth-dusk sm:text-2xl">
                 {title}
             </h2>
-            <div className="mt-4 space-y-4 text-[15px] leading-relaxed text-olive-800 sm:text-base">
+            <div className="mt-4 space-y-4 text-[15px] leading-relaxed text-earth-dusk sm:text-base">
                 {children}
             </div>
         </section>
@@ -108,7 +108,7 @@ export default function Privacy({ page = null }) {
 
             {customBody ? (
                 <div className="bg-earth-sand">
-                    <div className="mx-auto max-w-3xl space-y-4 px-4 py-12 text-[15px] leading-relaxed text-olive-800 sm:px-6 sm:py-16 sm:text-base">
+                    <div className="mx-auto max-w-3xl space-y-4 px-4 py-12 text-[15px] leading-relaxed text-earth-dusk sm:px-6 sm:py-16 sm:text-base">
                         {customBody.split(/\n\s*\n/).map((para) => (
                             <p key={para.slice(0, 48)}>{para}</p>
                         ))}
@@ -232,7 +232,7 @@ export default function Privacy({ page = null }) {
                                     make it more useful for locals and visitors
                                 </li>
                             </ul>
-                            <p className="rounded-xl border border-olive-200/80 bg-olive-50/80 px-4 py-3 text-sm text-olive-800">
+                            <p className="rounded-xl border border-olive-200/80 bg-olive-50/80 px-4 py-3 text-sm text-earth-dusk">
                                 We do not sell your personal information.
                             </p>
                         </Section>

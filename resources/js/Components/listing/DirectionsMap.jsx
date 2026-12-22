@@ -890,7 +890,7 @@ export default function DirectionsMap({ listing }) {
                                 </p>
                             ) : null}
                             {secondary ? (
-                                <p className="mt-1 text-sm leading-relaxed text-olive-600 sm:text-[0.95rem]">
+                                <p className="mt-1 text-sm leading-relaxed text-earth-dusk/75 sm:text-[0.95rem]">
                                     {secondary}
                                 </p>
                             ) : null}
@@ -929,7 +929,7 @@ export default function DirectionsMap({ listing }) {
 
             <div className={bodyPad}>
                 {addressLine ? (
-                    <p className="flex items-start gap-2 text-sm text-olive-800">
+                    <p className="flex items-start gap-2 text-sm text-earth-dusk">
                         <PinMark className="mt-0.5 h-4 w-4 shrink-0 text-mustard" />
                         <span>{addressLine}</span>
                     </p>

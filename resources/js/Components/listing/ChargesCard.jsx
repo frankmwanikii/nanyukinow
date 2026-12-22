@@ -67,7 +67,7 @@ function FeeRows({ items, padded = false }) {
                         padded ? 'px-4 py-3 sm:px-5' : 'py-2.5'
                     }`}
                 >
-                    <span className="min-w-0 text-sm leading-snug text-olive-700">
+                    <span className="min-w-0 text-sm leading-snug text-earth-dusk/80">
                         {item.role}
                     </span>
                     <span className="shrink-0 font-display text-[0.95rem] font-bold tabular-nums tracking-tight text-earth-dusk">

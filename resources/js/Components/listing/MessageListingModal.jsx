@@ -9,7 +9,7 @@ export default function MessageListingModal({ open, onClose, listing }) {
             title="Send us a message"
             wide
         >
-            <p className="mb-5 text-sm leading-relaxed text-olive-700">
+            <p className="mb-5 text-sm leading-relaxed text-earth-dusk/80">
                 Message {listing?.title || 'this listing'}. We reply within
                 minutes, and you’ll hear back in Messages and by email.
             </p>

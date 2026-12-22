@@ -146,7 +146,7 @@ function ArticleSections({ sections = [] }) {
                     <h2 className="font-display text-2xl font-semibold tracking-tight text-earth-dusk sm:text-3xl">
                         {section.title}
                     </h2>
-                    <div className="mt-4 space-y-4 text-base leading-[1.85] text-olive-800/90 sm:text-[1.05rem]">
+                    <div className="mt-4 space-y-4 text-base leading-[1.85] text-earth-dusk sm:text-[1.05rem]">
                         {(section.paragraphs || []).map((paragraph, i) => (
                             <p key={i}>{paragraph}</p>
                         ))}
@@ -165,7 +165,7 @@ function ArticleSections({ sections = [] }) {
                                         <p className="font-display text-base font-semibold text-earth-dusk">
                                             {item.title}
                                         </p>
-                                        <p className="mt-1 text-sm leading-relaxed text-olive-700 sm:text-[0.95rem]">
+                                        <p className="mt-1 text-sm leading-relaxed text-earth-dusk/80 sm:text-[0.95rem]">
                                             {item.text}
                                         </p>
                                     </div>
@@ -256,7 +256,7 @@ export default function StoryShow({
                     <h1 className="font-display text-3xl font-semibold text-earth-dusk">
                         Story not found
                     </h1>
-                    <p className="mt-3 text-olive-700">
+                    <p className="mt-3 text-earth-dusk/80">
                         That article may have moved or isn’t published yet.
                     </p>
                     <Link
@@ -315,7 +315,7 @@ export default function StoryShow({
                         </h1>
 
                         {article.subtitle ? (
-                            <p className="mt-3 max-w-2xl text-base leading-relaxed text-olive-700 sm:text-lg">
+                            <p className="mt-3 max-w-2xl text-base leading-relaxed text-earth-dusk/80 sm:text-lg">
                                 {article.subtitle}
                             </p>
                         ) : null}
@@ -345,7 +345,7 @@ export default function StoryShow({
 
                         {article.bodyHtml ? (
                             <div
-                                className="nn-editor story-body mt-8 max-w-3xl text-[1.05rem] leading-[1.85] text-[#2a2a2a] [&_a]:text-olive-800 [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-mustard [&_blockquote]:bg-mustard/10 [&_blockquote]:px-4 [&_blockquote]:py-3 [&_h2]:mt-8 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:text-earth-dusk [&_h3]:mt-6 [&_h3]:font-display [&_h3]:text-xl [&_h3]:font-semibold [&_img]:my-6 [&_img]:rounded-2xl [&_p]:mt-4 [&_p:first-child]:mt-0"
+                                className="nn-editor story-body mt-8 max-w-3xl text-[1.05rem] leading-[1.85] text-earth-dusk [&_a]:text-olive-800 [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-mustard [&_blockquote]:bg-mustard/10 [&_blockquote]:px-4 [&_blockquote]:py-3 [&_h2]:mt-8 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:text-earth-dusk [&_h3]:mt-6 [&_h3]:font-display [&_h3]:text-xl [&_h3]:font-semibold [&_img]:my-6 [&_img]:rounded-2xl [&_p]:mt-4 [&_p:first-child]:mt-0"
                                 dangerouslySetInnerHTML={{
                                     __html: article.bodyHtml,
                                 }}
@@ -361,7 +361,7 @@ export default function StoryShow({
                                 <p className="font-display text-lg font-semibold text-earth-dusk">
                                     Pro tip
                                 </p>
-                                <p className="mt-2 text-sm leading-relaxed text-olive-700 sm:text-base sm:leading-7">
+                                <p className="mt-2 text-sm leading-relaxed text-earth-dusk/80 sm:text-base sm:leading-7">
                                     {article.proTip}
                                 </p>
                             </aside>
@@ -456,7 +456,7 @@ export default function StoryShow({
                                                 </strong>
                                                 {(item.excerpt ||
                                                     item.subtitle) && (
-                                                    <span className="mt-1 line-clamp-2 text-xs leading-relaxed text-olive-600">
+                                                    <span className="mt-1 line-clamp-2 text-xs leading-relaxed text-earth-dusk/70">
                                                         {item.excerpt ||
                                                             item.subtitle}
                                                     </span>

@@ -456,7 +456,7 @@ function ExploreContent({
                                                       ?.empty_title ||
                                                 'Nothing here yet!'}
                                     </p>
-                                    <p className="mt-2 max-w-sm text-sm leading-relaxed text-olive-600 sm:text-base">
+                                    <p className="mt-2 max-w-sm text-sm leading-relaxed text-earth-dusk/75 sm:text-base">
                                         {location === NEAR_ME_LOCATION &&
                                         nearMeStatus === 'loading'
                                             ? 'Allow location access so we can sort listings by distance.'

@@ -21,7 +21,7 @@ export default function NyukiBusyPeek({
                     <span className="h-1 w-1 rounded-full bg-olive-400" />
                 </span>
             </div>
-            <p className="whitespace-pre-wrap text-olive-800">{message}</p>
+            <p className="whitespace-pre-wrap text-earth-dusk">{message}</p>
         </div>
     );
 }

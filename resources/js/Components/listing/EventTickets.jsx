@@ -109,7 +109,7 @@ export default function EventTickets({ listing }) {
                                     </div>
                                     {ticket.description ? (
                                         <div
-                                            className="nn-editor mt-2 max-w-prose text-sm leading-relaxed text-olive-800"
+                                            className="nn-editor mt-2 max-w-prose text-sm leading-relaxed text-earth-dusk"
                                             dangerouslySetInnerHTML={{
                                                 __html: ticket.description,
                                             }}

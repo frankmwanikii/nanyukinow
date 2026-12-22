@@ -365,7 +365,7 @@ export default function ShareListingModal({ open, onClose, listing }) {
                             {share.title}
                         </p>
                         {share.about ? (
-                            <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-olive-700 sm:text-sm">
+                            <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-earth-dusk/75 sm:text-sm">
                                 {share.about}
                             </p>
                         ) : null}

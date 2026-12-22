@@ -27,7 +27,7 @@ function Section({ id, title, children }) {
             <h2 className="font-display text-xl font-semibold tracking-tight text-earth-dusk sm:text-2xl">
                 {title}
             </h2>
-            <div className="mt-4 space-y-4 text-[15px] leading-relaxed text-olive-800 sm:text-base">
+            <div className="mt-4 space-y-4 text-[15px] leading-relaxed text-earth-dusk sm:text-base">
                 {children}
             </div>
         </section>
@@ -111,7 +111,7 @@ export default function Terms({ page = null }) {
 
             {customBody ? (
                 <div className="bg-earth-sand">
-                    <div className="mx-auto max-w-3xl space-y-4 px-4 py-12 text-[15px] leading-relaxed text-olive-800 sm:px-6 sm:py-16 sm:text-base">
+                    <div className="mx-auto max-w-3xl space-y-4 px-4 py-12 text-[15px] leading-relaxed text-earth-dusk sm:px-6 sm:py-16 sm:text-base">
                         {customBody.split(/\n\s*\n/).map((para) => (
                             <p key={para.slice(0, 48)}>{para}</p>
                         ))}
@@ -302,7 +302,7 @@ export default function Terms({ page = null }) {
                                     those transactions unless we clearly say so.
                                 </li>
                             </ul>
-                            <p className="rounded-xl border border-olive-200/80 bg-olive-50/80 px-4 py-3 text-sm text-olive-800">
+                            <p className="rounded-xl border border-olive-200/80 bg-olive-50/80 px-4 py-3 text-sm text-earth-dusk">
                                 For billing questions or payment receipts, email{' '}
                                 <a
                                     href={`mailto:${contactEmail}?subject=Payments%20enquiry`}
@@ -359,7 +359,7 @@ export default function Terms({ page = null }) {
                                 <p className="font-display text-lg font-semibold text-earth-dusk">
                                     Important — please read
                                 </p>
-                                <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-olive-800 sm:text-base">
+                                <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-earth-dusk sm:text-base">
                                     <p>
                                         Nanyuki Now is an information and
                                         discovery platform. We do not operate,

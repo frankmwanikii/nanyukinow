@@ -550,7 +550,7 @@ export function ContactMessageForm({
                 noValidate
             >
                 {framed ? (
-                    <p className="text-sm leading-relaxed text-olive-700">
+                    <p className="text-sm leading-relaxed text-earth-dusk/80">
                         We reply within minutes in Messages and by email.
                     </p>
                 ) : null}

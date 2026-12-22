@@ -150,7 +150,7 @@ export default function EventWhen({ listing }) {
                                 {startDateLabel}
                             </p>
                             {timeLine ? (
-                                <p className="mt-1 text-base text-olive-800">
+                                <p className="mt-1 text-base text-earth-dusk/80">
                                     {timeLine}
                                 </p>
                             ) : null}
@@ -169,7 +169,7 @@ export default function EventWhen({ listing }) {
                         <p className="mt-0.5 font-display text-lg font-semibold text-earth-dusk">
                             {endDateLabel}
                             {endTimeLabel ? (
-                                <span className="font-sans text-base font-medium text-olive-800">
+                                <span className="font-sans text-base font-medium text-earth-dusk/80">
                                     {`, ${endTimeLabel}`}
                                 </span>
                             ) : null}
@@ -178,7 +178,7 @@ export default function EventWhen({ listing }) {
                 ) : null}
 
                 {doorsOpen ? (
-                    <p className="text-sm text-olive-700">
+                    <p className="text-sm text-earth-dusk/80">
                         Doors open at{' '}
                         <span className="font-semibold text-earth-dusk">
                             {doorsOpen}

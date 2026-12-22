@@ -168,7 +168,7 @@ export default function ListingShow({
                     <h1 className="font-display text-3xl font-semibold text-earth-dusk">
                         Listing not found
                     </h1>
-                    <p className="mt-3 text-olive-700">
+                    <p className="mt-3 text-earth-dusk/80">
                         That listing may have moved or isn’t published yet.
                     </p>
                     <Link

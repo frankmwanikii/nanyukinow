@@ -109,7 +109,7 @@ export default function StoryCard({
                         {article.title}
                     </span>
                     {(article.excerpt || article.subtitle) && (
-                        <span className="mt-2 line-clamp-3 text-[15px] leading-relaxed text-olive-700">
+                        <span className="mt-2 line-clamp-3 text-[15px] leading-relaxed text-earth-dusk/80">
                             {article.excerpt || article.subtitle}
                         </span>
                     )}
@@ -178,7 +178,7 @@ export default function StoryCard({
                     {article.title}
                 </span>
                 {(article.excerpt || article.subtitle) && (
-                    <span className="mt-2 line-clamp-3 flex-1 text-[15px] leading-relaxed text-olive-700">
+                    <span className="mt-2 line-clamp-3 flex-1 text-[15px] leading-relaxed text-earth-dusk/80">
                         {article.excerpt || article.subtitle}
                     </span>
                 )}

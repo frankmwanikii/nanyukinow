@@ -95,7 +95,7 @@ function PlanCardFeatures({
                                     className={`flex gap-2.5 text-sm leading-snug ${
                                         isInherit
                                             ? 'font-semibold text-olive-900'
-                                            : 'text-olive-700'
+                                            : 'text-earth-dusk/80'
                                     }`}
                                 >
                                     <CheckMark className="mt-0.5 h-4 w-4 shrink-0 text-olive-800" />
@@ -302,7 +302,7 @@ export default function Pricing({
                                     <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-olive-950 sm:text-3xl">
                                         Plans & inclusions
                                     </h2>
-                                    <p className="mt-2 text-sm leading-relaxed text-olive-600 sm:text-base">
+                                    <p className="mt-2 text-sm leading-relaxed text-earth-dusk/75 sm:text-base">
                                         Compare what each plan includes for this category.
                                     </p>
                                     {showSwitcher ? (

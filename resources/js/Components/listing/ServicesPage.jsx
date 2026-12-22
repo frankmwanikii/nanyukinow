@@ -105,7 +105,7 @@ function ServiceDescription({ content, reserveSlot = false }) {
                     {rich ? (
                         <div
                             ref={contentRef}
-                            className={`nn-editor text-xs leading-relaxed text-olive-600 sm:text-sm [&_p]:my-0 [&_p+p]:mt-1.5 ${
+                            className={`nn-editor text-xs leading-relaxed text-earth-dusk/80 sm:text-sm [&_p]:my-0 [&_p+p]:mt-1.5 ${
                                 clamped ? 'line-clamp-3' : ''
                             }`}
                             dangerouslySetInnerHTML={{ __html: content }}
@@ -113,7 +113,7 @@ function ServiceDescription({ content, reserveSlot = false }) {
                     ) : (
                         <p
                             ref={contentRef}
-                            className={`text-xs leading-relaxed text-olive-600 sm:text-sm ${
+                            className={`text-xs leading-relaxed text-earth-dusk/80 sm:text-sm ${
                                 clamped ? 'line-clamp-3' : ''
                             }`}
                         >
@@ -286,7 +286,7 @@ export default function ServicesPage({ listing }) {
                     <h2 className="font-display text-2xl font-semibold text-earth-dusk sm:text-3xl">
                         Services
                     </h2>
-                    <p className="mt-1 text-sm text-olive-600">
+                    <p className="mt-1 text-sm text-earth-dusk/75">
                         {services.length
                             ? `What ${listing?.title || 'this provider'} offers, with prices.`
                             : `Services from ${listing?.title || 'this provider'} will appear here.`}
@@ -307,7 +307,7 @@ export default function ServicesPage({ listing }) {
                     <p className="mt-4 font-display text-lg font-semibold text-earth-dusk">
                         No services listed yet
                     </p>
-                    <p className="mt-1 max-w-sm text-sm text-olive-600">
+                    <p className="mt-1 max-w-sm text-sm text-earth-dusk/75">
                         This provider has not published a service list yet. Check
                         back soon or reach out via Contact info.
                     </p>

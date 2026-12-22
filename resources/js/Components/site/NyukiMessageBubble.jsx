@@ -50,7 +50,7 @@ export default function NyukiMessageBubble({
             </div>
 
             <div className={`flex min-w-0 flex-col gap-4 ${compact ? '' : 'sm:pl-[2.625rem]'}`}>
-                <div className={`max-w-[65ch] text-olive-800 [overflow-wrap:anywhere] ${compact ? 'text-sm' : 'text-[15px] sm:text-base'} ${error ? 'rounded-xl border border-olive-200 bg-white p-3' : ''}`}>
+                <div className={`max-w-[65ch] text-earth-dusk [overflow-wrap:anywhere] ${compact ? 'text-sm' : 'text-[15px] sm:text-base'} ${error ? 'rounded-xl border border-olive-200 bg-white p-3' : ''}`}>
                     {reply}
                 </div>
 

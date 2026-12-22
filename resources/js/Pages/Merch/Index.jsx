@@ -547,7 +547,7 @@ export default function MerchIndex({
                     <h1 className="font-display text-3xl font-semibold tracking-tight text-olive-950 sm:text-4xl">
                         Merch
                     </h1>
-                    <p className="mt-2 max-w-xl text-sm text-olive-700 sm:text-base">
+                    <p className="mt-2 max-w-xl text-sm text-earth-dusk/80 sm:text-base">
                         Soft tees, caps, and highland marks for people who know
                         this town.
                     </p>

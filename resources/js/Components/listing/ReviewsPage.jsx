@@ -248,7 +248,7 @@ export default function ReviewsPage({ listing, viewerHasReviewed = false }) {
             <DetailSection title="Write a review">
                 {!user ? (
                     <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <p className="text-sm leading-relaxed text-olive-700">
+                        <p className="text-sm leading-relaxed text-earth-dusk/80">
                             Sign in to share your experience with other visitors.
                         </p>
                         <Link
@@ -259,7 +259,7 @@ export default function ReviewsPage({ listing, viewerHasReviewed = false }) {
                         </Link>
                     </div>
                 ) : alreadyReviewed ? (
-                    <p className="text-sm leading-relaxed text-olive-700">
+                    <p className="text-sm leading-relaxed text-earth-dusk/80">
                         {viewerHasReviewed &&
                         !reviews.some(
                             (review) =>
@@ -298,7 +298,7 @@ export default function ReviewsPage({ listing, viewerHasReviewed = false }) {
                                 </div>
                                 <Stars value={review.rating} />
                             </div>
-                            <p className="mt-3 text-sm leading-relaxed text-olive-800">
+                            <p className="mt-3 text-sm leading-relaxed text-earth-dusk">
                                 {review.body || review.text}
                             </p>
                         </article>

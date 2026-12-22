@@ -78,7 +78,7 @@ export default function MenuGallery({
     return (
         <>
             <DetailSection id="menus" title={title}>
-                <p className="mb-4 text-sm text-olive-600">
+                <p className="mb-4 text-sm text-earth-dusk/75">
                     Browse menu photos — tap any page for a closer look.
                 </p>
                 <ul

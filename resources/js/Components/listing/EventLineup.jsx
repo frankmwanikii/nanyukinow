@@ -66,7 +66,7 @@ export default function EventLineup({ items = [], title = 'Line-up' }) {
                                             {label}
                                         </p>
                                         {item.note ? (
-                                            <p className="mt-0.5 text-sm text-olive-600">
+                                            <p className="mt-0.5 text-sm text-earth-dusk/75">
                                                 {item.note}
                                             </p>
                                         ) : null}

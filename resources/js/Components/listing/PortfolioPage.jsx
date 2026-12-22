@@ -127,7 +127,7 @@ export default function PortfolioPage({ listing }) {
                     <h2 className="font-display text-2xl font-semibold text-earth-dusk sm:text-3xl">
                         Portfolio
                     </h2>
-                    <p className="mt-1 text-sm text-olive-600">
+                    <p className="mt-1 text-sm text-earth-dusk/75">
                         {items.length
                             ? `Past work and projects from ${listing?.title || 'this provider'}.`
                             : `Portfolio pieces from ${listing?.title || 'this provider'} will appear here.`}
@@ -148,7 +148,7 @@ export default function PortfolioPage({ listing }) {
                     <p className="mt-4 font-display text-lg font-semibold text-earth-dusk">
                         No portfolio yet
                     </p>
-                    <p className="mt-1 max-w-sm text-sm text-olive-600">
+                    <p className="mt-1 max-w-sm text-sm text-earth-dusk/75">
                         This provider has not published portfolio work yet.
                         Check back soon or reach out via Contact info.
                     </p>
@@ -220,7 +220,7 @@ export default function PortfolioPage({ listing }) {
                                         {piece.title}
                                     </h3>
                                     {piece.description ? (
-                                        <p className="line-clamp-3 text-xs leading-relaxed text-olive-600 sm:text-sm">
+                                        <p className="line-clamp-3 text-xs leading-relaxed text-earth-dusk/75 sm:text-sm">
                                             {piece.description}
                                         </p>
                                     ) : null}

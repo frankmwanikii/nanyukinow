@@ -104,7 +104,7 @@ export function CategoryPicker({
                     {title}
                 </h2>
                 {description ? (
-                    <p className="mt-2 text-sm leading-relaxed text-olive-600 dark:text-olive-400 sm:text-base">
+                    <p className="mt-2 text-sm leading-relaxed text-earth-dusk/75 dark:text-olive-400 sm:text-base">
                         {description}
                     </p>
                 ) : null}

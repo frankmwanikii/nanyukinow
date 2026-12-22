@@ -30,11 +30,11 @@ export default function AboutBlock({
     const body = aboutText ? (
         isHtml ? (
             <div
-                className="nn-editor max-w-prose text-sm leading-relaxed text-olive-800 sm:text-[0.95rem] sm:leading-7"
+                className="nn-editor max-w-prose text-sm leading-relaxed text-earth-dusk sm:text-[0.95rem] sm:leading-7"
                 dangerouslySetInnerHTML={{ __html: aboutText }}
             />
         ) : (
-            <div className="max-w-prose space-y-3 text-sm leading-relaxed text-olive-800 sm:text-[0.95rem] sm:leading-7">
+            <div className="max-w-prose space-y-3 text-sm leading-relaxed text-earth-dusk sm:text-[0.95rem] sm:leading-7">
                 {String(aboutText)
                     .split(/\n\s*\n/)
                     .map((para) => para.trim())

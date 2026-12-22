@@ -77,7 +77,7 @@ export default function BulletList({ title, items = [], ordered = false }) {
                                 aria-hidden
                             />
                         )}
-                        <span className="min-w-0 text-sm leading-relaxed text-olive-800 sm:text-[0.95rem]">
+                        <span className="min-w-0 text-sm leading-relaxed text-earth-dusk sm:text-[0.95rem]">
                             {ordered ? (
                                 <span className="mr-2 font-semibold tabular-nums text-earth-dusk">
                                     {index + 1}.

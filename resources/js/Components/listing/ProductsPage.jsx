@@ -107,7 +107,7 @@ function ProductDescription({ content, reserveSlot = false }) {
                     {rich ? (
                         <div
                             ref={contentRef}
-                            className={`nn-editor text-xs leading-relaxed text-olive-600 sm:text-sm [&_p]:my-0 [&_p+p]:mt-1.5 ${
+                            className={`nn-editor text-xs leading-relaxed text-earth-dusk/80 sm:text-sm [&_p]:my-0 [&_p+p]:mt-1.5 ${
                                 clamped ? 'line-clamp-3' : ''
                             }`}
                             dangerouslySetInnerHTML={{ __html: content }}
@@ -115,7 +115,7 @@ function ProductDescription({ content, reserveSlot = false }) {
                     ) : (
                         <p
                             ref={contentRef}
-                            className={`text-xs leading-relaxed text-olive-600 sm:text-sm ${
+                            className={`text-xs leading-relaxed text-earth-dusk/80 sm:text-sm ${
                                 clamped ? 'line-clamp-3' : ''
                             }`}
                         >
@@ -299,7 +299,7 @@ export default function ProductsPage({ listing }) {
                     <h2 className="font-display text-2xl font-semibold text-earth-dusk sm:text-3xl">
                         Products
                     </h2>
-                    <p className="mt-1 text-sm text-olive-600">
+                    <p className="mt-1 text-sm text-earth-dusk/75">
                         {products.length
                             ? `What ${listing?.title || 'this store'} offers, with prices.`
                             : `Products from ${listing?.title || 'this store'} will appear here.`}
@@ -320,7 +320,7 @@ export default function ProductsPage({ listing }) {
                     <p className="mt-4 font-display text-lg font-semibold text-earth-dusk">
                         No products listed yet
                     </p>
-                    <p className="mt-1 max-w-sm text-sm text-olive-600">
+                    <p className="mt-1 max-w-sm text-sm text-earth-dusk/75">
                         This shop hasn’t published a product list. Check back
                         soon or reach out via Contact info.
                     </p>
