@@ -67,7 +67,10 @@ export default function ListingHero({
     const subtitle = plainText(listing.tagline) || null;
 
     return (
-        <header className="relative flex min-h-[52svh] items-end overflow-hidden bg-olive-900 pt-24 sm:min-h-[72svh] sm:pt-28 lg:min-h-[82svh]">
+        <header
+            id="listing-hero"
+            className="relative flex min-h-[52svh] items-end overflow-hidden bg-olive-900 pt-24 sm:min-h-[72svh] sm:pt-28 lg:min-h-[82svh]"
+        >
             <div className="pointer-events-none absolute inset-0">
                 {heroImage ? (
                     <motion.img

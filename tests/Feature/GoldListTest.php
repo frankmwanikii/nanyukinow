@@ -111,6 +111,39 @@ class GoldListTest extends TestCase
                     ->where('goldList.1.id', $second->id)));
     }
 
+    public function test_explore_gold_filter_shares_gold_list_ids_in_order(): void
+    {
+        $low = $this->makeListing('low-priority', 1, ['rating' => 3.0]);
+        $mid = $this->makeListing('mid-priority', 2, ['rating' => 4.0]);
+        $high = $this->makeListing('high-priority', 3, ['rating' => 5.0]);
+
+        GoldListEntry::factory()->forListing($low)->atPosition(0)->create();
+        GoldListEntry::factory()->forListing($mid)->atPosition(1)->create();
+
+        PublishedListingsCatalogue::forget();
+
+        $this->get(route('explore', ['gold' => 1]))
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->component('Explore')
+                ->where('gold', true)
+                ->where('goldListingIds', [$low->id, $mid->id, $high->id]));
+    }
+
+    public function test_explore_without_gold_filter_does_not_share_gold_list_ids(): void
+    {
+        $this->makeListing('plain-spot', 2);
+
+        PublishedListingsCatalogue::forget();
+
+        $this->get(route('explore'))
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->component('Explore')
+                ->where('gold', false)
+                ->where('goldListingIds', []));
+    }
+
     public function test_admin_can_view_gold_list_page(): void
     {
         $listing = $this->makeListing('pinned-cafe', 2);

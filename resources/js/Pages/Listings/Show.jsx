@@ -229,6 +229,7 @@ export default function ListingShow({
                 listing={listing}
                 secondaryCta={layout.ctaSecondary}
                 onMessage={() => setMessageOpen(true)}
+                tab={tab}
             />
 
             <div

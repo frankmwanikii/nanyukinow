@@ -26,13 +26,14 @@ import { ensureUserCoords } from '@/hooks/useUserCoords';
 
 const PAGE_SIZE = 12;
 
-function syncUrl({ category, subcategory, propertyType, q, location }) {
+function syncUrl({ category, subcategory, propertyType, q, location, gold }) {
     const next = explorePath({
         category,
         subcategory,
         propertyType,
         q,
         location: location || undefined,
+        gold: gold || undefined,
     });
     const current = `${window.location.pathname}${window.location.search}`;
     if (current !== next) {
@@ -48,6 +49,8 @@ function ExploreContent({
     initialPropertyType = null,
     initialQuery = '',
     initialLocation = null,
+    initialGold = false,
+    goldListingIds = [],
     locations = LOOK_LOCATIONS,
     sitePage = null,
 }) {
@@ -56,6 +59,7 @@ function ExploreContent({
     const [categoryKey, setCategoryKey] = useState(initialCategory);
     const [subcategory, setSubcategory] = useState(initialSubcategory);
     const [propertyType, setPropertyType] = useState(initialPropertyType);
+    const [gold, setGold] = useState(Boolean(initialGold));
     const [minRating, setMinRating] = useState(0);
     const [openNow, setOpenNow] = useState(false);
     const [activeId, setActiveId] = useState(null);
@@ -71,12 +75,14 @@ function ExploreContent({
         setPropertyType(initialPropertyType);
         setQuery(initialQuery);
         setLocation(initialLocation);
+        setGold(Boolean(initialGold));
     }, [
         initialCategory,
         initialSubcategory,
         initialPropertyType,
         initialQuery,
         initialLocation,
+        initialGold,
     ]);
 
     useEffect(() => {
@@ -86,8 +92,9 @@ function ExploreContent({
             propertyType,
             q: query.trim() || null,
             location,
+            gold,
         });
-    }, [categoryKey, subcategory, propertyType, location]);
+    }, [categoryKey, subcategory, propertyType, location, gold]);
 
     useEffect(() => {
         const handle = window.setTimeout(() => {
@@ -97,6 +104,7 @@ function ExploreContent({
                 propertyType,
                 q: query.trim() || null,
                 location,
+                gold,
             });
         }, 220);
         return () => window.clearTimeout(handle);
@@ -113,6 +121,7 @@ function ExploreContent({
         minRating,
         openNow,
         userCoords,
+        gold,
     ]);
 
     useEffect(() => {
@@ -143,7 +152,16 @@ function ExploreContent({
 
     const filtered = useMemo(() => {
         const nearMe = location === NEAR_ME_LOCATION;
-        const items = filterListings(catalogue, {
+        const goldIds = gold
+            ? goldListingIds.map((id) => Number(id)).filter(Boolean)
+            : [];
+        const byId = gold
+            ? new Map(catalogue.map((item) => [Number(item.id), item]))
+            : null;
+        const source = gold
+            ? goldIds.map((id) => byId.get(id)).filter(Boolean)
+            : catalogue;
+        const items = filterListings(source, {
             categoryKey,
             subcategory,
             propertyType,
@@ -175,9 +193,13 @@ function ExploreContent({
                 .sort((a, b) => a.distanceKm - b.distanceKm);
         }
 
-        return items
-            .map((item, index) => enrichListing(item, index))
-            .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
+        const ranked = items.map((item, index) => enrichListing(item, index));
+
+        if (gold) {
+            return ranked;
+        }
+
+        return ranked.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
     }, [
         catalogue,
         categoryKey,
@@ -189,6 +211,8 @@ function ExploreContent({
         openNow,
         userCoords,
         nearMeStatus,
+        gold,
+        goldListingIds,
     ]);
 
     const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -208,6 +232,7 @@ function ExploreContent({
         setPropertyType(null);
         setMinRating(0);
         setOpenNow(false);
+        setGold(false);
         setUserCoords(null);
         setNearMeStatus('idle');
     };
@@ -401,6 +426,21 @@ function ExploreContent({
 
                         {filterStrip}
 
+                        {gold ? (
+                            <div className="flex items-center justify-between gap-3 border-b border-olive-200/80 bg-white px-3 py-2 sm:px-4">
+                                <p className="min-w-0 truncate text-sm font-semibold text-earth-dusk">
+                                    Gold List
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={() => setGold(false)}
+                                    className="shrink-0 text-sm font-semibold text-olive-700 underline-offset-2 hover:underline"
+                                >
+                                    Show all places
+                                </button>
+                            </div>
+                        ) : null}
+
                         <div className="relative z-0 px-3 py-4 sm:px-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pb-4">
                             {pageItems.length === 0 ? (
                                 <div className="flex h-full min-h-[240px] flex-col items-center justify-center border border-dashed border-olive-300 bg-white/70 px-6 text-center">
@@ -572,6 +612,8 @@ export default function Explore({
     propertyType,
     q,
     location,
+    gold = false,
+    goldListingIds = [],
     page = null,
 }) {
     const loading = listings === undefined;
@@ -603,6 +645,8 @@ export default function Explore({
                     initialPropertyType={propertyType || null}
                     initialQuery={q || ''}
                     initialLocation={location || null}
+                    initialGold={Boolean(gold)}
+                    goldListingIds={goldListingIds}
                     locations={locations}
                     sitePage={page}
                 />

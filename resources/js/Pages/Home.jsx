@@ -162,12 +162,12 @@ function ListingGridSkeleton({ light = false }) {
     return <HomeListingRailSkeleton light={light} />;
 }
 
-function ListingSeeMore({ onClick, light = false }) {
+function ListingSeeMore({ href, light = false }) {
     return (
         <div className="mt-10 flex justify-center">
-            <button
-                type="button"
-                onClick={onClick}
+            <Link
+                href={href}
+                prefetch
                 className={
                     light
                         ? 'inline-flex min-h-11 items-center gap-2 rounded-md bg-mustard px-8 py-3 text-[15px] font-semibold text-olive-950 transition hover:bg-white hover:text-mustard sm:px-10 sm:text-base'
@@ -176,7 +176,7 @@ function ListingSeeMore({ onClick, light = false }) {
             >
                 See more
                 <SendArrowMark className="h-4 w-4" />
-            </button>
+            </Link>
         </div>
     );
 }
@@ -202,13 +202,10 @@ function ListingSeeAll({ href, light = false }) {
 
 function GoldListSection({ items = [], title, subtitle }) {
     const pageSize = useGoldListPageSize();
-    const [visible, setVisible] = useState(pageSize);
-    const shown = useMemo(() => items.slice(0, visible), [items, visible]);
-    const hasMore = visible < items.length;
-
-    useEffect(() => {
-        setVisible((current) => Math.max(current, pageSize));
-    }, [pageSize]);
+    const shown = useMemo(
+        () => items.slice(0, pageSize),
+        [items, pageSize],
+    );
 
     return (
         <section id="listings" className="bg-olive-600 py-14 sm:py-20">
@@ -241,16 +238,10 @@ function GoldListSection({ items = [], title, subtitle }) {
                                 </HomeListingRailItem>
                             ))}
                         </HomeListingRail>
-                        {hasMore ? (
-                            <ListingSeeMore
-                                light
-                                onClick={() =>
-                                    setVisible((n) =>
-                                        Math.min(n + pageSize, items.length),
-                                    )
-                                }
-                            />
-                        ) : null}
+                        <ListingSeeMore
+                            light
+                            href={explorePath({ gold: true })}
+                        />
                     </>
                 )}
             </div>

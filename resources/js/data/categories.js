@@ -157,6 +157,7 @@ export function explorePath({
     propertyType,
     q,
     location,
+    gold,
 } = {}) {
     const params = new URLSearchParams();
     if (category) params.set('category', category);
@@ -164,6 +165,7 @@ export function explorePath({
     if (propertyType) params.set('propertyType', propertyType);
     if (q) params.set('q', q);
     if (location) params.set('location', location);
+    if (gold) params.set('gold', '1');
     const query = params.toString();
     return query ? `/explore?${query}` : '/explore';
 }

@@ -54,6 +54,8 @@ class ListingController extends Controller
             $allowed = ['Nanyuki', 'Timau', 'Naromoru'];
         }
 
+        $gold = $request->boolean('gold');
+
         return Inertia::render('Explore', [
             'listings' => Inertia::defer(fn () => PublishedListingsCatalogue::cards()),
             'locations' => $allowed,
@@ -64,6 +66,14 @@ class ListingController extends Controller
             'location' => $location === 'near-me' || in_array($location, $allowed, true)
                 ? $location
                 : null,
+            'gold' => $gold,
+            'goldListingIds' => $gold
+                ? collect(GoldList::cards())
+                    ->pluck('id')
+                    ->map(fn ($id) => (int) $id)
+                    ->values()
+                    ->all()
+                : [],
             'page' => SitePage::findBySlug('explore')?->toPublicArray(),
         ]);
     }
