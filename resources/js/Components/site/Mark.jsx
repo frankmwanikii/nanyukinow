@@ -53,7 +53,6 @@ export const SendArrowMark = mark('message');
 export const AttachMark = mark('paperclip');
 export const CloseMark = mark('multiply');
 export const TicketMark = mark('ticket');
-export const CheckMark = mark('check');
 export const DisclosureMark = mark('angle-down');
 export const UploadMark = mark('upload');
 export const CropMark = mark('crop-alt');
@@ -118,6 +117,31 @@ export function VerifiedMark({ className = 'h-4 w-4' }) {
             <path
                 fill="#fff"
                 d="M10.35 15.55a.95.95 0 0 1-1.34 0l-2.2-2.2a.95.95 0 1 1 1.34-1.34l1.53 1.53 4.7-4.7a.95.95 0 1 1 1.34 1.34l-5.37 5.37Z"
+            />
+        </svg>
+    );
+}
+
+/**
+ * Check / tick — IconScout free Phosphor line check.
+ * @see https://iconscout.com/icon/check-3601575
+ */
+export function CheckMark({ className = 'h-4 w-4', ...props }) {
+    return (
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 256 256"
+            className={className}
+            aria-hidden="true"
+            fill="none"
+            {...props}
+        >
+            <polyline
+                points="216 72.005 104 184 48 128.005"
+                stroke="currentColor"
+                strokeWidth="24"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             />
         </svg>
     );
