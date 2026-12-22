@@ -456,6 +456,7 @@ function ExploreContent({
                                             >
                                                 <ListingCard
                                                     listing={listing}
+                                                    layout="row"
                                                 />
                                             </div>
                                         ))}

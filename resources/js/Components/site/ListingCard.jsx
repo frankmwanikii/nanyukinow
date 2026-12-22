@@ -57,7 +57,10 @@ export default function ListingCard({
     allowClick = true,
     inert = false,
     footerTone = 'white',
+    /** `row`: image left / details right below `sm` (Explore list). Stacks from `sm` up. */
+    layout = 'stack',
 }) {
+    const isRow = layout === 'row';
     const { auth, likedListingIds = [] } = usePage().props;
     const { coords: userCoords } = useUserCoords();
     const bookmarkedIds = auth?.user?.bookmarkedListingIds ?? [];
@@ -238,7 +241,9 @@ export default function ListingCard({
             <Link
                 href={href}
                 prefetch
-                className="flex min-h-0 min-w-0 flex-1 flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-mustard"
+                className={`flex min-h-0 min-w-0 flex-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-mustard ${
+                    isRow ? 'flex-row sm:flex-col' : 'flex-col'
+                }`}
                 tabIndex={inert ? -1 : undefined}
                 draggable={false}
                 onClick={(e) => {
@@ -248,7 +253,13 @@ export default function ListingCard({
                     }
                 }}
             >
-                <div className="relative isolate aspect-[4/3] shrink-0 overflow-hidden bg-olive-200">
+                <div
+                    className={`relative isolate shrink-0 overflow-hidden bg-olive-200 ${
+                        isRow
+                            ? 'w-[6.75rem] self-stretch sm:aspect-[4/3] sm:w-full sm:self-auto'
+                            : 'aspect-[4/3]'
+                    }`}
+                >
                     {cover ? (
                         <img
                             src={cover}
@@ -279,7 +290,11 @@ export default function ListingCard({
                     ) : null}
 
                     {(showTierBadge || dateLabel || priceLabel || openLabel) && (
-                        <div className="absolute left-0 top-0 z-10 flex max-w-[85%] flex-wrap gap-px">
+                        <div
+                            className={`absolute left-0 top-0 z-10 flex flex-wrap gap-px ${
+                                isRow ? 'max-w-[95%] sm:max-w-[85%]' : 'max-w-[85%]'
+                            }`}
+                        >
                             {showTierBadge ? (
                                 <ListingTierBadge tier={tier} />
                             ) : null}
@@ -309,7 +324,11 @@ export default function ListingCard({
                 </div>
 
                 <div
-                    className={`relative z-10 flex min-w-0 flex-1 flex-col gap-2.5 px-3 py-3 sm:gap-3 sm:px-4 sm:py-4 ${
+                    className={`relative z-10 flex min-w-0 flex-1 flex-col px-3 sm:gap-3 sm:px-4 sm:py-4 ${
+                        isRow
+                            ? 'gap-1.5 py-2.5 sm:gap-3'
+                            : 'gap-2.5 py-3'
+                    } ${
                         oliveFooter ? 'bg-olive-700 text-white' : 'bg-white text-earth-dusk'
                     }`}
                 >
@@ -318,7 +337,11 @@ export default function ListingCard({
                             <img
                                 src={listing.logo}
                                 alt=""
-                                className={`mt-0.5 h-9 w-9 shrink-0 rounded-full object-cover sm:h-10 sm:w-10 ${
+                                className={`mt-0.5 shrink-0 rounded-full object-cover ${
+                                    isRow
+                                        ? 'hidden h-9 w-9 sm:block sm:h-10 sm:w-10'
+                                        : 'h-9 w-9 sm:h-10 sm:w-10'
+                                } ${
                                     oliveFooter
                                         ? 'ring-2 ring-white/80'
                                         : 'ring-2 ring-olive-200'
@@ -330,7 +353,13 @@ export default function ListingCard({
                             />
                         ) : null}
                         <div className="min-w-0 flex-1">
-                            <h3 className="font-display text-base font-semibold leading-snug tracking-tight sm:text-lg">
+                            <h3
+                                className={`font-display font-semibold leading-snug tracking-tight ${
+                                    isRow
+                                        ? 'text-[0.9375rem] sm:text-lg'
+                                        : 'text-base sm:text-lg'
+                                }`}
+                            >
                                 <span className="inline-flex max-w-full items-start gap-1.5">
                                     {listing.is_verified ? (
                                         <span
@@ -347,7 +376,11 @@ export default function ListingCard({
                             </h3>
                             {regionLabel || distanceLabel ? (
                                 <p
-                                    className={`mt-1 flex min-w-0 items-center gap-2 text-[15px] ${
+                                    className={`mt-1 flex min-w-0 items-center gap-2 ${
+                                        isRow
+                                            ? 'text-sm sm:text-[15px]'
+                                            : 'text-[15px]'
+                                    } ${
                                         oliveFooter
                                             ? 'text-white/75'
                                             : 'text-olive-700'
@@ -381,7 +414,9 @@ export default function ListingCard({
                     </div>
 
                     <div
-                        className={`mt-auto flex min-w-0 items-center justify-between gap-2 border-t pt-2.5 sm:pt-3 ${
+                        className={`mt-auto flex min-w-0 items-center justify-between gap-2 border-t sm:pt-3 ${
+                            isRow ? 'pt-2' : 'pt-2.5'
+                        } ${
                             oliveFooter
                                 ? 'border-white/15'
                                 : 'border-olive-900/10'
