@@ -162,8 +162,15 @@ function RoomTypePanel({ room, onOpenImage, compact = false }) {
                 : 'whitespace-pre-wrap'
             : editorial
               ? 'line-clamp-4'
-              : 'line-clamp-3 min-h-[4.5rem]'
+              : 'line-clamp-3'
     }`;
+
+    const amenityPreviewCount = compact ? 3 : 4;
+    const amenitiesNeedToggle = amenities.length > amenityPreviewCount;
+    const visibleAmenities =
+        amenitiesOpen || !amenitiesNeedToggle
+            ? amenities
+            : amenities.slice(0, amenityPreviewCount);
 
     const descriptionBlock = (
         <div className={editorial ? 'max-w-2xl' : undefined}>
@@ -180,37 +187,19 @@ function RoomTypePanel({ room, onOpenImage, compact = false }) {
                     </p>
                 )
             ) : compact ? (
-                <p className="line-clamp-3 min-h-[4.5rem] text-sm leading-relaxed text-olive-400">
+                <p className="text-sm leading-relaxed text-olive-400">
                     No description yet.
                 </p>
             ) : null}
             {aboutPreview && (descNeedsClamp || descExpanded) ? (
                 <button
                     type="button"
-                    className="mt-1.5 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-olive-900/20 bg-white px-4 py-2 text-sm font-semibold text-olive-900 transition hover:border-olive-900/40 hover:bg-olive-50"
+                    className="nn-press mt-2 text-sm font-semibold text-earth-dusk underline decoration-olive-300 underline-offset-[3px] hover:decoration-earth-dusk"
                     aria-expanded={descExpanded}
                     onClick={() => setDescExpanded((open) => !open)}
                 >
-                    {descExpanded ? 'View less' : 'View more'}
-                    <svg
-                        viewBox="0 0 24 24"
-                        className={`h-4 w-4 shrink-0 transition ${
-                            descExpanded ? 'rotate-180' : ''
-                        }`}
-                        aria-hidden="true"
-                    >
-                        <path
-                            d="M8 10l4 4 4-4"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        />
-                    </svg>
+                    {descExpanded ? 'Show less' : 'Read more'}
                 </button>
-            ) : compact ? (
-                <span className="mt-1.5 block min-h-11" aria-hidden="true" />
             ) : null}
         </div>
     );
@@ -223,39 +212,35 @@ function RoomTypePanel({ room, onOpenImage, compact = false }) {
                     : 'border-t border-olive-900/10 pt-4'
             }
         >
-            <button
-                type="button"
-                className={`inline-flex min-h-11 items-center justify-between gap-3 rounded-sm border border-olive-900/15 bg-olive-50/70 px-3 text-left text-sm font-semibold text-olive-900 transition hover:border-olive-900/30 hover:bg-olive-50 ${
-                    editorial ? 'w-full max-w-md' : 'w-full'
+            <p className="text-[13px] font-semibold text-earth-dusk">
+                Amenities
+            </p>
+            <ul
+                className={`mt-2.5 grid grid-cols-1 gap-x-6 gap-y-2 ${
+                    editorial ? 'max-w-2xl sm:grid-cols-2' : ''
                 }`}
-                aria-expanded={amenitiesOpen}
-                onClick={() => setAmenitiesOpen((open) => !open)}
             >
-                <span>
-                    {amenitiesOpen
-                        ? 'Hide room amenities'
-                        : 'View room amenities'}
-                </span>
-                <span className="tabular-nums text-olive-500">
-                    {amenities.length}
-                </span>
-            </button>
-            {amenitiesOpen ? (
-                <ul
-                    className={`mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2 ${
-                        editorial ? 'max-w-2xl' : ''
-                    }`}
+                {visibleAmenities.map((amenity) => (
+                    <li
+                        key={amenity.slug || amenity.name}
+                        className="flex min-w-0 items-center gap-2 text-sm font-medium leading-snug text-olive-800"
+                    >
+                        <CheckCircleMark className="h-[1.15rem] w-[1.15rem] shrink-0 text-olive-700" />
+                        <span className="min-w-0">{amenity.name}</span>
+                    </li>
+                ))}
+            </ul>
+            {amenitiesNeedToggle ? (
+                <button
+                    type="button"
+                    className="nn-press mt-2.5 text-sm font-semibold text-earth-dusk underline decoration-olive-300 underline-offset-[3px] hover:decoration-earth-dusk"
+                    aria-expanded={amenitiesOpen}
+                    onClick={() => setAmenitiesOpen((open) => !open)}
                 >
-                    {amenities.map((amenity) => (
-                        <li
-                            key={amenity.slug || amenity.name}
-                            className="flex min-w-0 items-center gap-2 text-sm font-medium leading-snug text-olive-800"
-                        >
-                            <CheckCircleMark className="h-[1.15rem] w-[1.15rem] shrink-0 text-olive-700" />
-                            <span className="min-w-0">{amenity.name}</span>
-                        </li>
-                    ))}
-                </ul>
+                    {amenitiesOpen
+                        ? 'Show fewer'
+                        : `Show all ${amenities.length}`}
+                </button>
             ) : null}
         </div>
     ) : null;
