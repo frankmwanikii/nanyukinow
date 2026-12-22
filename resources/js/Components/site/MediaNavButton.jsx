@@ -1,6 +1,6 @@
 /**
  * Small circular prev/next control for media carousels and lightboxes.
- * White face, hairline border, thin chevron. Parents handle show/hide.
+ * White face, clear earth-dusk ring, thin chevron. Parents handle show/hide.
  */
 export default function MediaNavButton({
     direction = 'next',
@@ -23,15 +23,15 @@ export default function MediaNavButton({
                 e.preventDefault();
                 onMouseDown?.(e);
             }}
-            className={`nn-press inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-olive-900/12 bg-white text-olive-900 shadow-sm hover:border-olive-900/25 hover:bg-olive-50 disabled:pointer-events-none disabled:opacity-35 ${className}`}
+            className={`nn-press inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-earth-dusk bg-white text-earth-dusk shadow-[0_1px_2px_rgba(28,23,18,0.12)] hover:bg-olive-50 hover:text-olive-950 disabled:pointer-events-none disabled:border-olive-900/25 disabled:text-olive-900/35 disabled:opacity-100 ${className}`}
         >
             <svg
                 viewBox="0 0 24 24"
-                className="h-3 w-3"
+                className="h-3.5 w-3.5"
                 aria-hidden="true"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1.5"
+                strokeWidth="1.75"
                 strokeLinecap="round"
                 strokeLinejoin="round"
             >
