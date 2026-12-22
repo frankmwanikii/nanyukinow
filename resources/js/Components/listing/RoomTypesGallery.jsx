@@ -418,13 +418,38 @@ export default function RoomTypesGallery({
 
     return (
         <>
-            <DetailSection id="rooms" title={title}>
+            <DetailSection
+                id="rooms"
+                title={title}
+                action={
+                    multi ? (
+                        <div className="flex shrink-0 items-center gap-2">
+                            <span className="hidden text-sm font-medium tabular-nums text-olive-600 sm:inline">
+                                {activeIndex + 1} / {rooms.length}
+                            </span>
+                            <MediaNavButton
+                                direction="prev"
+                                label="Previous room type"
+                                disabled={!canScrollLeft}
+                                onClick={() => scrollBy(-1)}
+                            />
+                            <MediaNavButton
+                                direction="next"
+                                label="Next room type"
+                                disabled={!canScrollRight}
+                                onClick={() => scrollBy(1)}
+                            />
+                        </div>
+                    ) : null
+                }
+            >
                 {multi ? (
                     <div className="relative">
                         <ul
                             ref={scrollerRef}
                             className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                             style={{ WebkitOverflowScrolling: 'touch' }}
+                            aria-label={`${title}: room ${activeIndex + 1} of ${rooms.length}`}
                         >
                             {rooms.map((room) => (
                                 <li
@@ -440,26 +465,6 @@ export default function RoomTypesGallery({
                                 </li>
                             ))}
                         </ul>
-
-                        <div className="mt-3 flex items-center justify-between gap-3">
-                            <p className="text-sm font-medium tabular-nums text-olive-600">
-                                {activeIndex + 1} / {rooms.length}
-                            </p>
-                            <div className="flex items-center gap-2">
-                                <MediaNavButton
-                                    direction="prev"
-                                    label="Previous room type"
-                                    disabled={!canScrollLeft}
-                                    onClick={() => scrollBy(-1)}
-                                />
-                                <MediaNavButton
-                                    direction="next"
-                                    label="Next room type"
-                                    disabled={!canScrollRight}
-                                    onClick={() => scrollBy(1)}
-                                />
-                            </div>
-                        </div>
                     </div>
                 ) : (
                     <RoomTypePanel
