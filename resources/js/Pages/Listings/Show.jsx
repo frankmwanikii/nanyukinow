@@ -219,7 +219,7 @@ export default function ListingShow({
 
             <div
                 id="listing-tab-panel"
-                className="scroll-mt-[7.25rem] bg-white pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] pt-4 sm:scroll-mt-[8rem] sm:pt-6 lg:pb-14"
+                className="scroll-mt-[7.25rem] bg-white pb-[calc(10.5rem+env(safe-area-inset-bottom,0px))] pt-4 sm:scroll-mt-[8rem] sm:pt-6 lg:pb-14"
             >
                 {tab === 'overview' ? (
                     <ListingOverview listing={listing} layout={layout} />
