@@ -6,26 +6,7 @@ const DRAG_THRESHOLD = 8;
 /** Need enough unique cards before seamless looping looks like content, not duplication. */
 const MIN_LOOP_ITEMS = 3;
 
-function useIsPhone() {
-    const [isPhone, setIsPhone] = useState(() =>
-        typeof window === 'undefined'
-            ? true
-            : window.matchMedia('(max-width: 639px)').matches,
-    );
-
-    useEffect(() => {
-        const media = window.matchMedia('(max-width: 639px)');
-        const sync = () => setIsPhone(media.matches);
-        sync();
-        media.addEventListener('change', sync);
-        return () => media.removeEventListener('change', sync);
-    }, []);
-
-    return isPhone;
-}
-
 export default function TrendingCarousel({ items = [] }) {
-    const isPhone = useIsPhone();
     const trackRef = useRef(null);
     const pauseUntilRef = useRef(0);
     const wrappingRef = useRef(false);
@@ -105,7 +86,7 @@ export default function TrendingCarousel({ items = [] }) {
 
         rafId = window.requestAnimationFrame(tick);
         return () => window.cancelAnimationFrame(rafId);
-    }, [paused, uniqueItems.length, canLoop, isPhone]);
+    }, [paused, uniqueItems.length, canLoop]);
 
     const scrollByCard = (direction) => {
         const track = trackRef.current;
@@ -184,18 +165,6 @@ export default function TrendingCarousel({ items = [] }) {
     };
 
     if (uniqueItems.length === 0) return null;
-
-    if (isPhone) {
-        return (
-            <div className="grid grid-cols-1 gap-4">
-                {uniqueItems.map((listing) => (
-                    <div key={listing.id} className="min-w-0">
-                        <ListingCard listing={listing} featured />
-                    </div>
-                ))}
-            </div>
-        );
-    }
 
     const showControls = uniqueItems.length > 1;
 
