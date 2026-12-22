@@ -1,17 +1,25 @@
 import { useEffect, useSyncExternalStore } from 'react';
 
-const STORAGE_KEY = 'nn:user-coords-v1';
+const COORDS_KEY = 'nn:user-coords-v1';
+const SOFT_ASK_KEY = 'nn:location-soft-ask-v1';
 const MAX_AGE_MS = 15 * 60 * 1000;
 
-/** @type {{ coords: { lat: number, lng: number } | null, status: 'idle' | 'loading' | 'ready' | 'denied' | 'unsupported', error: Error | null }} */
+/**
+ * @typedef {'idle' | 'prompt' | 'loading' | 'ready' | 'denied' | 'unsupported' | 'dismissed'} UserCoordsStatus
+ * @typedef {{ coords: { lat: number, lng: number } | null, status: UserCoordsStatus, error: Error | null, softAskOpen: boolean }} UserCoordsState
+ */
+
+/** @type {UserCoordsState} */
 let state = {
     coords: null,
     status: 'idle',
     error: null,
+    softAskOpen: false,
 };
 
 const listeners = new Set();
 let inflight = null;
+let bootstrapped = false;
 
 function emit() {
     listeners.forEach((listener) => listener());
@@ -30,9 +38,9 @@ function getServerSnapshot() {
     return state;
 }
 
-function readStored() {
+function readStoredCoords() {
     try {
-        const raw = sessionStorage.getItem(STORAGE_KEY);
+        const raw = sessionStorage.getItem(COORDS_KEY);
         if (!raw) {
             return null;
         }
@@ -56,10 +64,10 @@ function readStored() {
     }
 }
 
-function writeStored(coords) {
+function writeStoredCoords(coords) {
     try {
         sessionStorage.setItem(
-            STORAGE_KEY,
+            COORDS_KEY,
             JSON.stringify({ ...coords, at: Date.now() }),
         );
     } catch {
@@ -67,18 +75,58 @@ function writeStored(coords) {
     }
 }
 
+function readSoftAskChoice() {
+    try {
+        return sessionStorage.getItem(SOFT_ASK_KEY);
+    } catch {
+        return null;
+    }
+}
+
+function writeSoftAskChoice(choice) {
+    try {
+        sessionStorage.setItem(SOFT_ASK_KEY, choice);
+    } catch {
+        // ignore
+    }
+}
+
+async function queryPermission() {
+    try {
+        if (!navigator?.permissions?.query) {
+            return 'prompt';
+        }
+        const result = await navigator.permissions.query({
+            name: 'geolocation',
+        });
+        return result.state;
+    } catch {
+        return 'prompt';
+    }
+}
+
+function setState(partial) {
+    state = { ...state, ...partial };
+    emit();
+}
+
 /**
  * One shared geolocation request for the whole site (cards, Explore Near me).
+ * Triggers the browser permission UI. Prefer acceptLocationSoftAsk() from UI.
  */
 export function ensureUserCoords() {
     if (state.coords && state.status === 'ready') {
         return Promise.resolve(state.coords);
     }
 
-    const stored = readStored();
+    const stored = readStoredCoords();
     if (stored) {
-        state = { coords: stored, status: 'ready', error: null };
-        emit();
+        setState({
+            coords: stored,
+            status: 'ready',
+            error: null,
+            softAskOpen: false,
+        });
         return Promise.resolve(stored);
     }
 
@@ -87,17 +135,16 @@ export function ensureUserCoords() {
     }
 
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
-        state = {
+        setState({
             coords: null,
             status: 'unsupported',
             error: new Error('Geolocation is not supported.'),
-        };
-        emit();
+            softAskOpen: false,
+        });
         return Promise.reject(state.error);
     }
 
-    state = { ...state, status: 'loading', error: null };
-    emit();
+    setState({ status: 'loading', error: null, softAskOpen: false });
 
     inflight = new Promise((resolve, reject) => {
         navigator.geolocation.getCurrentPosition(
@@ -106,10 +153,15 @@ export function ensureUserCoords() {
                     lat: Number(position.coords.latitude.toFixed(7)),
                     lng: Number(position.coords.longitude.toFixed(7)),
                 };
-                writeStored(coords);
-                state = { coords, status: 'ready', error: null };
+                writeStoredCoords(coords);
+                writeSoftAskChoice('accepted');
+                setState({
+                    coords,
+                    status: 'ready',
+                    error: null,
+                    softAskOpen: false,
+                });
                 inflight = null;
-                emit();
                 resolve(coords);
             },
             (error) => {
@@ -117,9 +169,14 @@ export function ensureUserCoords() {
                     error instanceof Error
                         ? error
                         : new Error('Location permission denied.');
-                state = { coords: null, status: 'denied', error: err };
+                writeSoftAskChoice('denied');
+                setState({
+                    coords: null,
+                    status: 'denied',
+                    error: err,
+                    softAskOpen: false,
+                });
                 inflight = null;
-                emit();
                 reject(err);
             },
             {
@@ -133,6 +190,82 @@ export function ensureUserCoords() {
     return inflight;
 }
 
+/** User accepted the branded soft ask. Opens the browser location prompt. */
+export function acceptLocationSoftAsk() {
+    writeSoftAskChoice('accepted');
+    return ensureUserCoords();
+}
+
+/** User skipped the branded soft ask for this session. */
+export function dismissLocationSoftAsk() {
+    writeSoftAskChoice('dismissed');
+    setState({ softAskOpen: false, status: 'dismissed' });
+}
+
+/**
+ * Decide whether to show the branded soft ask or hydrate quietly.
+ * Does not open the browser prompt by itself.
+ */
+export async function bootstrapUserCoords() {
+    if (bootstrapped) {
+        return state;
+    }
+    bootstrapped = true;
+
+    const stored = readStoredCoords();
+    if (stored) {
+        setState({
+            coords: stored,
+            status: 'ready',
+            error: null,
+            softAskOpen: false,
+        });
+        return state;
+    }
+
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+        setState({
+            coords: null,
+            status: 'unsupported',
+            softAskOpen: false,
+        });
+        return state;
+    }
+
+    const permission = await queryPermission();
+    if (permission === 'granted') {
+        try {
+            await ensureUserCoords();
+        } catch {
+            // leave denied/unsupported from ensureUserCoords
+        }
+        return state;
+    }
+
+    if (permission === 'denied') {
+        setState({
+            coords: null,
+            status: 'denied',
+            softAskOpen: false,
+        });
+        return state;
+    }
+
+    const choice = readSoftAskChoice();
+    if (choice === 'dismissed' || choice === 'denied') {
+        setState({
+            coords: null,
+            status: choice === 'denied' ? 'denied' : 'dismissed',
+            softAskOpen: false,
+        });
+        return state;
+    }
+
+    // Show branded soft ask; browser dialog waits for Accept.
+    setState({ status: 'prompt', softAskOpen: true });
+    return state;
+}
+
 /** Subscribe to the shared device position used for card distances. */
 export function useUserCoords() {
     const snapshot = useSyncExternalStore(
@@ -142,9 +275,7 @@ export function useUserCoords() {
     );
 
     useEffect(() => {
-        ensureUserCoords().catch(() => {
-            // Permission denied / unsupported: cards simply omit distance.
-        });
+        bootstrapUserCoords().catch(() => {});
     }, []);
 
     return snapshot;

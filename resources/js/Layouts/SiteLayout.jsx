@@ -2,6 +2,7 @@ import { Head } from '@inertiajs/react';
 import { lazy, Suspense } from 'react';
 import Navbar from '@/Components/site/Navbar';
 import Footer from '@/Components/site/Footer';
+import LocationSoftAsk from '@/Components/site/LocationSoftAsk';
 import SuccessToastHost from '@/Components/site/SuccessToast';
 import {
     absoluteUrl,
@@ -143,6 +144,7 @@ export default function SiteLayout({
                     <NyukiDesktopWidget />
                 </Suspense>
             )}
+            <LocationSoftAsk />
             <SuccessToastHost />
         </>
     );
