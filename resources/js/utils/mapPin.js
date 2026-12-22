@@ -109,12 +109,12 @@ export const EXPLORE_MAP_STYLES = [
  */
 export const LISTING_MAP_STYLES = EXPLORE_MAP_STYLES;
 
-/** Keep Explore fits inside the highland corridor (avoids world zoom on bad rows). */
+/** Mount Kenya / Laikipia corridor (avoids world or Rift-wide zoom on bad rows). */
 export const EXPLORE_BOUNDS = {
-    minLat: -4.8,
-    maxLat: 5.2,
-    minLng: 33.2,
-    maxLng: 42.8,
+    minLat: -0.95,
+    maxLat: 0.75,
+    minLng: 36.35,
+    maxLng: 37.95,
 };
 
 /**

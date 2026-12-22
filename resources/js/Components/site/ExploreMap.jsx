@@ -55,10 +55,10 @@ function MapChrome({
             </div>
 
             <div
-                className={`absolute right-3 z-[400] flex flex-col gap-2 transition-[bottom] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`absolute right-3 z-[1100] flex flex-col gap-2 transition-[bottom] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     liftControls
-                        ? 'bottom-[calc(11.5rem+env(safe-area-inset-bottom,0px))] lg:bottom-[9.5rem]'
-                        : 'bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:bottom-4'
+                        ? 'bottom-[calc(13.5rem+env(safe-area-inset-bottom,0px))] lg:bottom-[9.5rem]'
+                        : 'bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-4'
                 }`}
             >
                 <div className="overflow-hidden rounded-2xl border border-olive-900/10 bg-white/90 shadow-[0_10px_28px_-14px_rgba(28,23,18,0.5)] backdrop-blur-md">
@@ -156,9 +156,9 @@ function MapSelectionCard({ listing, onDismiss, dockPad = true }) {
 
     return (
         <div
-            className={`pointer-events-none absolute inset-x-3 z-[450] ${
+            className={`pointer-events-none absolute inset-x-3 z-[1100] ${
                 dockPad
-                    ? 'bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:bottom-4'
+                    ? 'bottom-[calc(6.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-4'
                     : 'bottom-4'
             }`}
         >
@@ -342,31 +342,55 @@ function GoogleExploreMap({
             count += 1;
         });
 
-        const pad = fitPadding(Boolean(activeId));
+        // Fit only when the result set changes, not on every pin tap.
+        const pad = fitPadding(false);
         if (count > 1) {
             map.fitBounds(bounds, pad);
+            const z = map.getZoom();
+            if (typeof z === 'number' && z < 11) {
+                map.setZoom(11);
+            }
         } else if (count === 1) {
             map.setCenter({ lat: points[0].lat, lng: points[0].lng });
             map.setZoom(14);
-            map.panBy(0, activeId ? 40 : 0);
         } else {
             map.setCenter(NANYUKI);
             map.setZoom(13);
         }
 
         maps.event.trigger(map, 'resize');
-    }, [points, activeId, visible, googleKey, mapReady]);
+        // activeId intentionally omitted: icon refresh happens in the next effect.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [points, visible, googleKey, mapReady]);
 
     useEffect(() => {
-        if (!visible || !mapReady || !activeId || !mapRef.current) return;
+        if (!visible || !mapReady || !googleKey) return;
+        const maps = typeof window !== 'undefined' ? window.google?.maps : null;
+        if (!maps) return;
+
+        markersRef.current.forEach((marker, id) => {
+            const item = points.find((p) => String(p.id) === String(id));
+            if (!item) return;
+            const active = String(id) === String(activeId);
+            marker.setIcon(
+                googleMapPinIcon(maps, {
+                    explore: true,
+                    active,
+                    title: item.title,
+                }),
+            );
+            marker.setZIndex(active ? 1000 : 1);
+        });
+
+        if (!activeId || !mapRef.current) return;
         const marker = markersRef.current.get(String(activeId));
         if (!marker) return;
         const position = marker.getPosition();
         if (position) {
             mapRef.current.panTo(position);
-            mapRef.current.panBy(0, 48);
+            mapRef.current.panBy(0, 56);
         }
-    }, [activeId, visible, mapReady]);
+    }, [activeId, visible, mapReady, googleKey, points]);
 
     const zoomBy = (delta) => {
         const map = mapRef.current;
@@ -497,11 +521,12 @@ function LeafletExploreMap({
             bounds.push([item.lat, item.lng]);
         });
 
-        const pad = fitPadding(Boolean(activeId));
+        const pad = fitPadding(false);
         if (bounds.length > 1) {
             map.fitBounds(bounds, {
                 paddingTopLeft: [pad.left, pad.top],
                 paddingBottomRight: [pad.right, pad.bottom],
+                maxZoom: 14,
             });
         } else if (bounds.length === 1) {
             map.setView(bounds[0], 14);
@@ -510,10 +535,34 @@ function LeafletExploreMap({
         }
 
         requestAnimationFrame(() => map.invalidateSize());
-    }, [points, activeId, visible, mapReady]);
+        // activeId omitted: selection styling is refreshed when points rebuild; pan below.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [points, visible, mapReady]);
 
     useEffect(() => {
-        if (!visible || !mapReady || !activeId || !mapRef.current) return;
+        if (!visible || !mapReady || !mapRef.current || !layerRef.current) return;
+
+        layerRef.current.eachLayer((marker) => {
+            const id = points.find(
+                (p) =>
+                    marker.getLatLng?.().lat === p.lat &&
+                    marker.getLatLng?.().lng === p.lng,
+            )?.id;
+            if (id == null) return;
+            const item = points.find((p) => String(p.id) === String(id));
+            if (!item) return;
+            const active = String(id) === String(activeId);
+            marker.setIcon(
+                leafletPinIcon({
+                    explore: true,
+                    active,
+                    title: item.title,
+                }),
+            );
+            marker.setZIndexOffset(active ? 1000 : 0);
+        });
+
+        if (!activeId) return;
         const point = points.find((p) => String(p.id) === String(activeId));
         if (point) {
             mapRef.current.panTo([point.lat, point.lng]);
