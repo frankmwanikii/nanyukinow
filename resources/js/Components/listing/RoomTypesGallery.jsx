@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import MediaNavButton from '@/Components/site/MediaNavButton';
-import { CheckMark } from '@/Components/site/Mark';
+import { CheckCircleMark } from '@/Components/site/Mark';
 import { resolveAmenityItem } from '@/utils/amenityIcons';
 import { plainText } from '@/utils/plainText';
 import GalleryLightbox from './GalleryLightbox';
@@ -251,7 +251,7 @@ function RoomTypePanel({ room, onOpenImage, compact = false }) {
                             key={amenity.slug || amenity.name}
                             className="flex min-w-0 items-center gap-2 text-sm font-medium leading-snug text-olive-800"
                         >
-                            <CheckMark className="h-[1.15rem] w-[1.15rem] shrink-0 text-olive-700" />
+                            <CheckCircleMark className="h-[1.15rem] w-[1.15rem] shrink-0 text-olive-700" />
                             <span className="min-w-0">{amenity.name}</span>
                         </li>
                     ))}

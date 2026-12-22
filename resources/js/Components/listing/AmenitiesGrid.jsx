@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CheckMark } from '@/Components/site/Mark';
+import { CheckCircleMark } from '@/Components/site/Mark';
 import { resolveAmenityItem } from '@/utils/amenityIcons';
 import DetailSection, { useDetailSectionTone } from './DetailSection';
 import MobileFadeExpand from './MobileFadeExpand';
@@ -22,7 +22,7 @@ export function amenitiesSectionTitle(categoryKey) {
 function AmenityRow({ item }) {
     return (
         <li className="flex items-center gap-3 text-sm font-medium text-olive-800">
-            <CheckMark className="h-[1.15rem] w-[1.15rem] shrink-0 text-olive-700" />
+            <CheckCircleMark className="h-[1.15rem] w-[1.15rem] shrink-0 text-olive-700" />
             <span className="min-w-0 leading-snug">{item.name}</span>
         </li>
     );

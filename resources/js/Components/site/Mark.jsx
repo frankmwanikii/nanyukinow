@@ -148,6 +148,40 @@ export function CheckMark({ className = 'h-4 w-4', ...props }) {
 }
 
 /**
+ * Check in circle — IconScout free Phosphor line check-circle (amenities).
+ * @see https://iconscout.com/icon/check-circle-3601576
+ */
+export function CheckCircleMark({ className = 'h-4 w-4', ...props }) {
+    return (
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 256 256"
+            className={className}
+            aria-hidden="true"
+            fill="none"
+            {...props}
+        >
+            <circle
+                cx="128"
+                cy="128"
+                r="96"
+                stroke="currentColor"
+                strokeWidth="24"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
+            <polyline
+                points="172 104 113.333 160 84 132"
+                stroke="currentColor"
+                strokeWidth="24"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
+        </svg>
+    );
+}
+
+/**
  * GPS / distance — IconScout free line GPS (Widyatmoko P.Y).
  * @see https://iconscout.com/icon/gps-8316870
  */

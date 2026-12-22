@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">
+  <!-- IconScout free Phosphor line check circle — https://iconscout.com/icon/check-circle-3601576 -->
+  <circle
+    cx="128"
+    cy="128"
+    r="96"
+    fill="none"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="24"
+  />
+  <polyline
+    fill="none"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="24"
+    points="172 104 113.333 160 84 132"
+  />
+</svg>
