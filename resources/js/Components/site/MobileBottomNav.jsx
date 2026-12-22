@@ -105,10 +105,8 @@ export default function MobileBottomNav() {
             active ? 'text-mustard' : 'text-white/90 hover:text-white'
         }`;
 
-    const iconWell = (active) =>
-        `flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
-            active ? 'bg-mustard/25' : 'bg-transparent'
-        }`;
+    const iconWell =
+        'flex h-9 w-9 items-center justify-center rounded-full bg-transparent';
 
     const searchOverlay =
         typeof document !== 'undefined' && searchOpen ? (
@@ -208,7 +206,7 @@ export default function MobileBottomNav() {
                                 }
                             >
                                 {homeActive ? <ActiveIndicator /> : null}
-                                <span className={iconWell(homeActive)}>
+                                <span className={iconWell}>
                                     <HomeMark className={ICON} />
                                 </span>
                             </Link>
@@ -224,7 +222,7 @@ export default function MobileBottomNav() {
                                 aria-controls="mobile-nav-search-suggestions"
                             >
                                 {searchActive ? <ActiveIndicator /> : null}
-                                <span className={iconWell(searchActive)}>
+                                <span className={iconWell}>
                                     <SearchMark className={ICON} />
                                 </span>
                             </button>
@@ -241,7 +239,7 @@ export default function MobileBottomNav() {
                                 }
                             >
                                 {exploreActive ? <ActiveIndicator /> : null}
-                                <span className={iconWell(exploreActive)}>
+                                <span className={iconWell}>
                                     <MapMark className={ICON} />
                                 </span>
                             </Link>
@@ -258,7 +256,7 @@ export default function MobileBottomNav() {
                                 }
                             >
                                 {nyukiActive ? <ActiveIndicator /> : null}
-                                <span className={iconWell(nyukiActive)}>
+                                <span className={iconWell}>
                                     <NyukiMark className="h-[1.5rem] w-[1.5rem]" />
                                 </span>
                             </Link>
