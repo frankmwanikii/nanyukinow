@@ -124,6 +124,26 @@ export function VerifiedMark({ className = 'h-4 w-4' }) {
 }
 
 /**
+ * GPS / distance — IconScout free line GPS (Widyatmoko P.Y).
+ * @see https://iconscout.com/icon/gps-8316870
+ */
+export function GpsMark({ className = 'h-4 w-4', ...props }) {
+    return (
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            className={className}
+            aria-hidden="true"
+            fill="currentColor"
+            {...props}
+        >
+            <path d="M12.85742 9.19922c-.36133-.60156-1.35352-.60156-1.71484 0l-2.14307 3.57227c-.24072.40137-.17139.91602.16748 1.23828s.85449.36816 1.24463.1084L12 13.05957l1.58838 1.05859c.16895.1123.3623.16797.5542.16797.25049 0 .49902-.09375.69043-.27637.33887-.32227.4082-.83691.16748-1.23828l-2.14307-3.57226z" />
+            <path d="M21 11h-1.06946C19.47711 7.38843 16.61157 4.52289 13 4.06946V3c0-.55273-.44775-1-1-1s-1 .44727-1 1v1.06946C7.38843 4.52289 4.52289 7.38843 4.06946 11H3c-.55225 0-1 .44727-1 1s.44775 1 1 1h1.06946C4.52289 16.61157 7.38843 19.47711 11 19.93054V21c0 .55273.44775 1 1 1s1-.44727 1-1v-1.06946c3.61157-.45343 6.47711-3.31897 6.93054-6.93054H21c.55225 0 1-.44727 1-1s-.44775-1-1-1zM12 18c-3.30859 0-6-2.69141-6-6s2.69141-6 6-6 6 2.69141 6 6-2.69141 6-6 6z" />
+        </svg>
+    );
+}
+
+/**
  * Home — Font Awesome glyph by Dave Gandy (via Flaticon).
  * @see https://www.flaticon.com/authors/dave-gandy
  */
