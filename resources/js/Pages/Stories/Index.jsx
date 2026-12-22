@@ -142,7 +142,7 @@ export default function StoriesIndex({
                                 featured
                             />
                             {highlights.length > 0 ? (
-                                <div className="grid gap-4 md:grid-cols-3 lg:h-full lg:grid-cols-1 lg:grid-rows-3">
+                                <div className="grid gap-4 lg:h-full lg:grid-cols-1 lg:grid-rows-3">
                                     {highlights.map((article) => (
                                         <StoryCard
                                             key={article.id}
