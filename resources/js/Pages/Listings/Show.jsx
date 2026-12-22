@@ -233,7 +233,7 @@ export default function ListingShow({
 
             <div
                 id="listing-tab-panel"
-                className="scroll-mt-[7.25rem] bg-white pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] pt-4 sm:scroll-mt-[8rem] sm:pt-6 lg:pb-14"
+                className="scroll-mt-[7.25rem] bg-white pb-[calc(8rem+env(safe-area-inset-bottom,0px))] pt-4 sm:scroll-mt-[8rem] sm:pt-6 lg:pb-14"
             >
                 {tab === 'overview' ? (
                     <ListingOverview listing={listing} layout={layout} />
@@ -263,7 +263,9 @@ export default function ListingShow({
                 ) : null}
             </div>
 
-            <RelatedListings listings={related} />
+            <div className="pb-[calc(3.75rem)] lg:pb-0">
+                <RelatedListings listings={related} />
+            </div>
         </SiteLayout>
     );
 }
