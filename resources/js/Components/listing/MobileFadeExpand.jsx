@@ -3,6 +3,7 @@ import { useDetailSectionTone } from './DetailSection';
 
 /**
  * Clamp tall content with bottom fade + View more / View less.
+ * Expand and collapse use the same max-height slide as product See more.
  * By default mobile-only (desktop shows full). Pass mobileOnly={false}
  * to clamp on every breakpoint when content overflows.
  */
@@ -19,28 +20,29 @@ export default function MobileFadeExpand({
     const contentRef = useRef(null);
     const [expanded, setExpanded] = useState(false);
     const [needsClamp, setNeedsClamp] = useState(false);
+    const [fullHeight, setFullHeight] = useState(0);
 
     useEffect(() => {
         const el = contentRef.current;
-        if (!el || typeof window === 'undefined') return undefined;
+        if (!el || typeof window === 'undefined') {
+            return undefined;
+        }
 
         const measure = () => {
             if (mobileOnly) {
                 const isMobile = window.matchMedia('(max-width: 639px)').matches;
                 if (!isMobile) {
                     setNeedsClamp(false);
+                    setExpanded(false);
+                    setFullHeight(el.scrollHeight);
                     return;
                 }
             }
-            // Temporarily clear clamp to measure natural height.
-            const prevMax = el.style.maxHeight;
-            const prevOverflow = el.style.overflow;
-            el.style.maxHeight = 'none';
-            el.style.overflow = 'visible';
+
+            const natural = el.scrollHeight;
             // Only clamp when content is clearly overflowing the limit.
-            const tall = el.scrollHeight > maxHeight + 48;
-            el.style.maxHeight = prevMax;
-            el.style.overflow = prevOverflow;
+            const tall = natural > maxHeight + 48;
+            setFullHeight(natural);
             setNeedsClamp(tall);
             if (!tall) {
                 setExpanded(false);
@@ -63,17 +65,25 @@ export default function MobileFadeExpand({
         tone === 'open' || tone === 'rail'
             ? 'from-white'
             : 'from-earth-sand';
+    const height = needsClamp
+        ? expanded
+            ? Math.max(fullHeight, maxHeight) + 8
+            : maxHeight
+        : undefined;
 
     return (
         <div className={className}>
             <div className="relative">
                 <div
                     id={contentId}
-                    ref={contentRef}
-                    className={clamped ? 'overflow-hidden' : undefined}
-                    style={clamped ? { maxHeight } : undefined}
+                    className={
+                        needsClamp
+                            ? 'overflow-hidden transition-[max-height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none'
+                            : undefined
+                    }
+                    style={height != null ? { maxHeight: height } : undefined}
                 >
-                    {children}
+                    <div ref={contentRef}>{children}</div>
                 </div>
                 {clamped ? (
                     <div
