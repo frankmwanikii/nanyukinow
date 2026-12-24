@@ -135,6 +135,7 @@ class ClaimController extends Controller
             // Ownership claim is separate from the blue-tick verification badge.
             ClaimPlanGrace::startIfNeeded($listing);
             $listing->save();
+            $listing->attachOwnerToConversations();
 
             $claim->update([
                 'status' => ListingClaim::STATUS_APPROVED,

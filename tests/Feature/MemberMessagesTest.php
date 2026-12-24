@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Conversation;
 use App\Models\Listing;
 use App\Models\Message;
+use App\Models\SiteSetting;
 use App\Models\User;
 use App\Notifications\WelcomeMemberNotification;
 use App\Support\Recaptcha;
@@ -223,6 +224,88 @@ class MemberMessagesTest extends TestCase
 
         Mail::assertSent(ListingInquiryConfirmationMail::class, function (ListingInquiryConfirmationMail $mail) {
             $mail->assertTo('jane@example.com');
+
+            return true;
+        });
+    }
+
+    public function test_guest_can_contact_unclaimed_listing_using_the_listing_email(): void
+    {
+        Mail::fake();
+
+        $owner = User::factory()->create(['email' => 'owner@example.com']);
+        $listing = $this->makeListing($owner, [
+            'user_id' => null,
+            'claim_status' => 'unclaimed',
+            'email' => 'cakes@example.com',
+        ]);
+
+        $this->from(route('listings.show', $listing->slug))
+            ->post(route('listings.contact', $listing->slug), [
+                'first_name' => 'Jane',
+                'last_name' => 'Wanjiru',
+                'email' => 'jane@example.com',
+                'message' => 'Do you have a chocolate cake today?',
+                'g-recaptcha-response' => Recaptcha::FALLBACK_TOKEN,
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success', 'Message sent successfully.');
+
+        $conversation = Conversation::query()->where('listing_id', $listing->id)->first();
+        $this->assertNotNull($conversation);
+        $this->assertDatabaseHas('messages', [
+            'conversation_id' => $conversation->id,
+            'guest_name' => 'Jane Wanjiru',
+            'guest_email' => 'jane@example.com',
+            'body' => 'Do you have a chocolate cake today?',
+        ]);
+
+        Mail::assertSent(ListingInquiryMail::class, function (ListingInquiryMail $mail) use ($listing) {
+            $mail->assertTo('cakes@example.com');
+            $mail->assertHasReplyTo('jane@example.com', 'Jane Wanjiru');
+
+            return $mail->listing->is($listing);
+        });
+
+        Mail::assertSent(ListingInquiryConfirmationMail::class, function (ListingInquiryConfirmationMail $mail) {
+            $mail->assertTo('jane@example.com');
+
+            return true;
+        });
+    }
+
+    public function test_guest_contact_falls_back_to_site_email_when_listing_has_no_owner_or_email(): void
+    {
+        Mail::fake();
+
+        SiteSetting::query()->create([
+            'group' => 'pages',
+            'key' => 'contact_email',
+            'label' => 'Contact email',
+            'type' => 'text',
+            'value' => 'hello@nanyukinow.co.ke',
+        ]);
+
+        $owner = User::factory()->create(['email' => 'owner@example.com']);
+        $listing = $this->makeListing($owner, [
+            'user_id' => null,
+            'claim_status' => 'unclaimed',
+            'email' => null,
+        ]);
+
+        $this->from(route('listings.show', $listing->slug))
+            ->post(route('listings.contact', $listing->slug), [
+                'first_name' => 'Jane',
+                'last_name' => 'Wanjiru',
+                'email' => 'jane@example.com',
+                'message' => 'Are you open on Christmas Day?',
+                'g-recaptcha-response' => Recaptcha::FALLBACK_TOKEN,
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success', 'Message sent successfully.');
+
+        Mail::assertSent(ListingInquiryMail::class, function (ListingInquiryMail $mail) {
+            $mail->assertTo('hello@nanyukinow.co.ke');
 
             return true;
         });

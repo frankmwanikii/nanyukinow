@@ -7,6 +7,8 @@ use App\Mail\ListingInquiryMail;
 use App\Models\Conversation;
 use App\Models\Listing;
 use App\Models\Message;
+use App\Models\SiteSetting;
+use App\Models\User;
 use App\Support\ListingTierSupport;
 use App\Support\Recaptcha;
 use App\Support\SafeHtml;
@@ -56,20 +58,14 @@ class ListingContactController extends Controller
         );
 
         $owner = $listing->user;
-        if (! $owner) {
-            return $this->fail($request, 'This listing can’t receive messages right now.');
-        }
-
-        $recipientEmail = filled($listing->email)
-            ? $listing->email
-            : $owner->email;
+        $recipientEmail = $this->recipientEmail($listing, $owner);
 
         if (! filled($recipientEmail)) {
             return $this->fail($request, 'This listing can’t receive messages right now.');
         }
 
         $sender = $request->user();
-        if ($sender && $sender->id === $owner->id) {
+        if ($sender && $owner && $sender->id === $owner->id) {
             return $this->fail($request, 'You can’t message your own listing.');
         }
 
@@ -84,11 +80,18 @@ class ListingContactController extends Controller
         $conversation = null;
 
         if ($sender) {
-            $conversation = Conversation::query()
+            $conversationQuery = Conversation::query()
                 ->where('listing_id', $listing->id)
-                ->whereHas('participants', fn ($q) => $q->where('users.id', $sender->id))
-                ->whereHas('participants', fn ($q) => $q->where('users.id', $owner->id))
-                ->first();
+                ->whereHas('participants', fn ($q) => $q->where('users.id', $sender->id));
+
+            if ($owner) {
+                $conversationQuery->whereHas(
+                    'participants',
+                    fn ($q) => $q->where('users.id', $owner->id),
+                );
+            }
+
+            $conversation = $conversationQuery->first();
         }
 
         if (! $conversation) {
@@ -98,9 +101,11 @@ class ListingContactController extends Controller
                 'last_message_at' => now(),
             ]);
 
-            $conversation->participants()->attach($owner->id, ['last_read_at' => null]);
+            if ($owner) {
+                $conversation->participants()->attach($owner->id, ['last_read_at' => null]);
+            }
 
-            if ($sender) {
+            if ($sender && (! $owner || $sender->id !== $owner->id)) {
                 $conversation->participants()->attach($sender->id, ['last_read_at' => now()]);
             }
         }
@@ -256,6 +261,26 @@ class ListingContactController extends Controller
                 @unlink($file['path']);
             }
         }
+    }
+
+    private function recipientEmail(Listing $listing, ?User $owner): ?string
+    {
+        $listingEmail = trim((string) $listing->email);
+        if ($listingEmail !== '') {
+            return $listingEmail;
+        }
+
+        $ownerEmail = trim((string) ($owner?->email ?? ''));
+        if ($ownerEmail !== '') {
+            return $ownerEmail;
+        }
+
+        $siteEmail = trim((string) SiteSetting::getValue(
+            'contact_email',
+            config('mail.from.address', 'hello@nanyukinow.co.ke'),
+        ));
+
+        return $siteEmail !== '' ? $siteEmail : null;
     }
 
     private function fail(Request $request, string $message): JsonResponse|RedirectResponse

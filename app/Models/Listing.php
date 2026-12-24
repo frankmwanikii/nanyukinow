@@ -119,6 +119,29 @@ class Listing extends Model
         return $this->hasMany(ListingClaim::class);
     }
 
+    public function conversations(): HasMany
+    {
+        return $this->hasMany(Conversation::class);
+    }
+
+    public function attachOwnerToConversations(): void
+    {
+        if (! $this->user_id) {
+            return;
+        }
+
+        $this->conversations()
+            ->whereDoesntHave(
+                'participants',
+                fn ($query) => $query->where('users.id', $this->user_id),
+            )
+            ->each(function (Conversation $conversation): void {
+                $conversation->participants()->attach($this->user_id, [
+                    'last_read_at' => null,
+                ]);
+            });
+    }
+
     public function verifications(): HasMany
     {
         return $this->hasMany(ListingVerification::class);

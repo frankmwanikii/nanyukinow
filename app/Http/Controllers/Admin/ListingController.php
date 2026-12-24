@@ -384,6 +384,8 @@ class ListingController extends Controller
             $listing = $listing->fresh();
         }
 
+        $listing->attachOwnerToConversations();
+
         $this->notifyOwnerOfReview($listing, $previousStatus, $previousPublished);
         CuisineSuggestions::forgetCache();
 

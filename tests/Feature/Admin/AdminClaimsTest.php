@@ -3,8 +3,10 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\Category;
+use App\Models\Conversation;
 use App\Models\Listing;
 use App\Models\ListingClaim;
+use App\Models\Message;
 use App\Models\User;
 use App\Support\Recaptcha;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -151,6 +153,50 @@ class AdminClaimsTest extends TestCase
             'email' => 'jane.owner@example.com',
             'id' => $listing->user_id,
         ]);
+    }
+
+    public function test_approving_claim_adds_owner_to_existing_inquiry_conversation(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $listing = $this->makeListing([
+            'claim_status' => 'pending',
+            'user_id' => null,
+            'email' => 'trout@example.com',
+        ]);
+
+        $conversation = Conversation::query()->create([
+            'listing_id' => $listing->id,
+            'subject' => 'Inquiry about Trout Tree',
+            'last_message_at' => now(),
+        ]);
+        Message::query()->create([
+            'conversation_id' => $conversation->id,
+            'guest_name' => 'Jane Wanjiru',
+            'guest_email' => 'jane@example.com',
+            'body' => 'Do you have a table tonight?',
+        ]);
+
+        $claim = ListingClaim::query()->create([
+            'listing_id' => $listing->id,
+            'first_name' => 'Jane',
+            'last_name' => 'Wanjiru',
+            'email' => 'jane.owner@example.com',
+            'phone' => '+254711111111',
+            'reason' => 'I own this business.',
+            'status' => ListingClaim::STATUS_PENDING,
+        ]);
+
+        $this->actingAsAdmin($admin)
+            ->post(route('admin.claims.approve', $claim), [
+                'admin_notes' => 'Documents look good.',
+            ])
+            ->assertRedirect(route('admin.claims.index', ['status' => 'pending']));
+
+        $listing->refresh();
+        $owner = User::query()->find($listing->user_id);
+
+        $this->assertNotNull($owner);
+        $this->assertTrue($conversation->fresh()->isParticipant($owner));
     }
 
     public function test_approving_claim_assigns_listing_to_existing_claimant_account(): void
